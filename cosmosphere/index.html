@@ -349,7 +349,6 @@
     <button class="chip-btn active" id="togLabels">Labels: ON</button>
     <button class="chip-btn active" id="togPlanes">Reference Rings: ON</button>
     <button class="chip-btn active" id="togPole">Wobble &amp; Pole: ON</button>
-    <button class="chip-btn active" id="togSun">Sun: ON</button>
   </div>
 
 
@@ -371,7 +370,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge: how high or low we ride against the middle of the cycle. The long notch is 0 — a crossing, the gate or the halfway hinge. Scrub time and watch the shine climb to +23&deg;, cross the middle, sink to &minus;23&deg;, and come back.</span></div>
     
     <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (right under the Cycle slider): fades every word on the sphere and softens the Milky Way's glow. The stars and the rings stay put.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#facc15; right:9px"></span></span><span><strong>Gold glow on the ring — the Sun.</strong> Pinned to today's date in the year and carried through the whole cycle: scrub time and it travels the ring with the turning sky, always the same distance from the equinox point. Its label names the constellation standing behind it in that era, by the real borders. Turn it off in Sky Layers.</span></div>
+    
     
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#ffffff"></span></span><span><strong>White line through Earth — the axis, and the Pole it points to.</strong> The faint dashed circle around the top is the wobble path: the pole traces that whole circle once per Great Year. That slow circle is precession itself.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#94a3b8"></span></span><span><strong>Why midnight?</strong> At midnight your side of Earth faces straight away from the Sun — out into deep space, so the beam shows the direction your night is looking. At noon you would face the Sun and see nothing at all.</span></div>
@@ -407,7 +406,6 @@
     latitude: 42.5,
     mwOpacity: 0.70,
     glow: 1,
-    showSun: true,
     showZodiac: true,
     showDeepSky: true,
     showLabels: true,
@@ -604,27 +602,6 @@
       p -= width;
     }
     return { name: 'Pisces', into: 0, left: 37.0 };
-  }
-
-  // v2.16: today's Sun. Low-precision solar longitude (checked against the
-  // ephemeris: within 0.01 deg), placed on the ecliptic; the constellation
-  // behind it is read off the same borders as the age table.
-  function sunLongitudeToday() {
-    const d = (Date.now() / 86400000) - 10957.5;
-    const L = (280.460 + 0.9856474 * d) % 360;
-    const g = ((357.528 + 0.9856003 * d) % 360) * Math.PI / 180;
-    return ((L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360 + 360) % 360;
-  }
-  const SUN_LON = sunLongitudeToday(); // today's fixed-frame longitude; the draw carries it with the cycle
-  const SKY_FORWARD = [ // increasing-longitude order from the gate (351.6 deg); widths from AGE_FORWARD
-    ['Pisces', 37.0], ['Aries', 24.7], ['Taurus', 36.7], ['Gemini', 27.8], ['Cancer', 20.1],
-    ['Leo', 35.8], ['Virgo', 44.0], ['Libra', 23.2], ['Scorpius', 6.6], ['Ophiuchus', 18.6],
-    ['Sagittarius', 33.4], ['Capricornus', 27.8], ['Aquarius', 24.2]
-  ];
-  function constellationAtLon(lon) {
-    let p = ((lon - 351.6) % 360 + 360) % 360;
-    for (const [name, width] of SKY_FORWARD) { if (p < width) return name.toUpperCase(); p -= width; }
-    return 'PISCES';
   }
 
   // Resize handling
@@ -965,31 +942,6 @@
         ctx.fillStyle = c.zodiac ? 'rgba(186, 230, 253, 0.88)' : 'rgba(167, 243, 208, 0.82)';
         ctx.textAlign = 'center';
         ctx.fillText(c.name, cCenter.x, cCenter.y - 6);
-      }
-    }
-
-    // 4c. The Sun — today's Sun on the ecliptic
-    if (state.showSun) {
-      const sunLonNow = ((SUN_LON - state.precYears * 360 / 25772) % 360 + 360) % 360;
-      const sp = proj(eclToVec(sunLonNow, 0));
-      const vis = state.mode === 'sphere' ? sp.z > -0.35 : (sp.z > 0.05 && sp.altDeg > 0);
-      if (vis) {
-        const fade = state.mode === 'sphere' ? Math.max(0.25, Math.min(1, (sp.z + 0.35) / 0.9)) : 1;
-        const R = 26 * (state.mode === 'sphere' ? (sp.scale || 1) : 1.15);
-        const gSun = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, R);
-        gSun.addColorStop(0, `rgba(253, 224, 71, ${0.95 * fade})`);
-        gSun.addColorStop(0.35, `rgba(250, 204, 21, ${0.5 * fade})`);
-        gSun.addColorStop(1, 'rgba(250, 204, 21, 0)');
-        ctx.fillStyle = gSun;
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, R, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(254, 249, 195, ${fade})`;
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, 6.5, 0, Math.PI * 2); ctx.fill();
-        if (state.showLabels) {
-          ctx.font = 'bold 11px -apple-system, sans-serif';
-          ctx.fillStyle = '#fde68a';
-          ctx.textAlign = 'center';
-          ctx.fillText(`\u2609 SUN \u2014 IN ${constellationAtLon(sunLonNow)}`, sp.x, sp.y - 14);
-        }
       }
     }
 
@@ -1393,7 +1345,6 @@
   bindToggle('togLabels', 'showLabels', 'Labels: ON', 'Labels: OFF');
   bindToggle('togPlanes', 'showPlanes', 'Reference Rings: ON', 'Reference Rings: OFF');
   bindToggle('togPole', 'showPole', 'Wobble & Pole: ON', 'Wobble & Pole: OFF');
-  bindToggle('togSun', 'showSun', 'Sun: ON', 'Sun: OFF');
 
   // Animation loop
   let lastFrame = performance.now();
