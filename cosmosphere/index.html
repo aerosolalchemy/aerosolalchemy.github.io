@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060913">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cosmosphere">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="cosmosphere-icon-512.png">
+<link rel="apple-touch-icon" href="cosmosphere-icon-512.png">
+<title>Cosmosphere</title>
+<style>
+  :root {
+    --bg: #060913;
+    --panel: rgba(12, 17, 32, 0.92);
+    --border: rgba(120, 155, 255, 0.25);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --feb: #38bdf8;
+    --aug: #fb923c;
+    --mw: #c084fc;
+    --violet: #7c3aed;
+    --pink: #f472b6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden; touch-action: none;
+  }
+  #canvas-container {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* Top Compact Header */
+  .top-bar {
+    position: fixed; top: env(safe-area-inset-top, 10px); left: 10px; right: 10px;
+    z-index: 10; display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none;
+  }
+  .header-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: auto;
+  }
+  .mode-tabs {
+    display: flex; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 3px; backdrop-filter: blur(12px);
+    flex: 1;
+  }
+  .mode-btn {
+    flex: 1; border: 2px solid transparent; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; padding: 8px 6px; border-radius: 9px;
+    cursor: pointer; transition: 0.2s;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(124,58,237,0.55), rgba(49,46,129,0.55)); color: #fff; border-color: rgba(255,255,255,0.85);
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+  }
+  .icon-btn {
+    background: var(--panel); border: 2px solid rgba(255,255,255,0.8); color: var(--text);
+    border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+    backdrop-filter: blur(12px); cursor: pointer;
+  }
+
+  /* Compact Telemetry Strip */
+  .telemetry-strip {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 5px 9px; backdrop-filter: blur(12px);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    font-size: 11px; pointer-events: auto;
+  }
+  .tele-item { display: flex; flex-direction: column; }
+  .tele-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .tele-val { font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feb-c { color: var(--feb); }
+  .aug-c { color: var(--aug); }
+  /* v2.17: the Key — its own drop-down, bottom-right */
+  .key-toggle {
+    width: 100%; background: var(--chip); color: var(--text); border: 2px solid rgba(255,255,255,0.85);
+    border-radius: 14px; padding: 13px 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit; margin: 4px 0 10px;
+  }
+  .key-panel { display: none; padding: 2px 0 6px; }
+  .key-panel.open { display: block; }
+  /* v2.14: the tilt readout lives at bottom-left, off the controls card */
+  .tilt-chip {
+    position: fixed; left: 12px; background: rgba(11, 13, 30, 0.93); bottom: 228px; z-index: 15;
+    background: rgba(11, 13, 30, 0.93); border: 1px solid var(--border); border-radius: 10px;
+    padding: 5px 9px; backdrop-filter: blur(12px); pointer-events: none;
+    display: flex; flex-direction: column; font-size: 11px;
+  }
+
+  /* v2.9: The Eight gauge, stripped to a pen mark (Jackie's ruling, 2026-11-27):
+     one thin line, small notches, a longer notch at the middle crossing, and a
+     shining star where we stand. No panel, no words. pointer-events:none so it
+     never eats a sky drag. Lifts when the menu drawer opens so she can watch
+     the shine while she scrubs time. */
+  .eight-gauge {
+    position: fixed; right: 16px; top: calc(50% - 40px); transform: translateY(-50%);
+    z-index: 15; width: 22px; height: 46vh; min-height: 220px;
+    pointer-events: none;
+    transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer:not(.collapsed) ~ .eight-gauge { top: 172px; transform: none; height: 27vh; min-height: 172px; }
+  .eight-gauge .eg-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: rgba(255,255,255,0.38); border-radius: 99px; }
+  .eight-gauge .eg-notch { position: absolute; left: 50%; width: 8px; height: 2px; transform: translate(-50%, -50%); background: rgba(255,255,255,0.5); border-radius: 99px; }
+  .eight-gauge .eg-notch.mid { width: 15px; background: rgba(255,255,255,0.9); }
+  .eight-gauge .eg-marker {
+    position: absolute; left: 50%; width: 11px; height: 11px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff7d6;
+    box-shadow: 0 0 6px 2px rgba(253, 224, 71, 0.9), 0 0 16px 6px rgba(251, 191, 36, 0.45), 0 0 30px 12px rgba(251, 191, 36, 0.18);
+  }
+  .eight-gauge .eg-marker::before, .eight-gauge .eg-marker::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    background: rgba(253,224,71,0.75); border-radius: 99px;
+  }
+  .eight-gauge .eg-marker::before { width: 26px; height: 1.5px; transform: translate(-50%, -50%); }
+  .eight-gauge .eg-marker::after { width: 1.5px; height: 26px; transform: translate(-50%, -50%); }
+
+  /* Bottom Collapsible Drawer */
+  .drawer {
+    position: fixed; left: 10px; right: 10px; bottom: 50px; z-index: 20;
+    background: rgba(11, 13, 30, 0.93); border: 1px solid var(--border);
+    border-radius: 20px; backdrop-filter: blur(16px);
+    padding: 6px 14px 8px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 50vh; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .drawer.collapsed { transform: none; max-height: none; }
+  .drawer.collapsed .drawer-body { display: none; }
+  .drawer-body { overflow-y: auto; touch-action: pan-y; min-height: 0; }
+  .drawer:not(.collapsed) .drawer-head { border-bottom: 1px solid var(--border); }
+  .drawer.full { max-height: 72vh; } /* v2.5: first open stays half; after that, the whole menu like before */
+  .drawer.key-open { max-height: 88vh; } /* v2.20: room for the whole Key, grown upward */
+  .drawer-handle-area {
+    display: flex; flex-direction: column; align-items: center; padding: 4px 0 4px;
+    cursor: pointer;
+  }
+
+  input[type="range"] { touch-action: none; } /* slider drags move time, never the menu */
+  .drawer-pill {
+    width: 40px; height: 4px; background: rgba(255,255,255,0.28);
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  .drawer-header-bar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+  }
+  .epoch-title { font-size: 15px; font-weight: 700; color: #fff; }
+  .toggle-drawer-txt { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+  /* Sliders & Touch Controls */
+  .control-group { margin: 6px 0; }
+  .slider-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted); margin-bottom: 4px;
+  }
+  .slider-row strong { color: var(--text); }
+  input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 28px; background: transparent;
+    margin: 0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; background: rgba(255,255,255,0.15); border-radius: 99px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); margin-top: -8px;
+    box-shadow: 0 0 10px rgba(56,189,248,0.6); border: 2px solid #fff;
+  }
+
+  .btn-row {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .chip-btn {
+    flex: 1; min-width: 72px; padding: 9px 8px; font-size: 12px; font-weight: 600;
+    border-radius: 10px; border: 2px solid rgba(255,255,255,0.8);
+    background: linear-gradient(160deg, rgba(76,29,149,0.35), rgba(30,27,75,0.45)); color: var(--text);
+    cursor: pointer; text-align: center;
+  }
+  .chip-btn.soon { opacity: 0.55; border-style: dashed; } /* v2.5: the art button's reserved spot */
+  .chip-btn.active {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff; color: #fff;
+    box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35);
+  }
+  .chip-btn.play-active {
+    background: linear-gradient(135deg, rgba(219,39,119,0.50), rgba(124,58,237,0.50)); border-color: var(--pink); color: #fff;
+    box-shadow: 0 0 10px rgba(244,114,182,0.45);
+  }
+
+  .section-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--muted); margin: 12px 0 6px; font-weight: 700;
+  }
+  .toggle-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .horizon-only { display: none; }
+  body.horizon-mode .horizon-only { display: block; }
+  body.horizon-mode .sphere-only { display: none; }
+
+  .hint-badge {
+    position: fixed; top: calc(50% - 40px); left: 50%; transform: translate(-50%, -50%);
+    background: rgba(12,17,32,0.45); border: 1px solid var(--border);
+    color: rgba(226, 232, 240, 0.78); font-size: 14px; padding: 8px 16px; border-radius: 99px;
+    z-index: 5; pointer-events: none; transition: opacity 0.5s; white-space: nowrap;
+  }
+
+  .legend { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .legend-row { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .legend-row strong { color: var(--text); font-weight: 700; }
+  .sw { flex: 0 0 26px; position: relative; height: 14px; margin-top: 2px; }
+  .sw-line { position: absolute; left: 0; right: 0; top: 6px; border-top: 3px solid; border-radius: 2px; }
+  .sw-dash { border-top-style: dashed; }
+  .sw-dot { position: absolute; right: 0; top: 3px; width: 8px; height: 8px; border-radius: 50%; }
+  .sw-ball { position: absolute; left: 6px; top: 0; width: 14px; height: 14px; border-radius: 50%; }
+  .sw-band { position: absolute; left: 0; right: 0; top: 3px; height: 8px; border-radius: 99px; filter: blur(1px); }
+</style>
+</head>
+<body>
+
+<div id="canvas-container">
+  <canvas id="skyCanvas"></canvas>
+</div>
+
+<div class="top-bar">
+  <div class="header-row">
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="btnSphereMode">3D Sphere</button>
+      <button class="mode-btn" id="btnHorizonMode">Local Horizon</button>
+    </div>
+    <button class="icon-btn" id="btnResetCam">Reset View</button>
+  </div>
+
+  <div class="telemetry-strip">
+    <div class="tele-item">
+      <span class="tele-label">Feb Midnight Faces</span>
+      <span class="tele-val feb-c" id="febTarget">Galactic Anticenter (Auriga)</span>
+    </div>
+    <div class="tele-item">
+      <span class="tele-label">Aug Midnight Faces</span>
+      <span class="tele-val aug-c" id="augTarget">Galactic Center (Sagittarius)</span>
+    </div>
+    <div class="tele-item">
+      <span class="tele-label">Precession Angle</span>
+      <span class="tele-val" id="precDegVal">0.0° (Year 2000 CE)</span>
+    </div>
+    <div class="tele-item">
+      <span class="tele-label">Age — Equinox Stands In</span>
+      <span class="tele-val" id="ageVal">Pisces</span>
+    </div>
+  </div>
+</div>
+
+<div class="tilt-chip">
+  <span class="tele-label">Equator–Galaxy Tilt</span>
+  <span class="tele-val" id="eqGalTilt">62.9°</span>
+</div>
+
+
+
+
+<div class="hint-badge" id="touchHint">1-finger drag to rotate • Pinch to zoom</div>
+
+<div class="drawer" id="controlDrawer">
+  <div class="drawer-head">
+  <div class="drawer-handle-area" id="drawerHandle">
+    <div class="drawer-pill"></div>
+    <div class="drawer-header-bar">
+      <span class="epoch-title" id="yearDisplay">Year: 2000 CE</span>
+      <span class="toggle-drawer-txt" id="drawerToggleTxt">Minimize ▼</span>
+    </div>
+  </div>
+
+  <!-- Primary Scrubber (Always visible even when minimized) -->
+  <div class="control-group rest-slider" style="margin-top:2px;">
+    <div class="slider-row">
+      <span>The Cycle — 28,000 yrs ago → 2300 CE</span>
+      <strong id="cyclePct">0%</strong>
+    </div>
+    <input type="range" id="precSlider" min="-300" max="28000" step="1" value="0">
+  </div>
+
+  <div class="control-group rest-slider" style="margin-top:2px;">
+    <div class="slider-row">
+      <span>Layer Opacity</span>
+      <strong id="mwVal">100%</strong>
+    </div>
+    <input type="range" id="mwSlider" min="0" max="100" step="1" value="100">
+  </div>
+
+    </div>
+  <div class="drawer-body" id="drawerBody">
+<div class="btn-row">
+    <button class="chip-btn" id="btnPlay">▶ Animate</button>
+    <button class="chip-btn active" data-epoch="0">2000 CE</button>
+    <button class="chip-btn" data-epoch="1999">1 CE</button>
+    <button class="chip-btn" data-epoch="6443">~4440 BCE</button>
+    <button class="chip-btn" data-epoch="12886">~10,886 BCE</button>
+    <button class="chip-btn" data-epoch="19329">~17,330 BCE</button>
+    <button class="chip-btn" data-epoch="28000">~26,000 BCE</button>
+  </div>
+
+  <!-- Local Horizon Specific Controls -->
+  <div class="horizon-only">
+    <div class="section-label">Local Horizon Observer</div>
+    <div class="btn-row">
+      <button class="chip-btn active" id="btnSeasonFeb">Feb Night</button>
+      <button class="chip-btn" id="btnSeasonAug">Aug Night</button>
+    </div>
+    <div class="control-group">
+      <div class="slider-row">
+        <span>Time of Night (Local Solar Time)</span>
+        <strong id="nightTimeLabel">12:00 AM (Midnight)</strong>
+      </div>
+      <input type="range" id="timeSlider" min="-6" max="6" step="0.1" value="0">
+    </div>
+    <div class="control-group">
+      <div class="slider-row">
+        <span>Observer Latitude</span>
+        <strong id="latLabel">42.5° N (Michigan)</strong>
+      </div>
+      <input type="range" id="latSlider" min="-65" max="65" step="0.5" value="42.5">
+    </div>
+  </div>
+
+  <!-- Viewpoint Seats (sphere mode) -->
+  <div class="sphere-only">
+    <div class="section-label">Viewpoint — Choose Your Seat</div>
+    <div class="btn-row" style="margin-top:0;">
+      <button class="chip-btn active" id="btnSeatFree">Free Roam</button>
+      <button class="chip-btn" id="btnSeatEcl">Ecliptic</button>
+      <button class="chip-btn" id="btnSeatEq">Celestial Equator</button>
+      <button class="chip-btn" id="btnSeatGal">Galactic Plane</button>
+    </div>
+  </div>
+
+  <!-- Visual Layers -->
+  <div class="section-label">Sky Layers & Constellations</div>
+  <div class="toggle-grid">
+    <button class="chip-btn active" id="togZodiac">All 12 Zodiacs: ON</button>
+    <button class="chip-btn active" id="togDeepSky">Landmark Figures: ON</button>
+    <button class="chip-btn active" id="togLabels">Labels: ON</button>
+    <button class="chip-btn active" id="togPlanes">Reference Rings: ON</button>
+    <button class="chip-btn active" id="togPole">Wobble &amp; Pole: ON</button>
+    <button class="chip-btn active" id="togSun">Sun: ON</button>
+  </div>
+
+
+  <button class="key-toggle" id="keyBtn">Key to Read the Cosmosphere</button>
+  <div class="key-panel" id="keyPanel">
+<div class="legend">
+    <div class="legend-row"><span class="sw"><span class="sw-line sw-dash" style="border-color:#facc15"></span></span><span><strong>Yellow dashed ring — the Ecliptic.</strong> Earth's orbit, flat. The Sun's yearly path runs on this ring. It never moves; everything else is measured against it.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span></span><span><strong>Blue ring — the Celestial Equator, the equinox ring.</strong> Earth's equator stretched out to the sky. This is the ring that wobbles: precession drags it all the way around once every 25,772 years. Where this ring crosses the yellow ecliptic ring are the two equinox points.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#c084fc"></span></span><span><strong>Purple ring — the Galactic Plane.</strong> The flat disk of the Milky Way, tilted 60.2° against the ecliptic. Locked in place, like the ecliptic.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Fuzzy purple-white band — the Milky Way itself.</strong> Our galaxy seen edge-on, riding on the purple ring.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span><span class="sw-dot" style="background:#38bdf8"></span></span><span><strong>Blue beam — February midnight.</strong> The straight line out of Earth is where your night side faces at midnight in February: outward, toward the galaxy's rim.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#fb923c"></span><span class="sw-dot" style="background:#fb923c"></span></span><span><strong>Orange beam — August midnight.</strong> Where your night side faces at midnight in August: inward, toward the galaxy's bright core.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fb923c; right:9px"></span></span><span><strong>Orange ★ dot — Galactic Center.</strong> The core of the Milky Way, in Sagittarius. August's beam points at it.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#38bdf8; right:9px"></span></span><span><strong>Blue ◎ dot — Galactic Anticenter.</strong> The galaxy's far outer rim, in Auriga. February's side of the sky.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the 12 zodiac constellations.</strong></span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong> Orion, Cygnus, Ursa Major, Cassiopeia, Andromeda, Pegasus, Perseus, Cepheus, Ursa Minor, Draco, Lyra.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-ball" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1e3a8a)"></span></span><span><strong>Blue ball in the center — Earth.</strong> You are here. Every beam and ring is measured from this spot.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge: how high or low we ride against the middle of the cycle. The long notch is 0 — a crossing, the gate or the halfway hinge. Scrub time and watch the shine climb to +23&deg;, cross the middle, sink to &minus;23&deg;, and come back.</span></div>
+    
+    <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (right under the Cycle slider): fades every word on the sphere and softens the Milky Way's glow. The stars and the rings stay put.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#facc15; right:9px"></span></span><span><strong>Gold glow on the ring — the Sun.</strong> Pinned to today's date in the year and carried through the whole cycle: scrub time and it travels the ring with the turning sky, always the same distance from the equinox point. Its label names the constellation standing behind it in that era, by the real borders. Turn it off in Sky Layers.</span></div>
+    
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#ffffff"></span></span><span><strong>White line through Earth — the axis, and the Pole it points to.</strong> The faint dashed circle around the top is the wobble path: the pole traces that whole circle once per Great Year. That slow circle is precession itself.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#94a3b8"></span></span><span><strong>Why midnight?</strong> At midnight your side of Earth faces straight away from the Sun — out into deep space, so the beam shows the direction your night is looking. At noon you would face the Sun and see nothing at all.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:rgba(56,189,248,0.6)"></span></span><span><strong>In Local Horizon mode</strong> the blue circle is your horizon, with N, E, S, W standing around it.</span></div>
+  </div>
+  </div>
+  </div>
+</div>
+
+<!-- v2.9: The Eight gauge — one line, notches, a shine where we stand -->
+<div class="eight-gauge" id="eightGauge">
+  <div class="eg-line"></div>
+  <div class="eg-notch" style="top:0%"></div>
+  <div class="eg-notch" style="top:25%"></div>
+  <div class="eg-notch mid" style="top:50%"></div>
+  <div class="eg-notch" style="top:75%"></div>
+  <div class="eg-notch" style="top:100%"></div>
+  <div class="eg-marker" id="egMarker" style="top:50%"></div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('skyCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // State
+  const state = {
+    mode: 'sphere', // 'sphere' or 'horizon'
+    precYears: 0,
+    playing: false,
+    season: 'feb', // 'feb' or 'aug'
+    nightHourOffset: 0, // -6 (6 PM) to +6 (6 AM)
+    latitude: 42.5,
+    mwOpacity: 0.70,
+    glow: 1,
+    showSun: true,
+    showZodiac: true,
+    showDeepSky: true,
+    showLabels: true,
+    showPlanes: true,
+    // Camera for 3D sphere
+    yaw: 0.65,
+    pitch: 0.42,
+    zoom: 1.0,
+    // Camera for Horizon mode
+    horAz: 180, // looking South
+    horAlt: 32,
+    // v2 (Jackie's build list, 2026-11-26)
+    seat: 'free', // 'free' | 'ecl' | 'eq' | 'gal'
+    camTarget: null,
+    showPole: true,
+    // v2.2: plane-seat lock — once a seat flight arrives, the view is fixed ON that plane
+    seatFrame: null, // {U, V, P} basis of the locked plane
+    seatSpin: 0,     // travel along the plane
+    seatTilt: 0,     // small tip toward/away, plane stays level
+    seatHome: null,  // free-camera orientation where the seat flight arrived
+    pendingPole: null
+  };
+
+  const OBLIQUITY = 23.44 * Math.PI / 180;
+  const GAL_INCL = 60.2 * Math.PI / 180;
+  // Galactic ascending node on ecliptic (~266.8 deg -> GC near 266.8 deg ecliptic lon, ~-5.6 deg lat)
+  const GC_LON = 266.84 * Math.PI / 180;
+  const GC_LAT = -5.61 * Math.PI / 180;
+
+  // Glow & Words (v2.13): every word drawn on the sphere fades with state.glow
+  const _fillTextOrig = ctx.fillText.bind(ctx);
+  ctx.fillText = function (t, x, y, mw) {
+    ctx.save();
+    ctx.globalAlpha *= state.glow;
+    _fillTextOrig(t, x, y, mw);
+    ctx.restore();
+  };
+
+  // Helper: Ecliptic (lon, lat in deg) -> Unit 3D vector in Ecliptic frame
+  // X = Vernal Equinox (0 deg), Y = Summer Solstice (90 deg), Z = North Ecliptic Pole
+  function eclToVec(lonDeg, latDeg) {
+    const lon = lonDeg * Math.PI / 180;
+    const lat = latDeg * Math.PI / 180;
+    return [
+      Math.cos(lat) * Math.cos(lon),
+      Math.cos(lat) * Math.sin(lon),
+      Math.sin(lat)
+    ];
+  }
+
+  // Helper: Equatorial J2000 (RA hours, Dec deg) -> Ecliptic 3D vector
+  function eqJ2000ToEclVec(raHours, decDeg) {
+    const ra = (raHours * 15) * Math.PI / 180;
+    const dec = decDeg * Math.PI / 180;
+    const xEq = Math.cos(dec) * Math.cos(ra);
+    const yEq = Math.cos(dec) * Math.sin(ra);
+    const zEq = Math.sin(dec);
+    // Rotate around X by +OBLIQUITY to get Ecliptic coordinates
+    const cosE = Math.cos(OBLIQUITY);
+    const sinE = Math.sin(OBLIQUITY);
+    return [
+      xEq,
+      yEq * cosE + zEq * sinE,
+      -yEq * sinE + zEq * cosE
+    ];
+  }
+
+  // Constellation database (All 12 Zodiac + Key Non-Zodiac)
+  // Coordinates in J2000 RA (hours) & Dec (degrees)
+  const CONSTELLATIONS = [
+    // 12 Zodiac Constellations
+    { name: "Aries", zodiac: true, stars: [[1.91, 20.8], [2.12, 23.5], [2.89, 27.3]], lines: [[0,1],[1,2]] },
+    { name: "Taurus", zodiac: true, stars: [[4.60, 16.5], [4.48, 15.6], [4.38, 17.5], [5.44, 28.6], [5.63, 21.1], [3.79, 24.1]], lines: [[0,1],[1,2],[0,4],[2,3],[2,5]] },
+    { name: "Gemini", zodiac: true, stars: [[7.58, 31.9], [7.76, 28.0], [6.63, 16.4], [6.38, 22.5], [6.73, 25.1], [7.07, 20.6]], lines: [[0,1],[0,4],[4,3],[1,5],[5,2]] },
+    { name: "Cancer", zodiac: true, stars: [[8.78, 18.2], [8.72, 21.5], [8.28, 9.2], [8.97, 11.9], [8.74, 28.8]], lines: [[0,1],[1,4],[0,2],[0,3]] },
+    { name: "Leo", zodiac: true, stars: [[10.14, 11.9], [10.33, 19.8], [10.28, 23.4], [9.76, 23.8], [11.24, 20.5], [11.82, 14.6], [11.24, 15.4]], lines: [[0,1],[1,2],[2,3],[1,4],[4,5],[5,6],[6,0]] },
+    { name: "Virgo", zodiac: true, stars: [[13.42, -11.2], [12.69, -1.4], [13.04, 10.9], [12.33, 3.4], [11.84, 1.8], [14.26, -6.0]], lines: [[0,1],[1,2],[1,3],[3,4],[0,5]] },
+    { name: "Libra", zodiac: true, stars: [[14.85, -16.0], [15.28, -9.4], [15.59, -14.8], [15.07, -25.3]], lines: [[0,1],[1,2],[2,3],[3,0]] },
+    { name: "Scorpius", zodiac: true, stars: [[16.49, -26.4], [16.09, -19.8], [16.00, -22.6], [15.98, -26.1], [16.84, -34.3], [17.20, -43.2], [17.56, -37.1]], lines: [[1,0],[2,0],[3,0],[0,4],[4,5],[5,6]] },
+    { name: "Sagittarius", zodiac: true, stars: [[18.35, -34.4], [18.47, -25.4], [18.92, -26.3], [19.04, -29.9], [18.10, -30.4], [18.23, -21.1]], lines: [[0,4],[4,1],[1,2],[2,3],[3,0],[1,5]] },
+    { name: "Capricornus", zodiac: true, stars: [[20.29, -12.5], [20.35, -14.8], [21.78, -16.1], [21.67, -16.8], [21.10, -25.0]], lines: [[0,1],[1,4],[4,3],[3,2],[2,0]] },
+    { name: "Aquarius", zodiac: true, stars: [[22.10, -0.3], [21.53, -5.6], [22.48, -0.1], [22.88, -7.6], [20.79, -9.5]], lines: [[4,1],[1,0],[0,2],[2,3]] },
+    { name: "Pisces", zodiac: true, stars: [[23.66, 5.6], [23.28, 3.3], [0.02, 6.9], [1.52, 15.3], [0.81, 7.6], [1.19, 24.6]], lines: [[1,0],[0,2],[2,4],[4,3],[3,5]] },
+
+    // Key Reference Constellations
+    { name: "Auriga (Anticenter)", zodiac: false, stars: [[5.28, 46.0], [5.99, 44.9], [5.99, 37.2], [4.95, 33.2], [5.11, 41.2]], lines: [[0,1],[1,2],[2,3],[3,4],[4,0]] },
+    { name: "Orion", zodiac: false, stars: [[5.92, 7.4], [5.24, -8.2], [5.42, 6.3], [5.79, -9.7], [5.53, -0.3], [5.60, -1.2], [5.68, -1.9]], lines: [[0,2],[2,4],[4,1],[1,3],[3,6],[6,0],[4,5],[5,6]] },
+    { name: "Cygnus", zodiac: false, stars: [[20.69, 45.3], [19.51, 27.9], [20.37, 40.3], [19.75, 45.1], [20.77, 33.9]], lines: [[0,2],[2,1],[3,2],[2,4]] },
+    { name: "Ursa Major", zodiac: false, stars: [[11.06, 61.8], [11.03, 56.4], [11.90, 53.7], [12.26, 57.0], [12.90, 55.9], [13.40, 54.9], [13.79, 49.3]], lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] },
+    { name: "Cassiopeia", zodiac: false, stars: [[0.15, 59.1], [0.68, 56.5], [0.95, 60.7], [1.43, 60.2], [1.91, 63.7]], lines: [[0,1],[1,2],[2,3],[3,4]] },
+    { name: "Andromeda", zodiac: false, stars: [[0.14, 29.1], [0.66, 30.9], [1.16, 35.6], [2.07, 42.3]], lines: [[0,1],[1,2],[2,3]] },
+    { name: "Pegasus", zodiac: false, stars: [[23.06, 28.1], [23.08, 15.2], [0.22, 15.2], [0.14, 29.1]], lines: [[0,1],[1,2],[2,3],[3,0]] },
+    { name: "Ursa Minor", zodiac: false, stars: [[2.53, 89.26], [17.54, 86.59], [16.77, 82.04], [15.73, 77.79], [14.85, 74.16], [15.35, 71.83], [16.29, 75.76]], lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
+    { name: "Draco", zodiac: false, stars: [[11.52, 69.47], [12.56, 69.79], [14.07, 64.38], [15.42, 58.97], [16.40, 61.51], [17.15, 65.72], [17.51, 52.30], [17.94, 51.49]], lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] },
+    { name: "Cepheus", zodiac: false, stars: [[21.31, 62.59], [21.48, 70.56], [23.66, 77.63], [22.83, 66.20], [22.49, 58.42], [22.18, 58.20]], lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3]] },
+    { name: "Perseus", zodiac: false, stars: [[2.84, 55.90], [3.08, 53.51], [3.41, 49.86], [3.72, 47.79], [3.96, 40.01], [3.16, 44.85], [3.14, 40.96], [3.90, 31.89]], lines: [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7]] },
+    { name: "Lyra", zodiac: false, stars: [[18.62, 38.78], [18.73, 39.67], [18.75, 37.61], [18.83, 33.36], [18.98, 32.69], [18.91, 36.90]], lines: [[0,1],[0,2],[2,3],[3,4],[4,5],[5,2]] }
+  ];
+
+  // Precompute Ecliptic 3D vectors for constellations
+  CONSTELLATIONS.forEach(c => {
+    c.vecs = c.stars.map(s => eqJ2000ToEclVec(s[0], s[1]));
+    // Center point for label
+    let cx = 0, cy = 0, cz = 0;
+    c.vecs.forEach(v => { cx += v[0]; cy += v[1]; cz += v[2]; });
+    const len = Math.hypot(cx, cy, cz) || 1;
+    c.center = [cx / len, cy / len, cz / len];
+  });
+
+
+  // Precompute Milky Way Band vertices & star clouds
+  const MW_BAND = [];
+  const GC_VEC = eclToVec(266.84, -5.61);
+  // Galactic North Pole in Ecliptic coords: lon ~ 180.02 deg, lat ~ 29.81 deg
+  const GNP_VEC = eclToVec(180.02, 29.81);
+  function cross(a, b) {
+    return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  }
+  function norm(v) {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0]/l, v[1]/l, v[2]/l];
+  }
+  function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+
+  const GAL_U = norm(GC_VEC);
+  const GAL_V = norm(cross(GNP_VEC, GAL_U));
+  const GAL_W = norm(GNP_VEC);
+
+  // Build Milky Way cloud particles along galactic plane
+  const mwParticles = [];
+  let seed = 42;
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+  for (let i = 0; i < 650; i++) {
+    const l = rand() * Math.PI * 2; // Galactic longitude 0 = GC, PI = Anticenter
+    // Concentrated near galactic equator, wider near Galactic Center (l near 0 or 2PI)
+    const distFromCore = Math.abs(Math.atan2(Math.sin(l), Math.cos(l))); // 0 at GC, PI at AC
+    const bulgeFactor = Math.exp(-Math.pow(distFromCore / 0.65, 2));
+    const spread = 0.09 + 0.14 * bulgeFactor;
+    const b = (rand() + rand() - 1) * spread;
+    const cb = Math.cos(b), sb = Math.sin(b);
+    const cl = Math.cos(l), sl = Math.sin(l);
+    const vec = [
+      cb * (cl * GAL_U[0] + sl * GAL_V[0]) + sb * GAL_W[0],
+      cb * (cl * GAL_U[1] + sl * GAL_V[1]) + sb * GAL_W[1],
+      cb * (cl * GAL_U[2] + sl * GAL_V[2]) + sb * GAL_W[2]
+    ];
+    const size = (10 + rand() * 24) * (0.7 + 0.8 * bulgeFactor);
+    const bright = (0.14 + rand() * 0.22) * (0.55 + 0.95 * bulgeFactor);
+    const warm = bulgeFactor > 0.45 && rand() > 0.35;
+    mwParticles.push({ vec, size, bright, warm });
+  }
+
+  // Background stars
+  const bgStars = [];
+  for (let i = 0; i < 240; i++) {
+    const u = rand() * 2 - 1;
+    const theta = rand() * Math.PI * 2;
+    const r = Math.sqrt(1 - u*u);
+    bgStars.push({
+      vec: [r * Math.cos(theta), r * Math.sin(theta), u],
+      size: 0.7 + rand() * 1.4,
+      alpha: 0.25 + rand() * 0.65
+    });
+  }
+
+  // v2: Fixed sparkle backdrop (screen-space, does NOT move with the sphere)
+  const sparkles = [];
+  for (let i = 0; i < 150; i++) {
+    sparkles.push({
+      fx: rand(), fy: rand(),
+      size: 2.2 + rand() * 4.2,
+      alpha: 0.25 + rand() * 0.55,
+      phase: rand() * Math.PI * 2,
+      speed: 0.4 + rand() * 0.9
+    });
+  }
+
+  // v2: Age table. Forward-time order, widths in degrees from Jackie's age lengths
+  // (IAU widths x 71.59 yr/deg), anchored at the Pisces-Aquarius gate (351.6 deg).
+  // Today the equinox point stands 29.0 deg into Pisces (8.0 deg short of the gate).
+  const AGE_FORWARD = [
+    ['Pisces', 37.0], ['Aquarius', 24.2], ['Capricornus', 27.8], ['Sagittarius', 33.4],
+    ['Ophiuchus', 18.6], ['Scorpius', 6.6], ['Libra', 23.2], ['Virgo', 44.0],
+    ['Leo', 35.8], ['Cancer', 20.1], ['Gemini', 27.8], ['Taurus', 36.7], ['Aries', 24.7]
+  ];
+  function ageAt(precYears) {
+    const travel = precYears * 360 / 25772; // degrees the point has moved back from today
+    let p = ((29.0 - travel) % 360 + 360) % 360; // position measured from Pisces' entry border
+    for (const [name, width] of AGE_FORWARD) {
+      if (p < width) return { name, into: p, left: width - p };
+      p -= width;
+    }
+    return { name: 'Pisces', into: 0, left: 37.0 };
+  }
+
+  // v2.16: today's Sun. Low-precision solar longitude (checked against the
+  // ephemeris: within 0.01 deg), placed on the ecliptic; the constellation
+  // behind it is read off the same borders as the age table.
+  function sunLongitudeToday() {
+    const d = (Date.now() / 86400000) - 10957.5;
+    const L = (280.460 + 0.9856474 * d) % 360;
+    const g = ((357.528 + 0.9856003 * d) % 360) * Math.PI / 180;
+    return ((L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360 + 360) % 360;
+  }
+  const SUN_LON = sunLongitudeToday(); // today's fixed-frame longitude; the draw carries it with the cycle
+  const SKY_FORWARD = [ // increasing-longitude order from the gate (351.6 deg); widths from AGE_FORWARD
+    ['Pisces', 37.0], ['Aries', 24.7], ['Taurus', 36.7], ['Gemini', 27.8], ['Cancer', 20.1],
+    ['Leo', 35.8], ['Virgo', 44.0], ['Libra', 23.2], ['Scorpius', 6.6], ['Ophiuchus', 18.6],
+    ['Sagittarius', 33.4], ['Capricornus', 27.8], ['Aquarius', 24.2]
+  ];
+  function constellationAtLon(lon) {
+    let p = ((lon - 351.6) % 360 + 360) % 360;
+    for (const [name, width] of SKY_FORWARD) { if (p < width) return name.toUpperCase(); p -= width; }
+    return 'PISCES';
+  }
+
+  // Resize handling
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Precession math:
+  // Vernal Equinox regresses clockwise along Ecliptic by 360 deg per 25,772 years.
+  // At precYears = 0 (2000 CE), Vernal Equinox is at Ecliptic X-axis (lon = 0).
+  // After t years into the past (or future):
+  // Let precAngle = -(precYears / 25772) * 2 * PI (retrograde precession)
+  function getPrecessionAngle() {
+    return -(state.precYears / 25772) * Math.PI * 2;
+  }
+
+  // Rotate vector around Z (North Ecliptic Pole) by angle
+  function rotZ(v, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return [v[0]*c - v[1]*s, v[0]*s + v[1]*c, v[2]];
+  }
+  function rotX(v, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return [v[0], v[1]*c - v[2]*s, v[1]*s + v[2]*c];
+  }
+  function rotY(v, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return [v[0]*c + v[2]*s, v[1], -v[0]*s + v[2]*c];
+  }
+
+  // Convert Ecliptic J2000 vector to Current-Epoch Equatorial (RA, Dec)
+  function eclToCurrentEq(vEcl) {
+    const pAng = getPrecessionAngle();
+    // Rotate frame so Vernal Equinox of date is along X'
+    const vPrecessed = rotZ(vEcl, -pAng);
+    // Rotate around X' by -OBLIQUITY to align Z' with North Celestial Pole of date
+    const vEq = rotX(vPrecessed, -OBLIQUITY);
+    const dec = Math.asin(Math.max(-1, Math.min(1, vEq[2])));
+    const ra = Math.atan2(vEq[1], vEq[0]);
+    return { vEq, ra, dec };
+  }
+
+  // 3D Sphere camera projection
+  function project3D(v) {
+    // v2.2: in a plane seat, turn the world into the seat's own frame first,
+    // so the chosen plane stays level — spin travels along it, tilt only tips it a little.
+    let vv = v, yawA = state.yaw, pitchA = state.pitch;
+    if (state.seatFrame) {
+      const F = state.seatFrame;
+      vv = [dot(v, F.U), dot(v, F.V), dot(v, F.P)];
+      yawA = state.seatSpin;
+      pitchA = Math.PI / 2 + state.seatTilt;
+    }
+    // Rotate by camera yaw (around Z) then pitch (around X)
+    let p = rotZ(vv, -yawA);
+    p = rotX(p, -pitchA);
+    // Camera looks down -Y into +Y, or let's map: screen X = p[0], screen Y = -p[2], depth = p[1]
+    const radius = Math.min(W, H) * 0.34 * state.zoom;
+    const persp = 2.6 / (2.6 - p[1]);
+    return {
+      x: W * 0.5 + p[0] * radius * persp,
+      y: H * 0.46 - 40 - p[2] * radius * persp,
+      z: p[1],
+      scale: persp
+    };
+  }
+
+  // Local Horizon Projection
+  // Given Ecliptic J2000 vector, season ('feb' or 'aug'), nightHourOffset (-6..+6), latitude (deg)
+  function projectHorizon(vEcl) {
+    const { ra, dec } = eclToCurrentEq(vEcl);
+    // Sun's ecliptic longitude of date:
+    // Feb ~12: Sun is at ~323 deg ecliptic longitude (so midnight anti-solar point is 143 deg)
+    // Aug ~12: Sun is at ~140 deg ecliptic longitude (so midnight anti-solar point is 320 deg)
+    const sunLonDeg = state.season === 'feb' ? 323 : 140;
+    const sunVecLocalEcl = eclToVec(sunLonDeg, 0);
+    // Convert sun vector to Equatorial of date
+    const vSunEq = rotX(sunVecLocalEcl, -OBLIQUITY);
+    const sunRA = Math.atan2(vSunEq[1], vSunEq[0]);
+
+    // Local Sidereal Time at midnight = sunRA + PI
+    const lst = sunRA + Math.PI + (state.nightHourOffset * 15 * Math.PI / 180);
+    const ha = lst - ra; // Hour Angle
+    const lat = state.latitude * Math.PI / 180;
+
+    const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+
+    const cosAz = (Math.sin(dec) - Math.sin(alt) * Math.sin(lat)) / (Math.cos(alt) * Math.cos(lat) + 1e-6);
+    let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+    if (Math.sin(ha) > 0) az = Math.PI * 2 - az; // 0 = N, PI/2 = E, PI = S, 3PI/2 = W
+
+    // Project dome onto screen based on camera horAz, horAlt
+    const camAz = state.horAz * Math.PI / 180;
+    const camAlt = state.horAlt * Math.PI / 180;
+
+    // Convert (az, alt) to 3D unit vector in horizon frame: X=East, Y=North, Z=Up
+    const vx = Math.cos(alt) * Math.sin(az);
+    const vy = Math.cos(alt) * Math.cos(az);
+    const vz = Math.sin(alt);
+
+    // Rotate around Z by -camAz so camera looks along +Y
+    const cx = vx * Math.cos(camAz) - vy * Math.sin(camAz);
+    const cy = vx * Math.sin(camAz) + vy * Math.cos(camAz);
+    const cz = vz;
+
+    // Tilt by camAlt
+    const fx = cx;
+    const fy = cy * Math.cos(camAlt) + cz * Math.sin(camAlt);
+    const fz = -cy * Math.sin(camAlt) + cz * Math.cos(camAlt);
+
+    const fov = Math.min(W, H) * 0.72 * state.zoom;
+    return {
+      x: W * 0.5 + fx * fov,
+      y: H * 0.52 - fz * fov,
+      z: fy,
+      altDeg: alt * 180 / Math.PI,
+      azDeg: az * 180 / Math.PI
+    };
+  }
+
+  function updateTelemetry() {
+    const year = Math.round(2000 - state.precYears);
+    const yearStr = year >= 0 ? `${year} CE` : `${Math.abs(year)} BCE`;
+    document.getElementById('yearDisplay').textContent = `Year: ${yearStr}`;
+
+    const cyc = ((state.precYears % 25772) + 25772) % 25772;
+    const deg = (cyc / 25772) * 360;
+    document.getElementById('precDegVal').textContent = `${deg.toFixed(1)}° (${yearStr})`;
+    document.getElementById('cyclePct').textContent = `${Math.round((cyc / 25772) * 100)}%`;
+    const ag = ageAt(state.precYears);
+    document.getElementById('ageVal').textContent =
+      `${ag.name} · ${ag.into.toFixed(0)}° in, ${ag.left.toFixed(0)}° to go`;
+
+    // Calculate mutual angle between Current Celestial Equator Pole and Galactic North Pole
+    const pAng = getPrecessionAngle();
+    // North Celestial Pole in J2000 Ecliptic coords: tilted by OBLIQUITY from Z toward -Y when pAng=0
+    const ncpJ2000 = rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng);
+    const cosTheta = Math.max(-1, Math.min(1, dot(ncpJ2000, GNP_VEC)));
+    const tiltDeg = Math.acos(cosTheta) * 180 / Math.PI;
+    document.getElementById('eqGalTilt').textContent = `${tiltDeg.toFixed(1)}°`;
+
+    // v2.9: The Eight gauge. Height vs the middle = the equinox point's declination
+    // wave, the same formula as the published Great Year check:
+    // dec = asin(sin(eps) * sin(2*pi*precYears/25772)). Zero at the gate (0 / 25,772)
+    // and at the halfway hinge (12,886); +23.44 at 6,443 back; -23.44 at 19,329 back.
+    const eightDeg = Math.asin(Math.sin(OBLIQUITY) * Math.sin(2 * Math.PI * state.precYears / 25772)) * 180 / Math.PI;
+    document.getElementById('egMarker').style.top = `${(23.44 - eightDeg) / 46.88 * 100}%`;
+
+    // Feb midnight anti-solar point in J2000 Ecliptic longitude:
+    // Today (pAng=0), Feb 12 midnight looks toward ~143 deg Ecliptic lon (Leo/Cancer border -> near Anticenter in Auriga/Gemini at ~90-100 deg)
+    // Let's compute exact ecliptic longitude of Feb midnight and Aug midnight in J2000 frame
+    const febMidnightLon = (143 + (pAng * 180 / Math.PI) + 720) % 360;
+    const augMidnightLon = (323 + (pAng * 180 / Math.PI) + 720) % 360;
+
+    function describeDirection(lon) {
+      // Galactic Center is at ~267 deg, Anticenter at ~87 deg
+      // North Galactic Pole projection ~180 deg, South Galactic Pole projection ~0 deg
+      const dGC = Math.abs(((lon - 267 + 540) % 360) - 180);
+      const dAC = Math.abs(((lon - 87 + 540) % 360) - 180);
+      const dNGP = Math.abs(((lon - 180 + 540) % 360) - 180);
+      if (dGC < 45) return "Galactic Center (Sagittarius)";
+      if (dAC < 45) return "Galactic Anticenter (Auriga)";
+      if (dNGP < 45) return "North Galactic Pole (Virgo/Leo)";
+      return "South Galactic Pole (Pisces/Aqr)";
+    }
+
+    document.getElementById('febTarget').textContent = describeDirection(febMidnightLon);
+    document.getElementById('augTarget').textContent = describeDirection(augMidnightLon);
+  }
+
+  function drawRing(points, color, width, dash = []) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= points.length; i++) {
+      const pt = points[i % points.length];
+      if (state.mode === 'horizon' && pt.z < 0.05) {
+        started = false;
+        continue;
+      }
+      if (!started) {
+        ctx.moveTo(pt.x, pt.y);
+        started = true;
+      } else {
+        ctx.lineTo(pt.x, pt.y);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Deep space radial background
+    const grad = ctx.createRadialGradient(W*0.5, H*0.48, 20, W*0.5, H*0.48, Math.max(W, H)*0.75);
+    grad.addColorStop(0, '#0d152c');
+    grad.addColorStop(1, '#04060d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const proj = state.mode === 'sphere' ? project3D : projectHorizon;
+
+    // 0. v2: Fixed sparkles behind the moving sphere (sphere mode only)
+    if (state.mode === 'sphere') {
+      const tNow = Date.now() * 0.001;
+      for (const sp of sparkles) {
+        const sx = sp.fx * W, sy = sp.fy * H - 40;
+        const tw = 0.72 + 0.28 * Math.sin(tNow * sp.speed + sp.phase);
+        const a = sp.alpha * tw;
+        const r = sp.size, ir = r * 0.22;
+        ctx.fillStyle = `rgba(226, 232, 240, ${a})`;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const ang = (k / 8) * Math.PI * 2 - Math.PI / 2;
+          const rad = k % 2 === 0 ? r : ir;
+          const px = sx + Math.cos(ang) * rad, py = sy + Math.sin(ang) * rad;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 1. Background Stars
+    for (const s of bgStars) {
+      const p = proj(s.vec);
+      if (state.mode === 'horizon' && (p.z < 0.05 || p.altDeg < 0)) continue;
+      const alpha = state.mode === 'sphere' ? (p.z > 0 ? s.alpha : s.alpha * 0.3) : s.alpha;
+      ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Milky Way Band Particles
+    if (state.mwOpacity > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const m of mwParticles) {
+        const p = proj(m.vec);
+        if (state.mode === 'horizon' && (p.z < 0.05 || p.altDeg < -5)) continue;
+        const depthFade = state.mode === 'sphere' ? (p.z > 0 ? 1.0 : 0.32) : 0.95;
+        const a = m.bright * state.mwOpacity * depthFade;
+        if (a < 0.005) continue;
+        const r = m.size * (state.mode === 'sphere' ? p.scale : 1.15);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        if (m.warm) {
+          g.addColorStop(0, `rgba(251, 191, 146, ${a})`);
+          g.addColorStop(0.5, `rgba(192, 132, 252, ${a * 0.55})`);
+        } else {
+          g.addColorStop(0, `rgba(192, 132, 252, ${a})`);
+          g.addColorStop(0.5, `rgba(96, 165, 250, ${a * 0.45})`);
+        }
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+
+    }
+
+    // 3. Reference Rings (Ecliptic, Celestial Equator, Galactic Plane)
+    if (state.showPlanes) {
+      const pAng = getPrecessionAngle();
+      const eclPts = [], eqPts = [], galPts = [];
+      for (let i = 0; i < 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        // Ecliptic circle
+        eclPts.push(proj([Math.cos(a), Math.sin(a), 0]));
+        // Current Celestial Equator (tilted 23.44 deg around precessing equinox axis)
+        const vEqBase = [Math.cos(a), Math.sin(a) * Math.cos(OBLIQUITY), -Math.sin(a) * Math.sin(OBLIQUITY)];
+        eqPts.push(proj(rotZ(vEqBase, pAng)));
+        // Galactic Equator
+        const vGal = [
+          Math.cos(a)*GAL_U[0] + Math.sin(a)*GAL_V[0],
+          Math.cos(a)*GAL_U[1] + Math.sin(a)*GAL_V[1],
+          Math.cos(a)*GAL_U[2] + Math.sin(a)*GAL_V[2]
+        ];
+        galPts.push(proj(vGal));
+      }
+      drawRing(eclPts, 'rgba(250, 204, 21, 0.55)', 1.5, [5, 4]);
+      drawRing(eqPts, 'rgba(56, 189, 248, 0.65)', 1.8);
+      drawRing(galPts, 'rgba(192, 132, 252, 0.7)', 2.0);
+    }
+
+    // 4. Constellations (All 12 Zodiac + Reference)
+    for (const c of CONSTELLATIONS) {
+      if (c.zodiac && !state.showZodiac) continue;
+      if (!c.zodiac && !state.showDeepSky) continue;
+
+      const pts = c.vecs.map(v => proj(v));
+      const cCenter = proj(c.center);
+      if (state.mode === 'horizon' && (cCenter.z < 0.05 || cCenter.altDeg < -2)) continue;
+
+      const front = state.mode === 'sphere' ? cCenter.z > -0.1 : true;
+      const lineAlpha = front ? (c.zodiac ? 0.55 : 0.42) : 0.14;
+      const starAlpha = front ? 0.9 : 0.25;
+
+      ctx.strokeStyle = c.zodiac ? `rgba(125, 211, 252, ${lineAlpha})` : `rgba(167, 243, 208, ${lineAlpha})`;
+      ctx.lineWidth = c.zodiac ? 1.3 : 1.1;
+      ctx.beginPath();
+      for (const [i1, i2] of c.lines) {
+        const p1 = pts[i1], p2 = pts[i2];
+        if (state.mode === 'horizon' && (p1.z < 0.05 || p2.z < 0.05)) continue;
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+      }
+      ctx.stroke();
+
+      // Stars
+      ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha})`;
+      for (const p of pts) {
+        if (state.mode === 'horizon' && p.z < 0.05) continue;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Label
+      if (state.showLabels && front) {
+        ctx.font = c.zodiac ? '600 10px -apple-system, sans-serif' : '500 10px -apple-system, sans-serif';
+        ctx.fillStyle = c.zodiac ? 'rgba(186, 230, 253, 0.88)' : 'rgba(167, 243, 208, 0.82)';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.name, cCenter.x, cCenter.y - 6);
+      }
+    }
+
+    // 4c. The Sun — today's Sun on the ecliptic
+    if (state.showSun) {
+      const sunLonNow = ((SUN_LON - state.precYears * 360 / 25772) % 360 + 360) % 360;
+      const sp = proj(eclToVec(sunLonNow, 0));
+      const vis = state.mode === 'sphere' ? sp.z > -0.35 : (sp.z > 0.05 && sp.altDeg > 0);
+      if (vis) {
+        const fade = state.mode === 'sphere' ? Math.max(0.25, Math.min(1, (sp.z + 0.35) / 0.9)) : 1;
+        const R = 26 * (state.mode === 'sphere' ? (sp.scale || 1) : 1.15);
+        const gSun = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, R);
+        gSun.addColorStop(0, `rgba(253, 224, 71, ${0.95 * fade})`);
+        gSun.addColorStop(0.35, `rgba(250, 204, 21, ${0.5 * fade})`);
+        gSun.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = gSun;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, R, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(254, 249, 195, ${fade})`;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 6.5, 0, Math.PI * 2); ctx.fill();
+        if (state.showLabels) {
+          ctx.font = 'bold 11px -apple-system, sans-serif';
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.fillText(`\u2609 SUN \u2014 IN ${constellationAtLon(sunLonNow)}`, sp.x, sp.y - 14);
+        }
+      }
+    }
+
+    // 5. Key Galactic Markers (Galactic Center & Anticenter)
+    const gcP = proj(GC_VEC);
+    const acP = proj([-GC_VEC[0], -GC_VEC[1], -GC_VEC[2]]);
+    if (state.mode === 'sphere' || (gcP.z > 0.05 && gcP.altDeg > 0)) {
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.arc(gcP.x, gcP.y, 5, 0, Math.PI * 2); ctx.fill();
+      if (state.showLabels) {
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillText('★ Galactic Center', gcP.x, gcP.y - 9);
+      }
+    }
+    if (state.mode === 'sphere' || (acP.z > 0.05 && acP.altDeg > 0)) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(acP.x, acP.y, 5, 0, Math.PI * 2); ctx.fill();
+      if (state.showLabels) {
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillText('◎ Galactic Anticenter', acP.x, acP.y - 9);
+      }
+    }
+
+    // 6. Mode-Specific Overlays
+    if (state.mode === 'sphere') {
+      // Draw Earth at center
+      const center = project3D([0,0,0]);
+      const earthG = ctx.createRadialGradient(center.x - 4, center.y - 4, 2, center.x, center.y, 16);
+      earthG.addColorStop(0, '#60a5fa');
+      earthG.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = earthG;
+      ctx.beginPath(); ctx.arc(center.x, center.y, 15, 0, Math.PI * 2); ctx.fill();
+
+      // Draw February & August Midnight Sightline Vectors (locked to seasonal calendar)
+      const pAng = getPrecessionAngle();
+      const febVec = rotZ(eclToVec(143, 0), pAng);
+      const augVec = rotZ(eclToVec(323, 0), pAng);
+      const febP = project3D(febVec);
+      const augP = project3D(augVec);
+
+      // Feb sightline
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(febP.x, febP.y); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(febP.x, febP.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      if (state.showLabels) {
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillText('FEB MIDNIGHT', febP.x, febP.y - 10);
+      }
+
+      // Aug sightline
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(augP.x, augP.y); ctx.stroke();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.arc(augP.x, augP.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      if (state.showLabels) {
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillText('AUG MIDNIGHT', augP.x, augP.y - 10);
+      }
+
+      // v2: The Equinox Point — where the Sun crosses the equator each spring.
+      // Whichever constellation it stands in is the age.
+      const eqVec = rotZ([1, 0, 0], pAng);
+      const eqP = project3D(eqVec);
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(eqP.x, eqP.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.75)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(eqP.x, eqP.y, 9.5, 0, Math.PI * 2); ctx.stroke();
+      if (state.showLabels) {
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('EQUINOX POINT', eqP.x, eqP.y - 14);
+      }
+      const eq2P = project3D(rotZ([-1, 0, 0], pAng));
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.55)';
+      ctx.beginPath(); ctx.arc(eq2P.x, eq2P.y, 3, 0, Math.PI * 2); ctx.fill();
+
+      // v2: The wobble — Earth's axis line, the pole it points to, and the pole's path.
+      if (state.showPole) {
+        const ncp = rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng);
+        const pathPts = [];
+        for (let i = 0; i < 72; i++) {
+          const th = (i / 72) * Math.PI * 2;
+          pathPts.push(project3D(rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], th)));
+        }
+        drawRing(pathPts, 'rgba(255,255,255,0.30)', 1.2, [3, 4]);
+        const axA = project3D([ncp[0] * 1.3, ncp[1] * 1.3, ncp[2] * 1.3]);
+        const axB = project3D([-ncp[0] * 1.3, -ncp[1] * 1.3, -ncp[2] * 1.3]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(axB.x, axB.y); ctx.lineTo(axA.x, axA.y); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(axA.x, axA.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (state.showLabels) {
+          ctx.font = 'bold 11px -apple-system, sans-serif';
+          ctx.fillText('POLE — WHERE THE AXIS POINTS', axA.x, axA.y - 9);
+        }
+      }
+
+    } else {
+      // Local Horizon Ground & Cardinal Markers
+      drawHorizonGround();
+    }
+  }
+
+  function drawHorizonGround() {
+    // Draw horizon circle & ground fill
+    const camAz = state.horAz * Math.PI / 180;
+    const camAlt = state.horAlt * Math.PI / 180;
+    const fov = Math.min(W, H) * 0.72 * state.zoom;
+
+    function horPoint(azDeg, altDeg) {
+      const az = azDeg * Math.PI / 180;
+      const alt = altDeg * Math.PI / 180;
+      const vx = Math.cos(alt) * Math.sin(az);
+      const vy = Math.cos(alt) * Math.cos(az);
+      const vz = Math.sin(alt);
+      const cx = vx * Math.cos(camAz) - vy * Math.sin(camAz);
+      const cy = vx * Math.sin(camAz) + vy * Math.cos(camAz);
+      const cz = vz;
+      const fy = cy * Math.cos(camAlt) + cz * Math.sin(camAlt);
+      const fz = -cy * Math.sin(camAlt) + cz * Math.cos(camAlt);
+      return { x: W * 0.5 + cx * fov, y: H * 0.52 - fz * fov, z: fy };
+    }
+
+    // Horizon line
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (let a = 0; a <= 360; a += 3) {
+      const p = horPoint(a, 0);
+      if (p.z < 0.02) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+
+    // Cardinal direction labels
+    const cardinals = [
+      { label: 'N', az: 0 }, { label: 'NE', az: 45 },
+      { label: 'E', az: 90 }, { label: 'SE', az: 135 },
+      { label: 'S', az: 180 }, { label: 'SW', az: 225 },
+      { label: 'W', az: 270 }, { label: 'NW', az: 315 }
+    ];
+    ctx.font = 'bold 12px -apple-system, sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    for (const c of cardinals) {
+      const p = horPoint(c.az, 2);
+      if (p.z > 0.1) ctx.fillText(c.label, p.x, p.y);
+    }
+
+    // Zenith marker
+    const zen = horPoint(state.horAz, 90);
+    if (zen.z > 0.05) {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.fillText('+ ZENITH', zen.x, zen.y);
+    }
+  }
+
+  // Touch & Mouse Gestures (1-finger orbit, 2-finger pinch zoom)
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+  let pinchDist = 0;
+
+  function hideHint() {
+    const h = document.getElementById('touchHint');
+    if (h) h.style.opacity = '0';
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (state.camTarget) { state.camTarget = null; state.pendingPole = null; setSeatUI('free'); }
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    hideHint();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging || pinchDist > 0) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (state.mode === 'sphere') {
+      if (state.seatFrame) {
+        // On a plane: drag travels ALONG the plane and it stays level;
+        // vertical drag only tips it a little toward or away from you.
+        state.seatSpin += dx * 0.007;
+        state.seatTilt = Math.max(-0.55, Math.min(0.55, state.seatTilt + dy * 0.005));
+      } else {
+        state.yaw += dx * 0.007; // drag direction flipped 2026-11-26 (Jackie: grab-the-sky feel)
+        state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch + dy * 0.007));
+      }
+    } else {
+      state.horAz = (state.horAz + dx * 0.25 + 360) % 360;
+      state.horAlt = Math.max(5, Math.min(85, state.horAlt + dy * 0.22));
+    }
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      dragging = false;
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinchDist > 0) {
+      const newDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const ratio = newDist / pinchDist;
+      const zMin = state.mode === 'horizon' ? 1.0 : 0.55; // inside the sky there is no zooming out
+      state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * ratio));
+      pinchDist = newDist;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', e => {
+    if (e.touches.length < 2) pinchDist = 0;
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const zMin = state.mode === 'horizon' ? 1.0 : 0.55;
+    state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  }, { passive: false });
+
+  // UI Event Bindings
+  const drawer = document.getElementById('controlDrawer');
+  const toggleTxt = document.getElementById('drawerToggleTxt');
+  document.getElementById('drawerHandle').addEventListener('click', () => {
+    const opening = drawer.classList.contains('collapsed');
+    drawer.classList.toggle('collapsed');
+    if (opening) drawer.classList.add('full'); // first look stays half — sphere peeking; every open after that is the whole menu
+    toggleTxt.textContent = drawer.classList.contains('collapsed') ? 'Controls ▲' : 'Minimize ▼';
+  });
+
+  const keyPanel = document.getElementById('keyPanel');
+  const keyBtn = document.getElementById('keyBtn');
+  keyBtn.addEventListener('click', () => {
+    const open = keyPanel.classList.toggle('open');
+    drawer.classList.toggle('key-open', open);
+    if (open) requestAnimationFrame(() => keyBtn.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  });
+
+  const touchHint = document.getElementById('touchHint');
+  document.getElementById('btnSphereMode').addEventListener('click', () => {
+    state.mode = 'sphere';
+    document.body.classList.remove('horizon-mode');
+    document.getElementById('btnSphereMode').classList.add('active');
+    document.getElementById('btnHorizonMode').classList.remove('active');
+    touchHint.textContent = '1-finger drag to rotate • Pinch to zoom';
+  });
+
+  document.getElementById('btnHorizonMode').addEventListener('click', () => {
+    state.mode = 'horizon';
+    document.body.classList.add('horizon-mode');
+    document.getElementById('btnHorizonMode').classList.add('active');
+    document.getElementById('btnSphereMode').classList.remove('active');
+    if (state.zoom < 1.0) state.zoom = 1.15; // you are inside the sky now — no zooming out
+    touchHint.textContent = 'Drag to look around • Pinch to focus';
+    touchHint.style.opacity = '1';
+  });
+
+  document.getElementById('btnResetCam').addEventListener('click', () => {
+    state.yaw = 0.65; state.pitch = 0.42; state.zoom = 1.0;
+    state.horAz = 180; state.horAlt = 32;
+    exitSeat(); setSeatUI('free');
+  });
+
+  // v2: Viewpoint seats — fly the camera to look along the chosen plane's pole.
+  const seatBtns = { free: 'btnSeatFree', ecl: 'btnSeatEcl', eq: 'btnSeatEq', gal: 'btnSeatGal' };
+  function setSeatUI(name) {
+    state.seat = name;
+    for (const k in seatBtns) {
+      document.getElementById(seatBtns[k]).classList.toggle('active', k === name);
+    }
+  }
+  function flyToPole(P) {
+    const yawT = Math.atan2(-P[0], P[1]);
+    const pitchT = Math.max(-1.45, Math.min(1.45, Math.atan2(P[2], Math.hypot(P[0], P[1]))));
+    state.camTarget = { yaw: yawT, pitch: pitchT };
+    state.pendingPole = [P[0], P[1], P[2]];
+  }
+  function exitSeat() {
+    // Leave the plane: hand the free camera back the exact view the seat flight arrived with.
+    if (state.seatFrame && state.seatHome) {
+      state.yaw = state.seatHome.yaw;
+      state.pitch = state.seatHome.pitch;
+    }
+    state.seatFrame = null; state.seatHome = null;
+    state.seatSpin = 0; state.seatTilt = 0;
+    state.camTarget = null; state.pendingPole = null;
+  }
+  function goSeat(name, P) {
+    if (state.seatFrame && state.seat === name) {
+      state.seatSpin = 0; state.seatTilt = 0; // tapping your own seat again re-levels you
+      return;
+    }
+    if (state.seatFrame) exitSeat();
+    setSeatUI(name); flyToPole(P);
+  }
+  document.getElementById('btnSeatFree').addEventListener('click', () => {
+    exitSeat(); setSeatUI('free');
+    touchHint.textContent = '1-finger drag to rotate • Pinch to zoom';
+  });
+  document.getElementById('btnSeatEcl').addEventListener('click', () => {
+    goSeat('ecl', [0, 0, 1]);
+  });
+  document.getElementById('btnSeatEq').addEventListener('click', () => {
+    goSeat('eq', rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], getPrecessionAngle()));
+  });
+  document.getElementById('btnSeatGal').addEventListener('click', () => {
+    goSeat('gal', GNP_VEC);
+  });
+
+  const precSlider = document.getElementById('precSlider');
+  precSlider.addEventListener('input', () => {
+    if (state.playing) { // grabbing the Cycle by hand stops the animation (Jackie, 2026-11-27)
+      state.playing = false;
+      btnPlay.textContent = '\u25b6 Animate';
+      btnPlay.classList.remove('play-active');
+    }
+    state.precYears = parseFloat(precSlider.value);
+    document.querySelectorAll('[data-epoch]').forEach(b => b.classList.remove('active'));
+    updateTelemetry();
+  });
+
+  document.querySelectorAll('[data-epoch]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.precYears = parseFloat(btn.dataset.epoch);
+      precSlider.value = state.precYears;
+      document.querySelectorAll('[data-epoch]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateTelemetry();
+    });
+  });
+
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', () => {
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Animate';
+    btnPlay.classList.toggle('play-active', state.playing);
+  });
+
+  document.getElementById('btnSeasonFeb').addEventListener('click', () => {
+    state.season = 'feb';
+    document.getElementById('btnSeasonFeb').classList.add('active');
+    document.getElementById('btnSeasonAug').classList.remove('active');
+  });
+  document.getElementById('btnSeasonAug').addEventListener('click', () => {
+    state.season = 'aug';
+    document.getElementById('btnSeasonAug').classList.add('active');
+    document.getElementById('btnSeasonFeb').classList.remove('active');
+  });
+
+  const timeSlider = document.getElementById('timeSlider');
+  timeSlider.addEventListener('input', () => {
+    state.nightHourOffset = parseFloat(timeSlider.value);
+    const totalHours = (24 + state.nightHourOffset) % 24;
+    const h = Math.floor(totalHours);
+    const m = Math.round((totalHours - h) * 60);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    const suffix = state.nightHourOffset === 0 ? ' (Midnight)' : '';
+    document.getElementById('nightTimeLabel').textContent =
+      `${h12}:${m.toString().padStart(2, '0')} ${ampm}${suffix}`;
+  });
+
+  const latSlider = document.getElementById('latSlider');
+  latSlider.addEventListener('input', () => {
+    state.latitude = parseFloat(latSlider.value);
+    const dir = state.latitude >= 0 ? 'N' : 'S';
+    document.getElementById('latLabel').textContent = `${Math.abs(state.latitude).toFixed(1)}° ${dir}`;
+  });
+
+  const mwSlider = document.getElementById('mwSlider');
+  mwSlider.addEventListener('input', () => {
+    const v = parseInt(mwSlider.value, 10) / 100;
+    state.glow = v;                       // the words fade all the way
+    state.mwOpacity = 0.30 + 0.40 * Math.pow(v, 1.5);    // dimmer at the top, quicker through the middle, same glow at the floor
+    document.getElementById('mwVal').textContent = `${mwSlider.value}%`;
+  });
+
+  function bindToggle(id, prop, labelOn, labelOff) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      state[prop] = !state[prop];
+      el.textContent = state[prop] ? labelOn : labelOff;
+      el.classList.toggle('active', state[prop]);
+    });
+  }
+  bindToggle('togZodiac', 'showZodiac', 'All 12 Zodiacs: ON', 'All 12 Zodiacs: OFF');
+  bindToggle('togDeepSky', 'showDeepSky', 'Landmark Figures: ON', 'Landmark Figures: OFF');
+  bindToggle('togLabels', 'showLabels', 'Labels: ON', 'Labels: OFF');
+  bindToggle('togPlanes', 'showPlanes', 'Reference Rings: ON', 'Reference Rings: OFF');
+  bindToggle('togPole', 'showPole', 'Wobble & Pole: ON', 'Wobble & Pole: OFF');
+  bindToggle('togSun', 'showSun', 'Sun: ON', 'Sun: OFF');
+
+  // Animation loop
+  let lastFrame = performance.now();
+  function loop(now) {
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    if (state.playing) {
+      state.precYears += dt * 650;
+      if (state.precYears > 28000) state.precYears = -300 + (state.precYears - 28000);
+      precSlider.value = Math.round(state.precYears);
+      updateTelemetry();
+    }
+    if (state.camTarget) {
+      const k = 1 - Math.exp(-dt * 3.5);
+      let dy = state.camTarget.yaw - state.yaw;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy)); // shortest way around
+      state.yaw += dy * k;
+      state.pitch += (state.camTarget.pitch - state.pitch) * k;
+      if (Math.abs(dy) < 0.002 && Math.abs(state.camTarget.pitch - state.pitch) < 0.002) {
+        state.camTarget = null;
+        if (state.pendingPole) {
+          // Arrived: lock onto the plane. From here the plane stays level under your hand.
+          const P = state.pendingPole;
+          let U = [Math.cos(state.yaw), Math.sin(state.yaw), 0]; // current screen-right
+          const d = dot(U, P);
+          U = norm([U[0] - P[0] * d, U[1] - P[1] * d, U[2] - P[2] * d]);
+          state.seatFrame = { U, V: cross(P, U), P };
+          state.seatSpin = 0; state.seatTilt = 0;
+          state.seatHome = { yaw: state.yaw, pitch: state.pitch };
+          state.pendingPole = null;
+          touchHint.textContent = 'On the plane: drag to travel along it • Free Roam to leave';
+          touchHint.style.opacity = '1';
+        }
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  updateTelemetry();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

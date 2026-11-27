@@ -1,0 +1,11 @@
+{
+  "name": "Cosmosphere",
+  "short_name": "Cosmosphere",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "icons": [
+    { "src": "cosmosphere-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
