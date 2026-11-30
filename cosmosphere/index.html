@@ -2352,5 +2352,21 @@
   wake();
 })();
 </script>
+<script data-goatcounter="https://cosmosphere.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<script>
+  // Count installed-app launches + installs (Jackie's download count).
+  window.addEventListener('load', function () {
+    try {
+      var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (installed && window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: 'app-launch-installed', event: true });
+      }
+    } catch (e) {}
+  });
+  window.addEventListener('appinstalled', function () {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'app-installed', event: true }); } catch (e) {}
+  });
+</script>
 </body>
 </html>
