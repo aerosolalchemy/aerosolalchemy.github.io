@@ -237,6 +237,27 @@
   /* v2.43 (her ruling): the Key button and its panel leave the Throne
      Seat too — that screen doesn't need it. */
   body.throne-mode #keyBtn, body.throne-mode #keyPanel { display: none; }
+  /* v2.48 (her ruling): the tilt chip covers the throne's words — it
+     leaves this screen only. */
+  body.throne-mode .tilt-chip { display: none; }
+  /* v2.48 (her ruling): in the Wave view the shine scale scoots up so
+     its middle IS the wave's middle — same scale, same accuracy. */
+  body.throne-mode.wave-view .eight-gauge { top: 42%; transform: translateY(-50%); height: 46vh; min-height: 220px; }
+  /* v2.47 (her rulings): a little switch on the left side, out of the
+     way over the empty stars — Clock / Wave. Its own fixed element,
+     NOT inside the top bar (the top bar passes clicks through). */
+  .throne-switch { display: none; position: fixed; left: 10px; top: 80px; z-index: 15;
+    flex-direction: column; gap: 3px; background: rgba(10,13,26,0.55);
+    border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+    backdrop-filter: blur(8px); pointer-events: auto; }
+  body.throne-mode .throne-switch { display: flex; }
+  .switch-btn { border: 2px solid transparent; background: transparent; color: var(--muted);
+    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer; }
+  .switch-btn.active { background: linear-gradient(135deg, rgba(124,58,237,0.55), rgba(49,46,129,0.55));
+    color: #fff; border-color: rgba(255,255,255,0.85); }
+  /* v2.46: the in-between (minor) slider ticks show on wide screens,
+     where the bars run long — about one notch per inch on desktop. */
+  @media (max-width: 760px) { .cycle-tick.minor { display: none; } }
 
   .hint-badge {
     position: fixed; top: calc(50% - 40px); left: 50%; transform: translate(-50%, -50%);
@@ -316,6 +337,10 @@
 
 
 
+<div class="throne-switch" id="throneToggle">
+  <button class="switch-btn active" id="btnThroneCircle">Clock</button>
+  <button class="switch-btn" id="btnThroneWave">Wave</button>
+</div>
 <div class="hint-badge" id="touchHint">1-finger drag to rotate • Pinch to zoom</div>
 
 <div class="drawer" id="controlDrawer">
@@ -345,6 +370,7 @@
         <strong id="mwVal">100%</strong>
       </div>
       <input type="range" id="mwSlider" min="0" max="100" step="1" value="100">
+      <div class="cycle-marks" id="mwMarks" aria-hidden="true"></div>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
       <linearGradient id="bubGrad" x1="0" y1="0" x2="0" y2="1">
@@ -473,6 +499,7 @@
   const MW_BOOST = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(min-width: 900px) and (pointer: fine)').matches) ? 1.10 : 1;
   const state = {
     mode: 'sphere', // 'sphere', 'horizon', or 'throne' (v2.37)
+    throneView: 'circle', // 'circle' or 'wave' (v2.46, her toggle idea)
     precYears: 0,
     playing: false,
     playDir: 1, // v2.28: 1 = into the past, -1 = toward today
@@ -728,7 +755,7 @@
               const cc = tcols[Math.floor(rand() * tcols.length)];
               const x = (cxp + gauss() * W * 0.08) * sx, y = (cyp + gauss() * H * 0.06) * sx;
               const r = (W * (0.16 + rand() * 0.20)) * sx;
-              const a = 0.028 + rand() * 0.032; // v2.40: far more transparent — dark sky, vague color over it
+              const a = (0.028 + rand() * 0.032) * Math.min(1, 1000 / Math.max(W, 1)); // v2.40 thin; v2.49: thinner still on wide screens, where the washes overlap far more
               const g = tctx.createRadialGradient(x, y, 0, x, y, r);
               g.addColorStop(0, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',' + a.toFixed(3) + ')');
               g.addColorStop(0.55, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',' + (a * 0.45).toFixed(3) + ')');
@@ -1032,9 +1059,9 @@
   const THRONE_WARP = [[0, 0], [0.06722, 25.3], [0.14443, 54.4], [0.23722, 89.4], [0.28891, 108.9], [0.30722, 115.8], [0.37168, 140], [0.47746, 180], [0.59333, 219.9], [0.64917, 239.2], [0.72637, 270], [0.82831, 301], [1, 360]];
   const THRONE_POS = [[0, 0.5], [25.3, 0], [54.4, 0.5], [89.4, 2.5], [108.9, 3.5], [115.8, 5.5], [140, 6], [180, 7], [230, 7], [244, 6], [262, 4.6], [270, 3.5], [301, 2], [324.7, 1], [330, 1], [348, 1], [360, 0.5]];
   const THRONE_PATH = [
-    [0, 0.31028, 351.6, 252, 'run'],
-    [0.31028, 0.36636, 252, 234, 'xf1'],
-    [0.36636, 0.47746, 138, 173.7, 'run'],
+    [0, 0.28772, 351.6, 252, 'run'],
+    [0.28772, 0.33971, 252, 234, 'xf1'],
+    [0.33971, 0.47746, 126, 173.7, 'run'],
     [0.47746, 0.62255, 173.7, 217.7, 'run'],
     [0.62255, 0.72, 217.7, 251.3, 'run'],
     [0.72, 0.79, 251.3, 272.9, 'xf2'],
@@ -1081,7 +1108,7 @@
         const lon = a + f * (b - a);
         if (kind === 'run') return [[lon, 1]];
         const drift = f * Math.abs(b - a);
-        if (kind === 'xf1') return [[lon, 1 - f], [120 + drift, f]];
+        if (kind === 'xf1') return [[lon, 1 - f], [108 + drift, f]];
         return [[lon, 1 - f], [88 - f * 24.1, f]];
       }
     }
@@ -1090,19 +1117,86 @@
   function throneEarthWordOf(s) {
     for (const [s0, s1, a, b, kind] of THRONE_PATH) {
       if (s >= s0 && s <= s1) {
-        if (kind === 'xf1') return 'SCORPIUS - CANCER';
+        if (kind === 'xf1') return 'SCORPIUS - GEMINI';
         if (kind === 'xf2') return 'SAGITTARIUS - TAURUS';
         return throneSectorOf(throneRimDots(s)[0][0]);
       }
     }
     return 'PISCES';
   }
+  function drawThroneWave(cyc) {
+    // v2.46 (her idea): the wave on its own screen, big enough to see —
+    // one full cycle, the same clock as the circle: the marker sits at
+    // the same moment and the same two readings run underneath.
+    const sNow = throneSOf(state.precYears);
+    const tSpot = throneLerp(THRONE_WARP, sNow);
+    const ag = ageAt(state.precYears);
+    const wx0 = 18, wx1 = W - 18, wcy = H * 0.42, wamp = H * 0.24;
+    const waveX = yrs => wx0 + yrs / 25772 * (wx1 - wx0);
+    const waveY = yrs => wcy - throneWaveDeg(yrs) / 23.44 * wamp;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(wx0 - 6, wcy - wamp - 14, (wx1 - wx0) + 12, wamp * 2 + 28);
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+    ctx.beginPath(); ctx.moveTo(wx0, wcy); ctx.lineTo(wx1, wcy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(125,211,252,0.45)';
+    ctx.beginPath();
+    for (let y = 0; y <= 25772; y += 80) {
+      const X = waveX(y), Y = waveY(y);
+      y ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    }
+    ctx.lineTo(waveX(25772), waveY(25772)); ctx.stroke();
+    if (cyc > 30) {
+      ctx.strokeStyle = '#bee6fe'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let y = 0; y <= cyc; y += 40) {
+        const X = waveX(y), Y = waveY(y);
+        y ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.lineTo(waveX(cyc), waveY(cyc)); ctx.stroke();
+    }
+    // age labels along the wave; the age we are in lights up gold
+    const fsWave = Math.max(10, Math.min(15, (wx1 - wx0) / 62));
+    ctx.font = `700 ${fsWave}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const YPD = 25772 / 360;
+    let startDeg = 0;
+    THRONE_SPANS.forEach(([name, wDeg], i) => {
+      const midYrs = (startDeg + wDeg / 2) * YPD;
+      startDeg += wDeg;
+      const X = waveX(midYrs), Y = waveY(midYrs);
+      ctx.fillStyle = name === ag.name ? '#facc15' : '#8b96c4';
+      const above = i % 2 === 0;
+      ctx.fillText(THRONE_SHORT[name] || name, X, Y + (above ? -fsWave - 4 : fsWave + 5));
+      ctx.beginPath(); ctx.arc(X, Y, 2.4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+    });
+    // the wave marker, same moment as the circle's dots
+    ctx.beginPath(); ctx.arc(waveX(cyc), waveY(cyc), 9, 0, Math.PI * 2); ctx.fillStyle = 'rgba(125,211,252,0.35)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(waveX(cyc), waveY(cyc), 4.6, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    // the same two readings as the circle
+    const fsRead = Math.max(13, Math.min(18, W * 0.043));
+    const ry = wcy + wamp + 52;
+    ctx.font = `700 ${fsRead}px system-ui, sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`FROM EARTH: ${throneEarthWordOf(sNow)}`, W / 2, ry);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText(`ON THE EIGHT, IT LOOKS LIKE: ${throneWordOf(tSpot, throneLerp(THRONE_POS, tSpot))}`, W / 2, ry + fsRead + 9);
+    ctx.fillStyle = '#a8b2dc';
+    ctx.font = `700 ${fsRead - 2}px system-ui, sans-serif`;
+    ctx.fillText(`${Math.round(state.precYears).toLocaleString('en-US')} YEARS AGO`, W / 2, ry + (fsRead + 9) * 2 - 4);
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
   function drawThrone() {
     const cyc = ((state.precYears % 25772) + 25772) % 25772;
+    if (state.throneView === 'wave') { drawThroneWave(cyc); return; }
     // v2.39 (her ruling): back up where it was — the telemetry strip
     // leaves this screen instead, so the whole circle and its words show
-    const cx = W / 2, cy = H * 0.315;
-    const R = Math.max(90, Math.min(W * 0.36, H * 0.205));
+    const cx = W / 2, cy = H * 0.33;
+    const R = Math.max(90, Math.min(W * 0.38, H * 0.24));
     const rimPt = (lon, r) => {
       const a = (351.6 - lon) * Math.PI / 180;
       return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
@@ -1187,55 +1281,6 @@
     ctx.fillStyle = '#a8b2dc';
     ctx.font = `700 ${fsRead - 2}px system-ui, sans-serif`;
     ctx.fillText(`${Math.round(state.precYears).toLocaleString('en-US')} YEARS AGO`, cx, ry + (fsRead + 9) * 2 - 4);
-    // the wave, unrolled: two full swings, ages sitting where they fall
-    const wx0 = 14, wx1 = W - 14, wy0 = H * 0.715, wy1 = H * 0.865;
-    const wcy = (wy0 + wy1) / 2, wamp = (wy1 - wy0) / 2 - 10;
-    const waveX = yrs => wx0 + yrs / 51544 * (wx1 - wx0);
-    const waveY = yrs => wcy - throneWaveDeg(yrs) / 23.44 * wamp;
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.5;
-    ctx.strokeRect(wx0 - 5, wy0 - 8, (wx1 - wx0) + 10, (wy1 - wy0) + 16);
-    ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = 'rgba(255,255,255,0.30)';
-    ctx.beginPath(); ctx.moveTo(wx0, wcy); ctx.lineTo(wx1, wcy); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(125,211,252,0.45)';
-    ctx.beginPath();
-    for (let y = 0; y <= 51544; y += 160) {
-      const X = waveX(y), Y = waveY(y);
-      y ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
-    }
-    ctx.stroke();
-    if (cyc > 30) {
-      ctx.strokeStyle = '#bee6fe'; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let y = 0; y <= cyc; y += 60) {
-        const X = waveX(y), Y = waveY(y);
-        y ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
-      }
-      ctx.lineTo(waveX(cyc), waveY(cyc)); ctx.stroke();
-    }
-    // age labels along the wave (long names shortened, her rule); the age we
-    // are in lights up gold
-    const fsWave = Math.max(8.5, Math.min(12, (wx1 - wx0) / 92));
-    ctx.font = `700 ${fsWave}px system-ui, sans-serif`;
-    const YPD = 25772 / 360;
-    for (const swing of [0, 25772]) {
-      let startDeg = 0;
-      THRONE_SPANS.forEach(([name, wDeg], i) => {
-        const midYrs = swing + (startDeg + wDeg / 2) * YPD;
-        startDeg += wDeg;
-        if (midYrs > 51544) return;
-        const X = waveX(midYrs), Y = waveY(midYrs);
-        const inNow = Math.abs(cyc - (midYrs - swing)) < wDeg * YPD / 2 && ((swing === 0) === (cyc >= 0));
-        ctx.fillStyle = (name === ag.name && swing === 0) ? '#facc15' : '#8b96c4';
-        const above = i % 2 === 0;
-        ctx.fillText(THRONE_SHORT[name] || name, X, Y + (above ? -fsWave - 3 : fsWave + 4));
-        ctx.beginPath(); ctx.arc(X, Y, 2.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
-      });
-    }
-    // the wave dot, same moment as the eight dot
-    ctx.beginPath(); ctx.arc(waveX(cyc), waveY(cyc), 8, 0, Math.PI * 2); ctx.fillStyle = 'rgba(125,211,252,0.35)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(waveX(cyc), waveY(cyc), 4.2, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
     ctx.restore();
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
@@ -1254,13 +1299,23 @@
       // v2.38: the throne's backdrop — its own fuzzy nebula field, the
       // little fixed stars and shapes, and the extra glitter when its
       // layer is on, like every other view
-      if (throneNebulaCanvas) ctx.drawImage(throneNebulaCanvas, 0, 0, W, H);
+      if (throneNebulaCanvas) {
+        // v2.46 (her ruling): on desktop the pink wash runs bright and
+        // flat — deepen the backdrop and thin the veil on wide screens
+        // so the wheel and the gold carry real contrast.
+        if (W >= 1024) {
+          ctx.fillStyle = 'rgba(2,4,10,0.58)'; ctx.fillRect(0, 0, W, H);
+          ctx.save(); ctx.globalAlpha = 0.38;
+          ctx.drawImage(throneNebulaCanvas, 0, 0, W, H);
+          ctx.restore();
+        } else ctx.drawImage(throneNebulaCanvas, 0, 0, W, H);
+      }
       // v2.40: the regular stars stay, but they keep out of the wheel's
       // disc so they don't interfere with the circle in the middle
-      const tCx = W / 2, tCy = H * 0.315, tR = Math.max(90, Math.min(W * 0.36, H * 0.205)) + 12;
+      const tCx = W / 2, tCy = H * 0.33, tR = Math.max(90, Math.min(W * 0.38, H * 0.24)) + 12;
       for (const sp of sparkles) {
         const sx = sp.fx * W, sy = sp.fy * H - 40;
-        if (Math.hypot(sx - tCx, sy - tCy) < tR) continue;
+        if (state.throneView !== 'wave' && Math.hypot(sx - tCx, sy - tCy) < tR) continue;
         const a = sp.alpha;
         const r = sp.size;
         const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.6);
@@ -1776,6 +1831,22 @@
     touchHint.style.opacity = '1';
   });
 
+  // v2.46 (her idea): flip the Throne Seat between the circle and the wave
+  document.getElementById('btnThroneCircle').addEventListener('click', () => {
+    state.throneView = 'circle';
+    document.body.classList.remove('wave-view');
+    document.getElementById('btnThroneCircle').classList.add('active');
+    document.getElementById('btnThroneWave').classList.remove('active');
+    wake();
+  });
+  document.getElementById('btnThroneWave').addEventListener('click', () => {
+    state.throneView = 'wave';
+    document.body.classList.add('wave-view');
+    document.getElementById('btnThroneWave').classList.add('active');
+    document.getElementById('btnThroneCircle').classList.remove('active');
+    wake();
+  });
+
   document.getElementById('btnResetCam').addEventListener('click', () => {
     state.yaw = 0.65; state.pitch = 0.42; state.zoom = 1.0;
     state.horAz = 180; state.horAlt = 32;
@@ -1840,11 +1911,21 @@
   // scale reads on phone and desktop alike (her ask, 2026-11-30)
   const cycleMarks = document.querySelector('.cycle-marks');
   if (cycleMarks) {
-    for (let v = 4000; v <= 24000; v += 4000) {
+    for (let v = 2000; v < 25772; v += 2000) {
       const tick = document.createElement('span');
-      tick.className = 'cycle-tick';
+      tick.className = 'cycle-tick' + (v % 4000 ? ' minor' : '');
       tick.style.left = (v / 25772 * 100) + '%';
       cycleMarks.appendChild(tick);
+    }
+  }
+
+  const mwMarks = document.getElementById('mwMarks');
+  if (mwMarks) {
+    for (let v = 10; v < 100; v += 10) {
+      const tick = document.createElement('span');
+      tick.className = 'cycle-tick' + (v % 25 ? ' minor' : '');
+      tick.style.left = v + '%';
+      mwMarks.appendChild(tick);
     }
   }
 
