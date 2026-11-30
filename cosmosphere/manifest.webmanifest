@@ -1,6 +1,6 @@
 {
-  "name": "Cosmosphere",
-  "short_name": "Cosmosphere",
+  "name": "CosmoSphere",
+  "short_name": "CosmoSphere",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#060913",
