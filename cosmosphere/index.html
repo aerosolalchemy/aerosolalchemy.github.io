@@ -136,6 +136,14 @@
   .drawer.collapsed { transform: none; max-height: none; }
   .drawer.collapsed .drawer-body { display: none; }
   .drawer-body { overflow-y: auto; touch-action: pan-y; min-height: 0; }
+  /* v2.32: desktop gets a visible scrollbar on the controls card (her ask);
+     phones keep their invisible overlay scrolling */
+  @media (pointer: fine) {
+    .drawer-body { scrollbar-width: thin; scrollbar-color: rgba(167,139,250,0.6) rgba(255,255,255,0.05); }
+    .drawer-body::-webkit-scrollbar { width: 10px; }
+    .drawer-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.6); border-radius: 6px; border: 2px solid rgba(11,13,30,0.9); }
+  }
   .drawer:not(.collapsed) .drawer-head { border-bottom: 1px solid var(--border); }
   .drawer.full { max-height: 72vh; } /* v2.5: first open stays half; after that, the whole menu like before */
   .drawer.key-open { max-height: 88vh; } /* v2.20: room for the whole Key, grown upward */
@@ -166,6 +174,13 @@
     -webkit-appearance: none; width: 100%; height: 28px; background: transparent;
     margin: 0;
   }
+  /* v2.33: tiny end words under the Cycle slider + a notch at NOW only.
+     The marks box is inset by the thumb's radius so 1.06% lands where the
+     dot actually rests at 0 (now sits 300 into a 28,300-wide range). */
+  .cycle-marks { position: relative; height: 13px; margin: -4px 11px 0; font-size: 10px; color: var(--muted); }
+  .cycle-notch { position: absolute; top: 0; left: 1.06%; width: 2px; height: 7px; background: rgba(226,232,255,0.75); border-radius: 1px; transform: translateX(-1px); }
+  .cycle-mark-now { position: absolute; top: 3px; left: 1.06%; transform: translateX(-50%); }
+  .cycle-mark-past { position: absolute; top: 3px; right: 0; }
   input[type="range"]::-webkit-slider-runnable-track {
     height: 6px; background: rgba(255,255,255,0.15); border-radius: 99px;
   }
@@ -297,10 +312,11 @@
   <!-- Primary Scrubber (Always visible even when minimized) -->
   <div class="control-group rest-slider" style="margin-top:2px;">
     <div class="slider-row">
-      <span>The Cycle — 28,000 yrs ago → 2300 CE</span>
+      <span>The Cycle — 2300 CE → 28,000 years ago</span>
       <strong id="cyclePct">0%</strong>
     </div>
     <input type="range" id="precSlider" min="-300" max="28000" step="1" value="0">
+    <div class="cycle-marks" aria-hidden="true"><span class="cycle-notch"></span><span class="cycle-mark-now">now</span><span class="cycle-mark-past">the deep past</span></div>
   </div>
 
   <div class="control-group rest-slider split-row" style="margin-top:2px;">
@@ -382,6 +398,7 @@
     <button class="chip-btn active" id="togLabels">Labels: ON</button>
     <button class="chip-btn active" id="togPlanes">Reference Rings: ON</button>
     <button class="chip-btn active" id="togPole">Wobble &amp; Pole: ON</button>
+    <button class="chip-btn" id="togSparkle">Extra Sparkle: OFF</button>
   </div>
 
 
@@ -392,6 +409,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span></span><span><strong>Blue ring — the Celestial Equator, the equinox ring.</strong> Earth's equator stretched out to the sky. This is the ring that wobbles: precession drags it all the way around once every 25,772 years. Where this ring crosses the yellow ecliptic ring are the two equinox points.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#c084fc"></span></span><span><strong>Purple ring — the Galactic Plane.</strong> The flat disk of the Milky Way, tilted 60.2° against the ecliptic. Locked in place, like the ecliptic.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Fuzzy purple-white band — the Milky Way itself.</strong> Our galaxy seen edge-on, riding on the purple ring.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#e0f2fe"></span></span><span><strong>Purple-pink clouds &amp; Extra Sparkle.</strong> The soft glowy clouds behind everything are always there. Extra Sparkle (in Sky Layers) adds diamond sparkles and the odd shooting star in the space around the sphere — the sphere itself is never covered.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span><span class="sw-dot" style="background:#38bdf8"></span></span><span><strong>Blue beam — February midnight.</strong> The straight line out of Earth is where your night side faces at midnight in February: outward, toward the galaxy's rim.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#fb923c"></span><span class="sw-dot" style="background:#fb923c"></span></span><span><strong>Orange beam — August midnight.</strong> Where your night side faces at midnight in August: inward, toward the galaxy's bright core.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fb923c; right:9px"></span></span><span><strong>Orange ★ dot — Galactic Center.</strong> The core of the Milky Way, in Sagittarius. August's beam points at it.</span></div>
@@ -400,9 +418,9 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong> Orion, Cygnus, Ursa Major, Cassiopeia, Andromeda, Pegasus, Perseus, Cepheus, Ursa Minor, Draco, Lyra.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-ball" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1e3a8a)"></span></span><span><strong>Blue ball in the center — Earth.</strong> You are here. Every beam and ring is measured from this spot.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge: how high or low we ride against the middle of the cycle. The long notch is 0 — a crossing, the gate or the halfway hinge. Scrub time and watch the shine climb to +23&deg;, cross the middle, sink to &minus;23&deg;, and come back.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge: how high or low we ride against the middle of the cycle. The long notch is 0 — a crossing, the gate or the halfway hinge.</span></div>
     
-    <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (small, right under the Cycle slider): fades every word on the sphere and softens the Milky Way's glow — the glow tops out low, on purpose, to spare your battery. The stars and the rings stay put. Beside it are the play buttons — symbols only: the left one plays the cycle back toward today, the middle button starts and stops, and the right one plays it deeper into the past. Their symbols are the blue of the slider dot, shaded bubbly — and the one that's running turns purple.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (small, right under the Cycle slider): fades every word on the sphere.</span></div>
     
     
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#ffffff"></span></span><span><strong>White line through Earth — the axis, and the Pole it points to.</strong> The faint dashed circle around the top is the wobble path: the pole traces that whole circle once per Great Year. That slow circle is precession itself.</span></div>
@@ -430,6 +448,9 @@
   const ctx = canvas.getContext('2d');
 
   // State
+  // v2.32: desktop screens get the Milky Way a touch brighter (her ruling:
+  // a couple percent, desktop only — the phone app is untouched)
+  const MW_BOOST = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(min-width: 900px) and (pointer: fine)').matches) ? 1.10 : 1;
   const state = {
     mode: 'sphere', // 'sphere' or 'horizon'
     precYears: 0,
@@ -438,7 +459,7 @@
     season: 'feb', // 'feb' or 'aug'
     nightHourOffset: 0, // -6 (6 PM) to +6 (6 AM)
     latitude: 42.5,
-    mwOpacity: 0.302, // v2.28: the new, dimmer cap value
+    mwOpacity: 0.302 * MW_BOOST, // v2.28 cap value (x1.10 on desktop, v2.32)
     glow: 1,
     showZodiac: true,
     showDeepSky: true,
@@ -455,6 +476,7 @@
     seat: 'free', // 'free' | 'ecl' | 'eq' | 'gal'
     camTarget: null,
     showPole: true,
+    showSparkle: false, // v2.32: Extra Sparkle beauty layer (opt-in)
     // v2.2: plane-seat lock — once a seat flight arrives, the view is fixed ON that plane
     seatFrame: null, // {U, V, P} basis of the locked plane
     seatSpin: 0,     // travel along the plane
@@ -620,6 +642,75 @@
     });
   }
 
+  // v2.32 — nebula + Extra Sparkle (her design, approved from mockups).
+  // Nebula: soft purple/pink clouds that glow a little, ALWAYS in the
+  // background (even with Sparkle off), pre-rendered once per resize so
+  // they cost nothing per frame. Sparkle (opt-in): crisp diamond sparkles
+  // with a bright dot heart — little versions of the shooting star — living
+  // only in the halo AROUND the sphere, plus an occasional long shooting
+  // star. Battery rule (hers): the sparkles themselves are still; meteors
+  // are moments, and the render loop still sleeps at rest.
+  let nebulaCanvas = null;
+  function buildNebula() {
+    nebulaCanvas = null;
+    if (!W || !H || typeof document === 'undefined' || !document.createElement) return;
+    try {
+      const c = document.createElement('canvas');
+      c.width = Math.max(2, Math.floor(W * 0.5)); c.height = Math.max(2, Math.floor(H * 0.5));
+      const nctx = c.getContext && c.getContext('2d');
+      if (!nctx) return;
+      const sx = c.width / W;
+      const cx = W * 0.5, cy = H * 0.46 - 40, R = Math.min(W, H) * 0.34 * 1.3;
+      const cols = [[168, 85, 247], [236, 72, 153], [139, 92, 246], [96, 165, 250], [217, 70, 160], [45, 212, 191]];
+      for (let ci = 0; ci < 9; ci++) {
+        let cxp = 0, cyp = 0, ok = false;
+        for (let t = 0; t < 14 && !ok; t++) {
+          cxp = rand() * W; cyp = rand() * H;
+          ok = Math.hypot(cxp - cx, cyp - cy) > R + 60;
+        }
+        if (!ok) continue;
+        const col = cols[ci % cols.length];
+        const puffs = 9 + Math.floor(rand() * 6);
+        for (let p = 0; p < puffs; p++) {
+          const ox = (rand() - 0.5) * W * 0.17, oy = (rand() - 0.5) * H * 0.075 - Math.abs(rand()) * 7;
+          const r = (14 + rand() * 30) * sx;
+          nctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.05 + rand() * 0.06).toFixed(3) + ')';
+          nctx.beginPath(); nctx.arc((cxp + ox) * sx, (cyp + oy) * sx, r, 0, Math.PI * 2); nctx.fill();
+        }
+        // the shiny heart: lighter, smaller puffs riding the top-middle
+        for (let p = 0; p < 4; p++) {
+          const ox = (rand() - 0.5) * W * 0.08, oy = (rand() - 0.5) * H * 0.04 - 4;
+          const r = (8 + rand() * 14) * sx;
+          nctx.fillStyle = 'rgba(240,225,255,' + (0.04 + rand() * 0.04).toFixed(3) + ')';
+          nctx.beginPath(); nctx.arc((cxp + ox) * sx, (cyp + oy) * sx, r, 0, Math.PI * 2); nctx.fill();
+        }
+      }
+      nebulaCanvas = c;
+    } catch (e) { nebulaCanvas = null; }
+  }
+  const haloSparkles = [];
+  for (let i = 0; i < 56; i++) {
+    haloSparkles.push({ fx: rand(), fy: rand(), rd: 3.4 + rand() * 3.6, a: 0.74 + rand() * 0.22, ph: rand() * Math.PI * 2 });
+  }
+  let meteor = null, nextMeteorAt = 0;
+  function spawnMeteor(now) {
+    const cx = W * 0.5, cy = H * 0.46 - 40;
+    const R = Math.min(W, H) * 0.34 * state.zoom * 1.15 + 30;
+    for (let t = 0; t < 14; t++) {
+      const x = W * (0.05 + rand() * 0.9), y = H * (0.03 + rand() * 0.3);
+      const dirx = (0.8 + rand() * 0.45) * (rand() < 0.5 ? -1 : 1);
+      const diry = 0.38 + rand() * 0.3;
+      const mag = Math.hypot(dirx, diry);
+      const ux = dirx / mag, uy = diry / mag;
+      const len = Math.min(W, H) * (0.36 + rand() * 0.22);
+      const ex = x + ux * len, ey = y + uy * len;
+      const mx = (x + ex) / 2, my = (y + ey) / 2;
+      if (Math.hypot(x - cx, y - cy) < R || Math.hypot(ex - cx, ey - cy) < R || Math.hypot(mx - cx, my - cy) < R) continue;
+      meteor = { x, y, dx: ux, dy: uy, len, t0: now, dur: 1300 };
+      return;
+    }
+  }
+
   // v2: Age table. Forward-time order, widths in degrees from Jackie's age lengths
   // (IAU widths x 71.59 yr/deg), anchored at the Pisces-Aquarius gate (351.6 deg).
   // Today the equinox point stands 29.0 deg into Pisces (8.0 deg short of the gate).
@@ -647,6 +738,7 @@
     canvas.width = W * DPR;
     canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildNebula();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -853,6 +945,8 @@
 
     // 0. v2: Fixed sparkles behind the moving sphere (sphere mode only)
     if (state.mode === 'sphere') {
+      // v2.32: the nebula clouds — always on, behind everything
+      if (nebulaCanvas) ctx.drawImage(nebulaCanvas, 0, 0, W, H);
       for (const sp of sparkles) {
         const sx = sp.fx * W, sy = sp.fy * H - 40;
         const a = sp.alpha; // v2.25: steady sparkles, no twinkle (battery)
@@ -867,6 +961,66 @@
         }
         ctx.closePath();
         ctx.fill();
+      }
+    }
+
+    // 0.5 v2.32: Extra Sparkle — halo diamonds + shooting stars (opt-in).
+    // Halo only: nothing here ever crosses the sphere's disc.
+    if (state.mode === 'sphere' && state.showSparkle) {
+      const cx = W * 0.5, cy = H * 0.46 - 40, R = Math.min(W, H) * 0.34 * state.zoom * 1.12 + 14;
+      const tNow = performance.now() / 1000;
+      for (const hs of haloSparkles) {
+        const sx = hs.fx * W, sy = hs.fy * H - 40;
+        if (Math.hypot(sx - cx, sy - cy) < R) continue;
+        const tw = 0.87 + 0.13 * Math.sin(tNow * 0.7 + hs.ph);
+        const a = hs.a * tw, rd = hs.rd;
+        ctx.save();
+        ctx.globalAlpha = a * 0.15;
+        ctx.fillStyle = '#a5b4fc';
+        ctx.beginPath(); ctx.arc(sx, sy, rd * 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = a * 0.62;
+        ctx.strokeStyle = '#cde1fe';
+        ctx.lineWidth = 1.1;
+        const L = rd + 3.4;
+        ctx.beginPath();
+        ctx.moveTo(sx - L, sy); ctx.lineTo(sx + L, sy);
+        ctx.moveTo(sx, sy - L); ctx.lineTo(sx, sy + L);
+        ctx.stroke();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = '#f0f4ff';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - rd); ctx.lineTo(sx + rd * 0.72, sy); ctx.lineTo(sx, sy + rd); ctx.lineTo(sx - rd * 0.72, sy);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.1, rd * 0.3), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if (meteor) {
+        const mt = (performance.now() - meteor.t0) / meteor.dur;
+        if (mt >= 1) { meteor = null; }
+        else {
+          const fade = Math.sin(Math.PI * Math.min(1, mt * 1.12));
+          const hx = meteor.x + meteor.dx * meteor.len * mt;
+          const hy = meteor.y + meteor.dy * meteor.len * mt;
+          const tx = hx - meteor.dx * meteor.len * 0.42, ty = hy - meteor.dy * meteor.len * 0.42;
+          const grd = ctx.createLinearGradient(tx, ty, hx, hy);
+          grd.addColorStop(0, 'rgba(230,244,254,0)');
+          grd.addColorStop(1, 'rgba(230,244,254,' + (0.85 * fade).toFixed(3) + ')');
+          ctx.save();
+          ctx.strokeStyle = grd; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+          ctx.globalAlpha = 0.2 * fade;
+          ctx.fillStyle = '#a5b4fc';
+          ctx.beginPath(); ctx.arc(hx, hy, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = '#ffffff';
+          const rd = 8;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy - rd); ctx.lineTo(hx + rd * 0.72, hy); ctx.lineTo(hx, hy + rd); ctx.lineTo(hx - rd * 0.72, hy);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
       }
     }
 
@@ -1368,7 +1522,7 @@
   mwSlider.addEventListener('input', () => {
     const v = parseInt(mwSlider.value, 10) / 100;
     state.glow = v;                       // the words fade all the way
-    state.mwOpacity = 0.26 + 0.30 * Math.pow(Math.min(v, 0.27), 1.5); // v2.28 (her ruling): dimmer again — 44% was plenty; the words keep the full fade
+    state.mwOpacity = (0.26 + 0.30 * Math.pow(Math.min(v, 0.27), 1.5)) * MW_BOOST; // v2.28 curve (dimmer — 44% was plenty), x1.10 on desktop (v2.32)
     document.getElementById('mwVal').textContent = `${mwSlider.value}%`;
   });
 
@@ -1385,6 +1539,7 @@
   bindToggle('togLabels', 'showLabels', 'Labels: ON', 'Labels: OFF');
   bindToggle('togPlanes', 'showPlanes', 'Reference Rings: ON', 'Reference Rings: OFF');
   bindToggle('togPole', 'showPole', 'Wobble & Pole: ON', 'Wobble & Pole: OFF');
+  bindToggle('togSparkle', 'showSparkle', 'Extra Sparkle: ON', 'Extra Sparkle: OFF');
 
   // v2.25 battery saver (Jackie's ruling): the sky redraws only while something
   // is moving — playing, a camera glide, a drag, or just after any interaction.
@@ -1428,8 +1583,13 @@
         }
       }
     }
+    // v2.32: when Sparkle is on and no meteor is flying, offer the next one
+    if (state.showSparkle && state.mode === 'sphere' && !meteor && performance.now() > nextMeteorAt) {
+      spawnMeteor(performance.now());
+      nextMeteorAt = performance.now() + (meteor ? 7000 + Math.random() * 9000 : 2500);
+    }
     render();
-    if (state.playing || state.camTarget || pointerActive || settleFrames-- > 0) requestAnimationFrame(loop);
+    if (state.playing || state.camTarget || pointerActive || meteor || settleFrames-- > 0) requestAnimationFrame(loop);
     else rafLive = false;
   }
   document.addEventListener('pointerdown', () => { pointerActive = true; wake(); }, true);
@@ -1440,6 +1600,13 @@
   document.addEventListener('touchstart', wake, { capture: true, passive: true });
   document.addEventListener('touchmove', wake, { capture: true, passive: true });
   window.addEventListener('resize', wake);
+
+  // v2.32: a slow heartbeat so a shooting star can arrive while the sky is
+  // otherwise at rest — it only wakes the loop when one is actually due
+  const sparkleTimer = setInterval(() => {
+    if (state.showSparkle && state.mode === 'sphere' && !meteor && performance.now() > nextMeteorAt) wake();
+  }, 4000);
+  if (sparkleTimer && sparkleTimer.unref) sparkleTimer.unref();
 
   updateTelemetry();
   wake();
