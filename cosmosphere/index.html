@@ -96,6 +96,57 @@
     display: flex; flex-direction: column; font-size: 11px;
   }
 
+  /* v2.52: Choose Your Path — welcome card, Guided Paths button, tip banner */
+  .path-wrap {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    background: rgba(3, 5, 12, 0.55);
+    align-items: center; justify-content: center; padding: 18px;
+  }
+  .path-wrap.show { display: flex; }
+  .path-card {
+    background: rgba(11, 13, 30, 0.96); border: 1px solid var(--border);
+    border-radius: 20px; backdrop-filter: blur(16px);
+    padding: 20px 18px 14px; max-width: 430px; width: 100%;
+    max-height: 86vh; overflow-y: auto;
+  }
+  .path-head { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .path-sub { font-size: 12.5px; color: #a8b2dc; margin: 6px 0 14px; line-height: 1.45; }
+  .path-btn {
+    display: flex; gap: 11px; align-items: flex-start; width: 100%;
+    text-align: left; background: var(--chip); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 14px;
+    padding: 10px 12px; margin: 0 0 9px; cursor: pointer;
+  }
+  .path-btn .p-emoji { font-size: 19px; line-height: 1.25; }
+  .path-btn .p-name { display: block; font-size: 14.5px; font-weight: 700; }
+  .path-btn .p-tag { display: block; font-size: 12px; color: #a8b2dc; line-height: 1.4; margin-top: 2px; }
+  .path-dismiss {
+    display: block; margin: 4px auto 2px; background: none; border: none;
+    color: #a8b2dc; font-size: 13px; text-decoration: underline;
+    text-underline-offset: 3px; cursor: pointer; padding: 6px;
+  }
+  .tip-banner {
+    display: none; position: fixed; left: 10px; right: 10px; bottom: 120px; z-index: 26;
+    background: rgba(11, 13, 30, 0.95); border: 1px solid var(--border);
+    border-radius: 16px; backdrop-filter: blur(16px); padding: 10px 14px 12px;
+  }
+  .tip-banner.show { display: block; }
+  .tip-head { display: flex; align-items: center; gap: 9px; }
+  .tip-badge { font-size: 13px; font-weight: 700; }
+  .tip-count { font-size: 11.5px; color: #a8b2dc; }
+  .tip-min, .tip-x {
+    margin-left: auto; background: none; border: 1px solid rgba(255,255,255,0.25);
+    color: var(--text); border-radius: 8px; width: 26px; height: 26px;
+    font-size: 15px; line-height: 1; cursor: pointer; padding: 0;
+  }
+  .tip-x { margin-left: 6px; }
+  .tip-banner.min .tip-body { display: none; }
+  .tip-title { font-size: 14.5px; font-weight: 700; margin: 8px 0 4px; }
+  .tip-copy { font-size: 13px; line-height: 1.5; color: #dbe1f5; }
+  .tip-nav { display: flex; gap: 9px; margin-top: 10px; }
+  .tip-nav .chip-btn { flex: 1; }
+  .tip-nav .chip-btn.off { opacity: 0.4; }
+
   /* v2.9: The Eight gauge, stripped to a pen mark (Jackie's ruling, 2026-11-27):
      one thin line, small notches, a longer notch at the middle crossing, and a
      shining star where we stand. No panel, no words. pointer-events:none so it
@@ -306,7 +357,7 @@
       <button class="mode-btn" id="btnHorizonMode">Local Horizon</button>
       <button class="mode-btn" id="btnThroneMode">The Throne Seat</button>
     </div>
-    <button class="icon-btn" id="btnResetCam">Reset View</button>
+    <button class="icon-btn" id="btnResetCam">Guided Paths</button>
   </div>
 
   <div class="telemetry-strip">
@@ -452,7 +503,7 @@
   <button class="key-toggle" id="keyBtn">Key to Read the Cosmosphere</button>
   <div class="key-panel" id="keyPanel">
 <div class="legend">
-    <div class="legend-row"><span class="sw"><span class="sw-line sw-dash" style="border-color:#facc15"></span></span><span><strong>Yellow dashed ring — the Ecliptic.</strong> Earth's orbit, flat. The Sun's yearly path runs on this ring. It never moves; everything else is measured against it.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line sw-dash" style="border-color:#facc15"></span></span><span><strong>Yellow dashed ring — the Ecliptic.</strong> Earth's orbit, flat. The Sun's yearly path runs on this ring. In this model it never moves; everything else is measured against it. In the real sky it drifts a breath over tens of thousands of years — the eight still holds.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span></span><span><strong>Blue ring — the Celestial Equator, the equinox ring.</strong> Earth's equator stretched out to the sky. This is the ring that wobbles: precession drags it all the way around once every 25,772 years. Where this ring crosses the yellow ecliptic ring are the two equinox points.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#c084fc"></span></span><span><strong>Purple ring — the Galactic Plane.</strong> The flat disk of the Milky Way, tilted 60.2° against the ecliptic. Locked in place, like the ecliptic.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Fuzzy purple-white band — the Milky Way itself.</strong> Our galaxy seen edge-on, riding on the purple ring.</span></div>
@@ -464,7 +515,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong> Orion, Cygnus, Ursa Major, Cassiopeia, Andromeda, Pegasus, Perseus, Cepheus, Ursa Minor, Draco, Lyra.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-ball" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1e3a8a)"></span></span><span><strong>Blue ball in the center — Earth.</strong> You are here. Every beam and ring is measured from this spot.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge: how high or low we ride against the middle of the cycle. The long notch is 0 — a crossing, the gate or the halfway hinge.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge tracks how high the equinox point rides above or below the ecliptic. It swings from +23.4° to −23.4° and back once every 25,772 years — that swing is the wave, and the wave is what the eight is drawn from. The long notch is 0 — a crossing, the gate or the halfway hinge.</span></div>
     
     <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (small, right under the Cycle slider): fades every word on the sphere.</span></div>
     
@@ -474,6 +525,32 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:rgba(56,189,248,0.6)"></span></span><span><strong>In Local Horizon mode</strong> the blue circle is your horizon, with N, E, S, W standing around it.</span></div>
   </div>
   </div>
+  </div>
+</div>
+
+<!-- v2.52: Choose Your Path (Jackie's onboarding idea, 2026-11-30) -->
+<div class="path-wrap" id="pathWrap">
+  <div class="path-card">
+    <div class="path-head">Welcome to Cosmosphere — Choose Your Path</div>
+    <div class="path-sub">Pick what brought you here to set your starting view and guided tips.</div>
+    <div id="pathList"></div>
+    <button class="path-dismiss" id="pathDismiss">Just let me explore</button>
+  </div>
+</div>
+<div class="tip-banner" id="tipBanner">
+  <div class="tip-head">
+    <span class="tip-badge" id="tipBadge"></span>
+    <span class="tip-count" id="tipCount"></span>
+    <button class="tip-min" id="tipMin" aria-label="Collapse the tip">–</button>
+    <button class="tip-x" id="tipClose" aria-label="Close the tour">×</button>
+  </div>
+  <div class="tip-body">
+    <div class="tip-title" id="tipTitle"></div>
+    <div class="tip-copy" id="tipCopy"></div>
+    <div class="tip-nav">
+      <button class="chip-btn" id="tipBack">◀ Back</button>
+      <button class="chip-btn" id="tipNext">Next ▶</button>
+    </div>
   </div>
 </div>
 
@@ -1195,7 +1272,7 @@
     if (state.throneView === 'wave') { drawThroneWave(cyc); return; }
     // v2.39 (her ruling): back up where it was — the telemetry strip
     // leaves this screen instead, so the whole circle and its words show
-    const cx = W / 2, cy = H * 0.33;
+    const cx = W / 2, cy = H * 0.35;
     const R = Math.max(90, Math.min(W * 0.38, H * 0.24));
     const rimPt = (lon, r) => {
       const a = (351.6 - lon) * Math.PI / 180;
@@ -1312,7 +1389,7 @@
       }
       // v2.40: the regular stars stay, but they keep out of the wheel's
       // disc so they don't interfere with the circle in the middle
-      const tCx = W / 2, tCy = H * 0.33, tR = Math.max(90, Math.min(W * 0.38, H * 0.24)) + 12;
+      const tCx = W / 2, tCy = H * 0.35, tR = Math.max(90, Math.min(W * 0.38, H * 0.24)) + 12;
       for (const sp of sparkles) {
         const sx = sp.fx * W, sy = sp.fy * H - 40;
         if (state.throneView !== 'wave' && Math.hypot(sx - tCx, sy - tCy) < tR) continue;
@@ -1847,10 +1924,10 @@
     wake();
   });
 
+  // v2.53: this button is Guided Paths now (her ruling, 2026-11-30) —
+  // it opens the Choose Your Path card.
   document.getElementById('btnResetCam').addEventListener('click', () => {
-    state.yaw = 0.65; state.pitch = 0.42; state.zoom = 1.0;
-    state.horAz = 180; state.horAlt = 32;
-    exitSeat(); setSeatUI('free');
+    document.getElementById('pathWrap').classList.add('show');
   });
 
   // v2: Viewpoint seats — fly the camera to look along the chosen plane's pole.
@@ -2080,6 +2157,193 @@
     if (state.showSparkle && state.mode === 'sphere' && !meteor && performance.now() > nextMeteorAt) wake();
   }, 4000);
   if (sparkleTimer && sparkleTimer.unref) sparkleTimer.unref();
+
+  // ===== v2.52: Choose Your Path — Jackie's idea (2026-11-30): visitors
+  // pick who they are and why they're here; the app sets their starting
+  // view and walks a 3-step micro-tour. Optional, skippable, remembered.
+  function tourMode(m) {
+    if (state.mode === m) return;
+    document.getElementById({ sphere: 'btnSphereMode', horizon: 'btnHorizonMode', throne: 'btnThroneMode' }[m]).click();
+  }
+  function tourSeason(want) {
+    if (state.season !== want) document.getElementById(want === 'aug' ? 'btnSeasonAug' : 'btnSeasonFeb').click();
+  }
+  function tourYear(y) {
+    const sl = document.getElementById('precSlider');
+    sl.value = String(y);
+    try { sl.dispatchEvent(new Event('input', { bubbles: true })); }
+    catch (e) {
+      if (state.playing) stopPlay();
+      state.precYears = y;
+      document.querySelectorAll('[data-epoch]').forEach(b => b.classList.remove('active'));
+      updateTelemetry();
+    }
+  }
+  function tourChip(id, prop, want) {
+    if (state[prop] !== want) document.getElementById(id).click();
+  }
+  function tourSeat(id) { document.getElementById(id).click(); }
+  function tourCam(lonDeg, pitch) {
+    // Aim the free camera so the given ecliptic longitude faces front.
+    document.getElementById('btnSeatFree').click();
+    let target = (lonDeg - 90) * Math.PI / 180;
+    while (target - state.yaw > Math.PI) target -= Math.PI * 2;
+    while (target - state.yaw < -Math.PI) target += Math.PI * 2;
+    state.camTarget = { yaw: target, pitch: pitch };
+    wake();
+  }
+
+  const TOUR_PATHS = [
+    { id: 'stargazer', emoji: '🔭', name: 'Stargazer',
+      tag: 'I want to understand what I see in my backyard sky.',
+      steps: [
+        { title: 'Summer vs. Winter Milky Way',
+          copy: 'Toggle between Feb Night and Aug Night. Notice how the fuzzy Milky Way band arches high overhead on an August night, while on a February night it hugs the horizon and bright winter stars like Orion take center stage.',
+          apply: () => { tourMode('horizon'); tourSeason('aug'); tourYear(0); } },
+        { title: 'Watch the Sky Turn Overnight',
+          copy: 'Drag the Time of Night slider from evening to morning. You’re watching Earth’s daily spin carry your local horizon across the stars—just like stepping outside at 9 PM versus 3 AM.',
+          apply: () => { tourMode('horizon'); } },
+        { title: 'Travel North or South',
+          copy: 'Slide Observer Latitude up toward the poles or down toward the equator. Watch how the North Star (Polaris, at the end of the white axis line) climbs higher as you go north and drops lower as you head south.',
+          apply: () => { tourMode('horizon'); } },
+      ] },
+    { id: 'curious', emoji: '🌌', name: 'Curious Mind',
+      tag: 'I want to see how Earth’s tilt, orbit, and wobble actually work.',
+      steps: [
+        { title: 'The Three Tilted Rings',
+          copy: 'Look at the blue ball (Earth) inside the three tilted hoops: yellow (Earth’s orbit), blue (Earth’s equator), and purple (our galaxy). Even though the ground feels flat, our planet is tilted inside our solar system, which is tilted inside the Milky Way.',
+          apply: () => { tourMode('sphere'); tourYear(0); tourChip('togDeepSky', 'showDeepSky', false); tourChip('togPlanes', 'showPlanes', true); tourChip('togZodiac', 'showZodiac', true); tourSeat('btnSeatEcl'); } },
+        { title: 'Why Midnight Faces Deep Space',
+          copy: 'Follow the orange beam (August midnight) and blue beam (February midnight). At midnight, your side of Earth faces directly away from the Sun—pointing inward toward the bright Galactic Center in August and outward toward the outer rim in February.',
+          apply: () => { tourMode('sphere'); } },
+        { title: 'Earth’s 25,772-Year Wobble',
+          copy: 'Slowly drag The Cycle slider backward toward -12,000. Watch the blue equator ring and the white axis line trace a slow circle like an off-balance spinning top, while the yellow orbit and purple galaxy stay locked in place.',
+          apply: () => { tourMode('sphere'); tourChip('togPole', 'showPole', true); } },
+      ] },
+    { id: 'history', emoji: '📜', name: 'History & Mythology Nerd',
+      tag: 'I’m curious about the Zodiac, Ages, and ancient skies.',
+      steps: [
+        { title: 'Watch the ‘Ages’ Slide Backward',
+          copy: 'Find the pale gold Equinox dot in Pisces (today’s sky). Slowly slide The Cycle backward to -2,000 (the Age of Aries, when classical astrology was codified) and -6,000 (Gemini) to see how ancient skywatchers watched the spring Sun drift across constellations.',
+          apply: () => { tourMode('sphere'); tourYear(0); tourChip('togZodiac', 'showZodiac', true); tourChip('togLabels', 'showLabels', true); tourCam(350, 0.42); } },
+        { title: 'Meet the 13th Zodiac Constellation',
+          copy: 'Reset to Now and follow the yellow dashed Ecliptic ring between Scorpius and Sagittarius. You’ll see Ophiuchus standing with its feet right on the Sun’s path—the 13th constellation that traditional 12-sign calendars leave out.',
+          apply: () => { tourMode('sphere'); tourYear(0); tourCam(255, 0.42); } },
+        { title: 'Ancient North Stars',
+          copy: 'Look at the white axis line pointing to the North Pole, then drag The Cycle back to -4,500 (around the time the Egyptian pyramids were built). Notice how the pole no longer points at Polaris, lining up instead near Thuban in Draco.',
+          apply: () => { tourMode('sphere'); tourChip('togPole', 'showPole', true); tourChip('togDeepSky', 'showDeepSky', true); tourCam(90, 1.16); } },
+      ] },
+    { id: 'throne', emoji: '👑', name: 'Let me see the Throne',
+      tag: 'I want to see the Great Year Analemma, the crossings, and the Throne seat.',
+      steps: [
+        { title: 'Enter the Throne Seat',
+          copy: 'Welcome to The Throne Seat view. Look at the Clock Wave and the shine on the side line: as Earth wobbles through its 25,772-year Great Year, our alignment against the galaxy doesn’t move in a flat circle—it rises and dips in a rhythmic figure-eight.',
+          apply: () => { tourMode('throne'); tourYear(0); } },
+        { title: 'Watch the Crossings (The Gate & Hinge)',
+          copy: 'Slowly drag The Cycle slider and watch the shine travel along the thin line on the right edge. When it hits the long 0 notch, Earth is crossing the middle plane—the Gate or halfway hinge where the upper and lower loops of the Eight meet.',
+          apply: () => { tourMode('throne'); } },
+        { title: 'See What the Sky Looks Like at the Crossing',
+          copy: 'Pause right on a 0 crossing and look at where the blue Celestial Equator and purple Galactic Plane line up with your midnight beams. You’re looking at the exact moment in the Great Year when Earth’s wobble aligns squarely with the galaxy’s geometry.',
+          apply: () => { tourMode('throne'); } },
+      ] },
+    { id: 'educator', emoji: '🍎', name: 'Educator / Presenter',
+      tag: 'I’m using this to teach or demonstrate concepts to others.',
+      steps: [
+        { title: 'Live Label Quizzes',
+          copy: 'Use the Layer Opacity slider under The Cycle to smoothly fade all constellation and ring names down to 0%. Ask learners to identify the rings or constellations from geometry alone, then fade the labels back in to reveal the answers.',
+          apply: () => { tourMode('sphere'); tourChip('togPlanes', 'showPlanes', true); tourChip('togLabels', 'showLabels', true); tourChip('togPole', 'showPole', true); tourSeat('btnSeatFree'); } },
+        { title: 'Compare Coordinate Planes',
+          copy: 'Switch between Viewpoints (Ecliptic, Celestial Equator, and Galactic Plane) to flatten one ring at a time. This makes it immediately obvious to students why the Sun, Earth’s equator, and the Milky Way don’t share the same flat plane.',
+          apply: () => { tourMode('sphere'); tourSeat('btnSeatEcl'); } },
+        { title: 'Connect Orbit to Backyard View',
+          copy: 'Pick a date and sightline in 3D Sphere mode, then click Local Horizon at the top to jump straight to ground level. It’s the fastest way to show students how an ‘outside-in’ space diagram translates to what they see looking up from Earth.',
+          apply: () => { tourMode('horizon'); } },
+      ] },
+  ];
+
+  const pathStore = {
+    get() { try { return localStorage.getItem('cosmospherePath'); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem('cosmospherePath', v); } catch (e) {} },
+  };
+  const pathWrap = document.getElementById('pathWrap');
+  const tipBanner = document.getElementById('tipBanner');
+  let tour = null;
+
+  function placeTip() {
+    if (!tipBanner.classList.contains('show')) return;
+    const d = document.getElementById('controlDrawer');
+    const dh = (d && d.offsetHeight) || 0;
+    tipBanner.style.bottom = (41 + dh + 8) + 'px';
+  }
+  function renderTip() {
+    const p = tour.path, st = p.steps[tour.step];
+    document.getElementById('tipBadge').textContent = p.emoji + ' ' + p.name;
+    document.getElementById('tipCount').textContent = 'Step ' + (tour.step + 1) + ' of ' + p.steps.length;
+    document.getElementById('tipTitle').textContent = st.title;
+    document.getElementById('tipCopy').textContent = st.copy;
+    document.getElementById('tipBack').classList.toggle('off', tour.step === 0);
+    document.getElementById('tipNext').textContent = tour.step === p.steps.length - 1 ? 'Finish' : 'Next ▶';
+    placeTip();
+  }
+  function applyStep() {
+    const st = tour.path.steps[tour.step];
+    if (st.apply) st.apply();
+    renderTip();
+    wake();
+  }
+  function startTour(id) {
+    const p = TOUR_PATHS.find(x => x.id === id);
+    if (!p) return;
+    tour = { path: p, step: 0 };
+    pathStore.set(id);
+    pathWrap.classList.remove('show');
+    tipBanner.classList.add('show');
+    tipBanner.classList.remove('min');
+    applyStep();
+    setTimeout(placeTip, 320);
+  }
+  function hideTip() { tipBanner.classList.remove('show'); tour = null; }
+
+  const pathList = document.getElementById('pathList');
+  TOUR_PATHS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'path-btn';
+    const em = document.createElement('span');
+    em.className = 'p-emoji'; em.textContent = p.emoji;
+    const tx = document.createElement('span');
+    const nm = document.createElement('span');
+    nm.className = 'p-name'; nm.textContent = p.name;
+    const tg = document.createElement('span');
+    tg.className = 'p-tag'; tg.textContent = p.tag;
+    tx.appendChild(nm); tx.appendChild(tg);
+    b.appendChild(em); b.appendChild(tx);
+    b.addEventListener('click', () => startTour(p.id));
+    pathList.appendChild(b);
+  });
+  document.getElementById('pathDismiss').addEventListener('click', () => {
+    pathStore.set('explore');
+    pathWrap.classList.remove('show');
+  });
+  document.getElementById('tipClose').addEventListener('click', hideTip);
+  document.getElementById('tipMin').addEventListener('click', () => {
+    tipBanner.classList.toggle('min');
+    placeTip();
+  });
+  document.getElementById('tipBack').addEventListener('click', () => {
+    if (!tour || tour.step === 0) return;
+    tour.step -= 1;
+    applyStep();
+  });
+  document.getElementById('tipNext').addEventListener('click', () => {
+    if (!tour) return;
+    if (tour.step >= tour.path.steps.length - 1) { hideTip(); return; }
+    tour.step += 1;
+    applyStep();
+  });
+  document.getElementById('drawerHandle').addEventListener('click', () => setTimeout(placeTip, 300));
+  window.addEventListener('resize', placeTip);
+
+  if (!pathStore.get()) pathWrap.classList.add('show');
 
   updateTelemetry();
   wake();
