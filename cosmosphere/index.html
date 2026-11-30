@@ -90,7 +90,7 @@
   .key-panel.open { display: block; }
   /* v2.14: the tilt readout lives at bottom-left, off the controls card */
   .tilt-chip {
-    position: fixed; left: 12px; background: rgba(11, 13, 30, 0.93); bottom: 228px; z-index: 15;
+    position: fixed; left: 12px; background: rgba(11, 13, 30, 0.93); bottom: 219px; z-index: 15; /* v2.28: rides with the card */
     background: rgba(11, 13, 30, 0.93); border: 1px solid var(--border); border-radius: 10px;
     padding: 5px 9px; backdrop-filter: blur(12px); pointer-events: none;
     display: flex; flex-direction: column; font-size: 11px;
@@ -126,7 +126,7 @@
 
   /* Bottom Collapsible Drawer */
   .drawer {
-    position: fixed; left: 10px; right: 10px; bottom: 50px; z-index: 20;
+    position: fixed; left: 10px; right: 10px; bottom: 41px; z-index: 20; /* v2.28: card 1/4 cm lower (her ruling) */
     background: rgba(11, 13, 30, 0.93); border: 1px solid var(--border);
     border-radius: 20px; backdrop-filter: blur(16px);
     padding: 6px 14px 8px;
@@ -221,6 +221,22 @@
   .sw-dot { position: absolute; right: 0; top: 3px; width: 8px; height: 8px; border-radius: 50%; }
   .sw-ball { position: absolute; left: 6px; top: 0; width: 14px; height: 14px; border-radius: 50%; }
   .sw-band { position: absolute; left: 0; right: 0; top: 3px; height: 8px; border-radius: 99px; filter: blur(1px); }
+  /* v2.27: halved slider with the Animate button in the freed half */
+  .split-row { display: flex; gap: 10px; align-items: center; }
+  .split-row .split-slider { flex: 0 1 34%; min-width: 0; }
+  /* v2.28: Back / Pause / Fwd transport — big enough for fingers (her ruling) */
+  .split-row .transport { flex: 1 1 auto; display: flex; gap: 8px; }
+  /* v2.30 (her approved mockup): slim, the other buttons' lit purple for good;
+     symbols are bubbly blue SVG — the running one turns purple */
+  .transport-btn { flex: 1 1 0; min-width: 0; min-height: 28px; padding: 4px 2px;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff; color: #fff;
+    box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35);
+    display: flex; align-items: center; justify-content: center; }
+  .transport-btn.play-active { background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff;
+    box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35); }
+  .transport-btn svg { height: 19px; width: auto; display: block; filter: drop-shadow(0 2px 2px rgba(49,30,110,0.55)); }
+  .transport-btn.play-active .glyph-f { fill: url(#purpGrad); }
+  .transport-btn.play-active .glyph-s { stroke: url(#purpGrad); }
 </style>
 </head>
 <body>
@@ -287,24 +303,41 @@
     <input type="range" id="precSlider" min="-300" max="28000" step="1" value="0">
   </div>
 
-  <div class="control-group rest-slider" style="margin-top:2px;">
-    <div class="slider-row">
-      <span>Layer Opacity</span>
-      <strong id="mwVal">100%</strong>
+  <div class="control-group rest-slider split-row" style="margin-top:2px;">
+    <div class="split-slider">
+      <div class="slider-row">
+        <span>Layer Opacity</span>
+        <strong id="mwVal">100%</strong>
+      </div>
+      <input type="range" id="mwSlider" min="0" max="100" step="1" value="100">
     </div>
-    <input type="range" id="mwSlider" min="0" max="100" step="1" value="100">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="bubGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e0f2fe"/><stop offset="0.35" stop-color="#7dd3fc"/>
+        <stop offset="0.62" stop-color="#38bdf8"/><stop offset="0.85" stop-color="#6366f1"/>
+        <stop offset="1" stop-color="#7c3aed"/>
+      </linearGradient>
+      <linearGradient id="purpGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f5f3ff"/><stop offset="0.4" stop-color="#e9d5ff"/>
+        <stop offset="0.75" stop-color="#c084fc"/><stop offset="1" stop-color="#a855f7"/>
+      </linearGradient>
+    </defs></svg>
+    <div class="transport">
+      <button class="chip-btn transport-btn" id="btnFwd"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glyph-s" d="M14.5 4.5 L7.5 12 L14.5 19.5" fill="none" stroke="url(#bubGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="chip-btn transport-btn" id="btnMid"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon class="glyph-f" points="8,5 19,12 8,19" fill="url(#bubGrad)"/></svg></button>
+      <button class="chip-btn transport-btn" id="btnBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glyph-s" d="M9.5 4.5 L16.5 12 L9.5 19.5" fill="none" stroke="url(#bubGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
   </div>
 
     </div>
   <div class="drawer-body" id="drawerBody">
 <div class="btn-row">
-    <button class="chip-btn" id="btnPlay">▶ Animate</button>
-    <button class="chip-btn active" data-epoch="0">2000 CE</button>
-    <button class="chip-btn" data-epoch="1999">1 CE</button>
-    <button class="chip-btn" data-epoch="6443">~4440 BCE</button>
-    <button class="chip-btn" data-epoch="12886">~10,886 BCE</button>
-    <button class="chip-btn" data-epoch="19329">~17,330 BCE</button>
-    <button class="chip-btn" data-epoch="28000">~26,000 BCE</button>
+    <button class="chip-btn active" data-epoch="0">Now</button>
+    <button class="chip-btn" data-epoch="2000">-2,000</button>
+    <button class="chip-btn" data-epoch="6000">-6,000</button>
+    <button class="chip-btn" data-epoch="12000">-12,000</button>
+    <button class="chip-btn" data-epoch="18000">-18,000</button>
+    <button class="chip-btn" data-epoch="26000">-26,000</button>
   </div>
 
   <!-- Local Horizon Specific Controls -->
@@ -369,7 +402,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge: how high or low we ride against the middle of the cycle. The long notch is 0 — a crossing, the gate or the halfway hinge. Scrub time and watch the shine climb to +23&deg;, cross the middle, sink to &minus;23&deg;, and come back.</span></div>
     
-    <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (right under the Cycle slider): fades every word on the sphere and softens the Milky Way's glow. The stars and the rings stay put.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (small, right under the Cycle slider): fades every word on the sphere and softens the Milky Way's glow — the glow tops out low, on purpose, to spare your battery. The stars and the rings stay put. Beside it are the play buttons — symbols only: the left one plays the cycle back toward today, the middle button starts and stops, and the right one plays it deeper into the past. Their symbols are the blue of the slider dot, shaded bubbly — and the one that's running turns purple.</span></div>
     
     
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#ffffff"></span></span><span><strong>White line through Earth — the axis, and the Pole it points to.</strong> The faint dashed circle around the top is the wobble path: the pole traces that whole circle once per Great Year. That slow circle is precession itself.</span></div>
@@ -401,10 +434,11 @@
     mode: 'sphere', // 'sphere' or 'horizon'
     precYears: 0,
     playing: false,
+    playDir: 1, // v2.28: 1 = into the past, -1 = toward today
     season: 'feb', // 'feb' or 'aug'
     nightHourOffset: 0, // -6 (6 PM) to +6 (6 AM)
     latitude: 42.5,
-    mwOpacity: 0.70,
+    mwOpacity: 0.302, // v2.28: the new, dimmer cap value
     glow: 1,
     showZodiac: true,
     showDeepSky: true,
@@ -819,11 +853,9 @@
 
     // 0. v2: Fixed sparkles behind the moving sphere (sphere mode only)
     if (state.mode === 'sphere') {
-      const tNow = Date.now() * 0.001;
       for (const sp of sparkles) {
         const sx = sp.fx * W, sy = sp.fy * H - 40;
-        const tw = 0.72 + 0.28 * Math.sin(tNow * sp.speed + sp.phase);
-        const a = sp.alpha * tw;
+        const a = sp.alpha; // v2.25: steady sparkles, no twinkle (battery)
         const r = sp.size, ir = r * 0.22;
         ctx.fillStyle = `rgba(226, 232, 240, ${a})`;
         ctx.beginPath();
@@ -1266,11 +1298,7 @@
 
   const precSlider = document.getElementById('precSlider');
   precSlider.addEventListener('input', () => {
-    if (state.playing) { // grabbing the Cycle by hand stops the animation (Jackie, 2026-11-27)
-      state.playing = false;
-      btnPlay.textContent = '\u25b6 Animate';
-      btnPlay.classList.remove('play-active');
-    }
+    if (state.playing) stopPlay(); // grabbing the Cycle by hand stops the animation (Jackie, 2026-11-27)
     state.precYears = parseFloat(precSlider.value);
     document.querySelectorAll('[data-epoch]').forEach(b => b.classList.remove('active'));
     updateTelemetry();
@@ -1286,12 +1314,24 @@
     });
   });
 
-  const btnPlay = document.getElementById('btnPlay');
-  btnPlay.addEventListener('click', () => {
-    state.playing = !state.playing;
-    btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Animate';
-    btnPlay.classList.toggle('play-active', state.playing);
-  });
+  // v2.28 transport (her ruling): Back plays deeper into the past, Fwd plays
+  // back toward today, Pause stops it where it stands. The running direction
+  // lights up; at rest nothing is lit.
+  const SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon class="glyph-f" points="8,5 19,12 8,19" fill="url(#bubGrad)"/></svg>';
+  const SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="glyph-f" x="6.6" y="5.5" width="3.8" height="13" rx="1.9" fill="url(#bubGrad)"/><rect class="glyph-f" x="13.6" y="5.5" width="3.8" height="13" rx="1.9" fill="url(#bubGrad)"/></svg>';
+  const btnBack = document.getElementById('btnBack');
+  const btnMid = document.getElementById('btnMid');
+  const btnFwd = document.getElementById('btnFwd');
+  function paintTransport() {
+    btnBack.classList.toggle('play-active', state.playing && state.playDir === 1);
+    btnFwd.classList.toggle('play-active', state.playing && state.playDir === -1);
+    btnMid.innerHTML = state.playing ? SVG_PAUSE : SVG_PLAY;
+  }
+  function stopPlay() { state.playing = false; paintTransport(); }
+  btnBack.addEventListener('click', () => { state.playDir = 1; state.playing = true; paintTransport(); });
+  btnFwd.addEventListener('click', () => { state.playDir = -1; state.playing = true; paintTransport(); });
+  btnMid.addEventListener('click', () => { state.playing = !state.playing; paintTransport(); });
+  paintTransport();
 
   document.getElementById('btnSeasonFeb').addEventListener('click', () => {
     state.season = 'feb';
@@ -1328,7 +1368,7 @@
   mwSlider.addEventListener('input', () => {
     const v = parseInt(mwSlider.value, 10) / 100;
     state.glow = v;                       // the words fade all the way
-    state.mwOpacity = 0.30 + 0.40 * Math.pow(v, 1.5);    // dimmer at the top, quicker through the middle, same glow at the floor
+    state.mwOpacity = 0.26 + 0.30 * Math.pow(Math.min(v, 0.27), 1.5); // v2.28 (her ruling): dimmer again — 44% was plenty; the words keep the full fade
     document.getElementById('mwVal').textContent = `${mwSlider.value}%`;
   });
 
@@ -1346,14 +1386,22 @@
   bindToggle('togPlanes', 'showPlanes', 'Reference Rings: ON', 'Reference Rings: OFF');
   bindToggle('togPole', 'showPole', 'Wobble & Pole: ON', 'Wobble & Pole: OFF');
 
-  // Animation loop
+  // v2.25 battery saver (Jackie's ruling): the sky redraws only while something
+  // is moving — playing, a camera glide, a drag, or just after any interaction.
+  // At rest the loop stops entirely; any touch or input wakes it again.
   let lastFrame = performance.now();
+  let rafLive = false, settleFrames = 0, pointerActive = false;
+  function wake() {
+    settleFrames = 3;
+    if (!rafLive) { rafLive = true; lastFrame = performance.now(); requestAnimationFrame(loop); }
+  }
   function loop(now) {
-    const dt = (now - lastFrame) / 1000;
+    const dt = Math.min((now - lastFrame) / 1000, 0.1);
     lastFrame = now;
     if (state.playing) {
-      state.precYears += dt * 650;
+      state.precYears += dt * 650 * state.playDir;
       if (state.precYears > 28000) state.precYears = -300 + (state.precYears - 28000);
+      if (state.precYears < -300) state.precYears = 28000 + (state.precYears + 300);
       precSlider.value = Math.round(state.precYears);
       updateTelemetry();
     }
@@ -1381,11 +1429,20 @@
       }
     }
     render();
-    requestAnimationFrame(loop);
+    if (state.playing || state.camTarget || pointerActive || settleFrames-- > 0) requestAnimationFrame(loop);
+    else rafLive = false;
   }
+  document.addEventListener('pointerdown', () => { pointerActive = true; wake(); }, true);
+  window.addEventListener('pointerup', () => { pointerActive = false; wake(); }, true);
+  document.addEventListener('input', wake, true);
+  document.addEventListener('click', wake, true);
+  document.addEventListener('wheel', wake, { capture: true, passive: true });
+  document.addEventListener('touchstart', wake, { capture: true, passive: true });
+  document.addEventListener('touchmove', wake, { capture: true, passive: true });
+  window.addEventListener('resize', wake);
 
   updateTelemetry();
-  requestAnimationFrame(loop);
+  wake();
 })();
 </script>
 </body>
