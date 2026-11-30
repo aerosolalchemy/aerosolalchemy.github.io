@@ -409,7 +409,6 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span></span><span><strong>Blue ring — the Celestial Equator, the equinox ring.</strong> Earth's equator stretched out to the sky. This is the ring that wobbles: precession drags it all the way around once every 25,772 years. Where this ring crosses the yellow ecliptic ring are the two equinox points.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#c084fc"></span></span><span><strong>Purple ring — the Galactic Plane.</strong> The flat disk of the Milky Way, tilted 60.2° against the ecliptic. Locked in place, like the ecliptic.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Fuzzy purple-white band — the Milky Way itself.</strong> Our galaxy seen edge-on, riding on the purple ring.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#e0f2fe"></span></span><span><strong>Purple-pink clouds &amp; Extra Sparkle.</strong> The soft glowy clouds behind everything are always there. Extra Sparkle (in Sky Layers) adds diamond sparkles and the odd shooting star in the space around the sphere — the sphere itself is never covered.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#38bdf8"></span><span class="sw-dot" style="background:#38bdf8"></span></span><span><strong>Blue beam — February midnight.</strong> The straight line out of Earth is where your night side faces at midnight in February: outward, toward the galaxy's rim.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#fb923c"></span><span class="sw-dot" style="background:#fb923c"></span></span><span><strong>Orange beam — August midnight.</strong> Where your night side faces at midnight in August: inward, toward the galaxy's bright core.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fb923c; right:9px"></span></span><span><strong>Orange ★ dot — Galactic Center.</strong> The core of the Milky Way, in Sagittarius. August's beam points at it.</span></div>
@@ -1586,7 +1585,9 @@
     // v2.32: when Sparkle is on and no meteor is flying, offer the next one
     if (state.showSparkle && state.mode === 'sphere' && !meteor && performance.now() > nextMeteorAt) {
       spawnMeteor(performance.now());
-      nextMeteorAt = performance.now() + (meteor ? 7000 + Math.random() * 9000 : 2500);
+      // her cadence: while playing, one every 7-16s; at rest, just one
+      // every two to three minutes — a moment, not a show
+      nextMeteorAt = performance.now() + (meteor ? (state.playing ? 7000 + Math.random() * 9000 : 120000 + Math.random() * 60000) : 2500);
     }
     render();
     if (state.playing || state.camTarget || pointerActive || meteor || settleFrames-- > 0) requestAnimationFrame(loop);
