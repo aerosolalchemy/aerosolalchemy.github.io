@@ -139,10 +139,10 @@
   /* v2.32: desktop gets a visible scrollbar on the controls card (her ask);
      phones keep their invisible overlay scrolling */
   @media (pointer: fine) {
-    .drawer-body { scrollbar-width: thin; scrollbar-color: rgba(167,139,250,0.6) rgba(255,255,255,0.05); }
+    .drawer-body { scrollbar-width: thin; scrollbar-color: rgba(167,139,250,0.9) rgba(255,255,255,0.05); }
     .drawer-body::-webkit-scrollbar { width: 10px; }
     .drawer-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 6px; }
-    .drawer-body::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.6); border-radius: 6px; border: 2px solid rgba(11,13,30,0.9); }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.9); border-radius: 6px; border: 2px solid rgba(11,13,30,0.9); }
   }
   .drawer:not(.collapsed) .drawer-head { border-bottom: 1px solid var(--border); }
   .drawer.full { max-height: 72vh; } /* v2.5: first open stays half; after that, the whole menu like before */
@@ -179,6 +179,7 @@
      dot actually rests at 0 (now sits 300 into a 28,300-wide range). */
   .cycle-marks { position: relative; height: 13px; margin: -4px 11px 0; font-size: 10px; color: var(--muted); }
   .cycle-notch { position: absolute; top: 0; left: 1.06%; width: 2px; height: 7px; background: rgba(226,232,255,0.75); border-radius: 1px; transform: translateX(-1px); }
+  .cycle-tick { position: absolute; top: 1px; width: 1.5px; height: 5px; background: rgba(226,232,255,0.38); border-radius: 1px; transform: translateX(-50%); }
   .cycle-mark-now { position: absolute; top: 3px; left: 1.06%; transform: translateX(-50%); }
   .cycle-mark-past { position: absolute; top: 3px; right: 0; }
   input[type="range"]::-webkit-slider-runnable-track {
@@ -219,6 +220,23 @@
   .horizon-only { display: none; }
   body.horizon-mode .horizon-only { display: block; }
   body.horizon-mode .sphere-only { display: none; }
+  /* v2.37: The Throne Seat — a third screen; the Cycle controls stay
+     (same clock). v2.38: the Eight gauge (the shine) stays on this
+     screen too. v2.39: the telemetry strip leaves this screen so the
+     wheel rides back up whole, and the Sky Layers card stays — layers
+     toggle from the screen you're on, no going back and forth. */
+  body.throne-mode .sphere-only { display: none; }
+  body.throne-mode .telemetry-strip { display: none; }
+  /* v2.40 (her ruling): Extra Sparkle belongs to the 3D sphere only —
+     its button leaves the other two screens entirely. */
+  body.throne-mode #togSparkle, body.horizon-mode #togSparkle { display: none; }
+  /* v2.41 (her ruling): buttons that don't affect the Throne Seat leave
+     its drawer — the whole Sky Layers grid is sphere/horizon machinery.
+     The Key stays; the Cycle controls stay (same clock). */
+  body.throne-mode .sky-only { display: none; }
+  /* v2.43 (her ruling): the Key button and its panel leave the Throne
+     Seat too — that screen doesn't need it. */
+  body.throne-mode #keyBtn, body.throne-mode #keyPanel { display: none; }
 
   .hint-badge {
     position: fixed; top: calc(50% - 40px); left: 50%; transform: translate(-50%, -50%);
@@ -265,6 +283,7 @@
     <div class="mode-tabs">
       <button class="mode-btn active" id="btnSphereMode">3D Sphere</button>
       <button class="mode-btn" id="btnHorizonMode">Local Horizon</button>
+      <button class="mode-btn" id="btnThroneMode">The Throne Seat</button>
     </div>
     <button class="icon-btn" id="btnResetCam">Reset View</button>
   </div>
@@ -280,7 +299,7 @@
     </div>
     <div class="tele-item">
       <span class="tele-label">Precession Angle</span>
-      <span class="tele-val" id="precDegVal">0.0° (Year 2000 CE)</span>
+      <span class="tele-val" id="precDegVal">0.0° (Year 2026 CE)</span>
     </div>
     <div class="tele-item">
       <span class="tele-label">Age — Equinox Stands In</span>
@@ -304,7 +323,7 @@
   <div class="drawer-handle-area" id="drawerHandle">
     <div class="drawer-pill"></div>
     <div class="drawer-header-bar">
-      <span class="epoch-title" id="yearDisplay">Year: 2000 CE</span>
+      <span class="epoch-title" id="yearDisplay">Year: 2026 CE</span>
       <span class="toggle-drawer-txt" id="drawerToggleTxt">Minimize ▼</span>
     </div>
   </div>
@@ -312,10 +331,10 @@
   <!-- Primary Scrubber (Always visible even when minimized) -->
   <div class="control-group rest-slider" style="margin-top:2px;">
     <div class="slider-row">
-      <span>The Cycle — 2300 CE → 28,000 years ago</span>
+      <span>The Cycle — now → 25,772 years ago</span>
       <strong id="cyclePct">0%</strong>
     </div>
-    <input type="range" id="precSlider" min="-300" max="28000" step="1" value="0">
+    <input type="range" id="precSlider" min="0" max="25772" step="1" value="0">
     <div class="cycle-marks" aria-hidden="true"><span class="cycle-notch"></span><span class="cycle-mark-now">now</span><span class="cycle-mark-past">the deep past</span></div>
   </div>
 
@@ -353,7 +372,7 @@
     <button class="chip-btn" data-epoch="6000">-6,000</button>
     <button class="chip-btn" data-epoch="12000">-12,000</button>
     <button class="chip-btn" data-epoch="18000">-18,000</button>
-    <button class="chip-btn" data-epoch="26000">-26,000</button>
+    <button class="chip-btn" data-epoch="25772">-25,772</button>
   </div>
 
   <!-- Local Horizon Specific Controls -->
@@ -391,6 +410,7 @@
   </div>
 
   <!-- Visual Layers -->
+  <div class="sky-only">
   <div class="section-label">Sky Layers & Constellations</div>
   <div class="toggle-grid">
     <button class="chip-btn active" id="togZodiac">All 12 Zodiacs: ON</button>
@@ -399,6 +419,7 @@
     <button class="chip-btn active" id="togPlanes">Reference Rings: ON</button>
     <button class="chip-btn active" id="togPole">Wobble &amp; Pole: ON</button>
     <button class="chip-btn" id="togSparkle">Extra Sparkle: OFF</button>
+  </div>
   </div>
 
 
@@ -413,7 +434,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#fb923c"></span><span class="sw-dot" style="background:#fb923c"></span></span><span><strong>Orange beam — August midnight.</strong> Where your night side faces at midnight in August: inward, toward the galaxy's bright core.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fb923c; right:9px"></span></span><span><strong>Orange ★ dot — Galactic Center.</strong> The core of the Milky Way, in Sagittarius. August's beam points at it.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#38bdf8; right:9px"></span></span><span><strong>Blue ◎ dot — Galactic Anticenter.</strong> The galaxy's far outer rim, in Auriga. February's side of the sky.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the 12 zodiac constellations.</strong></span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the 12 zodiac constellations.</strong> The 13 names on the wheel, in order: Pisces, Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpius, Ophiuchus, Sagittarius, Capricornus, Aquarius. Ophiuchus stands between Scorpius and Sagittarius — the thirteenth the old count leaves out.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong> Orion, Cygnus, Ursa Major, Cassiopeia, Andromeda, Pegasus, Perseus, Cepheus, Ursa Minor, Draco, Lyra.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-ball" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1e3a8a)"></span></span><span><strong>Blue ball in the center — Earth.</strong> You are here. Every beam and ring is measured from this spot.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
@@ -451,7 +472,7 @@
   // a couple percent, desktop only — the phone app is untouched)
   const MW_BOOST = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(min-width: 900px) and (pointer: fine)').matches) ? 1.10 : 1;
   const state = {
-    mode: 'sphere', // 'sphere' or 'horizon'
+    mode: 'sphere', // 'sphere', 'horizon', or 'throne' (v2.37)
     precYears: 0,
     playing: false,
     playDir: 1, // v2.28: 1 = into the past, -1 = toward today
@@ -650,8 +671,9 @@
   // star. Battery rule (hers): the sparkles themselves are still; meteors
   // are moments, and the render loop still sleeps at rest.
   let nebulaCanvas = null;
+  let throneNebulaCanvas = null;
   function buildNebula() {
-    nebulaCanvas = null;
+    nebulaCanvas = null; throneNebulaCanvas = null;
     if (!W || !H || typeof document === 'undefined' || !document.createElement) return;
     try {
       const c = document.createElement('canvas');
@@ -661,6 +683,7 @@
       const sx = c.width / W;
       const cx = W * 0.5, cy = H * 0.46 - 40, R = Math.min(W, H) * 0.34 * 1.3;
       const cols = [[168, 85, 247], [236, 72, 153], [139, 92, 246], [96, 165, 250], [217, 70, 160], [45, 212, 191]];
+      const gauss = () => (rand() + rand() + rand()) / 1.5 - 1; // soft-centered scatter
       for (let ci = 0; ci < 9; ci++) {
         let cxp = 0, cyp = 0, ok = false;
         for (let t = 0; t < 14 && !ok; t++) {
@@ -669,22 +692,54 @@
         }
         if (!ok) continue;
         const col = cols[ci % cols.length];
-        const puffs = 9 + Math.floor(rand() * 6);
+        const col2 = cols[(ci + 2) % cols.length];
+        // v2.39 (her ruling): real clouds, not specks — big, fluffy,
+        // almost fully transparent washes of color with dimension in
+        // them, like her spray paint: a third of the sky can be a color
+        // and it still doesn't interfere.
+        const puffs = 5 + Math.floor(rand() * 3);
         for (let p = 0; p < puffs; p++) {
-          const ox = (rand() - 0.5) * W * 0.17, oy = (rand() - 0.5) * H * 0.075 - Math.abs(rand()) * 7;
-          const r = (14 + rand() * 30) * sx;
-          nctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.05 + rand() * 0.06).toFixed(3) + ')';
-          nctx.beginPath(); nctx.arc((cxp + ox) * sx, (cyp + oy) * sx, r, 0, Math.PI * 2); nctx.fill();
-        }
-        // the shiny heart: lighter, smaller puffs riding the top-middle
-        for (let p = 0; p < 4; p++) {
-          const ox = (rand() - 0.5) * W * 0.08, oy = (rand() - 0.5) * H * 0.04 - 4;
-          const r = (8 + rand() * 14) * sx;
-          nctx.fillStyle = 'rgba(240,225,255,' + (0.04 + rand() * 0.04).toFixed(3) + ')';
-          nctx.beginPath(); nctx.arc((cxp + ox) * sx, (cyp + oy) * sx, r, 0, Math.PI * 2); nctx.fill();
+          const cc = p % 3 === 2 ? col2 : col;
+          const x = (cxp + gauss() * W * 0.07) * sx, y = (cyp + gauss() * H * 0.05) * sx;
+          const r = (W * (0.15 + rand() * 0.17)) * sx;
+          const a = 0.05 + rand() * 0.05;
+          const g = nctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',' + a.toFixed(3) + ')');
+          g.addColorStop(0.55, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',' + (a * 0.45).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',0)');
+          nctx.fillStyle = g;
+          nctx.fillRect(x - r, y - r, r * 2, r * 2);
         }
       }
       nebulaCanvas = c;
+      // v2.38: the Throne Seat's own backdrop across the WHOLE field,
+      // no pattern, no placed feature (her ruling, 2026-11-30);
+      // v2.39: built from the same big transparent washes as the clouds
+      try {
+        const tc = document.createElement('canvas');
+        tc.width = c.width; tc.height = c.height;
+        const tctx = tc.getContext && tc.getContext('2d');
+        if (tctx) {
+          const tcols = [[192, 132, 252], [216, 180, 254], [244, 114, 182], [168, 85, 247], [147, 197, 253], [96, 165, 250], [139, 92, 246], [236, 72, 153]]; // v2.40: no near-whites — the veil stays color
+          for (let ci = 0; ci < 12; ci++) {
+            const cxp = rand() * W, cyp = rand() * H;
+            const puffs = 6 + Math.floor(rand() * 3);
+            for (let p = 0; p < puffs; p++) {
+              const cc = tcols[Math.floor(rand() * tcols.length)];
+              const x = (cxp + gauss() * W * 0.08) * sx, y = (cyp + gauss() * H * 0.06) * sx;
+              const r = (W * (0.16 + rand() * 0.20)) * sx;
+              const a = 0.028 + rand() * 0.032; // v2.40: far more transparent — dark sky, vague color over it
+              const g = tctx.createRadialGradient(x, y, 0, x, y, r);
+              g.addColorStop(0, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',' + a.toFixed(3) + ')');
+              g.addColorStop(0.55, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',' + (a * 0.45).toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ',0)');
+              tctx.fillStyle = g;
+              tctx.fillRect(x - r, y - r, r * 2, r * 2);
+            }
+          }
+          throneNebulaCanvas = tc;
+        }
+      } catch (e) { throneNebulaCanvas = null; }
     } catch (e) { nebulaCanvas = null; }
   }
   const haloSparkles = [];
@@ -857,7 +912,7 @@
   }
 
   function updateTelemetry() {
-    const year = Math.round(2000 - state.precYears);
+    const year = Math.round(2026 - state.precYears);
     const yearStr = year >= 0 ? `${year} CE` : `${Math.abs(year)} BCE`;
     document.getElementById('yearDisplay').textContent = `Year: ${yearStr}`;
 
@@ -930,6 +985,261 @@
     ctx.restore();
   }
 
+
+  // v2.37: THE THRONE SEAT (Jackie's design, ruled from her GIF mockups
+  // 2026-11-30) — the wheel seen from the unmoving pole seat: the gate on
+  // the rim at the east (right) as two gold notches with an opening, the
+  // Leo-Virgo border opposite as one gold notch and no words, the gold
+  // eight inscribed through the wheel, and below it the true wave unrolled
+  // with every age sitting where it falls on it. One clock: everything
+  // here reads state.precYears, the same moment as the sphere.
+  const THRONE_SIGNS = [
+    ['Pisces', 10.1], ['Aries', 41.0], ['Taurus', 71.7], ['Gemini', 103.9], ['Cancer', 127.9],
+    ['Leo', 155.8], ['Virgo', 195.7], ['Libra', 229.3], ['Scorpius', 244.2], ['Ophiuchus', 256.8],
+    ['Sagittarius', 282.8], ['Capricornus', 313.4], ['Aquarius', 339.45]
+  ];
+  const THRONE_BORDERS = [351.6, 28.6, 53.3, 90.0, 117.8, 137.9, 173.7, 217.7, 240.9, 247.5, 266.1, 299.5, 327.3];
+  // The eight only ever LOOKS LIKE the lower band (her sequence, 2026-11-30):
+  // Aquarius up to Virgo and back down, never the upper signs.
+  const THRONE_BAND = ['Aquarius', 'Pisces', 'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo'];
+  // Age spans walking BACK from now, widths in degrees (matches ageAt's table;
+  // Pisces splits: 29 deg behind us, 8 deg still ahead of the gate).
+  const THRONE_SPANS = [
+    ['Pisces', 29], ['Aries', 24.7], ['Taurus', 36.7], ['Gemini', 27.8], ['Cancer', 20.1],
+    ['Leo', 35.8], ['Virgo', 44.0], ['Libra', 23.2], ['Scorpius', 6.6], ['Ophiuchus', 18.6],
+    ['Sagittarius', 33.4], ['Capricornus', 27.8], ['Aquarius', 24.2], ['Pisces', 8]
+  ];
+  const THRONE_SHORT = { Aquarius: 'Aqua', Capricornus: 'Cap', Sagittarius: 'Sag', Ophiuchus: 'Oph', Scorpius: 'Scorp' };
+  function throneEightPt(cx, cy, R, tRad) {
+    const den = 1 + Math.sin(tRad) * Math.sin(tRad);
+    return [cx + 0.94 * R * Math.cos(tRad) / den, cy - 0.94 * R * Math.sin(tRad) * Math.cos(tRad) / den];
+  }
+  function throneWaveDeg(years) {
+    return Math.asin(Math.sin(OBLIQUITY) * Math.sin(2 * Math.PI * years / 25772)) * 180 / Math.PI;
+  }
+  // v2.42: THE OVERLAY (her rulings 2026-11-30, approved as the movement
+  // GIF) — gate to gate: both dots start together at the gate, meet at
+  // the halfway notch, and come back to the gate together; it is the
+  // same amount of time on both seats, only the rim's reading gets
+  // confused. The eight dot runs her warp (t 0..360, gate to gate). The
+  // Earth dot rides the rim at one constant rate, fades slowly in Libra
+  // while its twin appears at the Cancer-Leo cusp, follows Leo to the
+  // notch, sits in Virgo exactly while the seat reads Virgo, breaks off
+  // up the count (Libra, Scorpius, Ophiuchus), fades again as the seat
+  // reaches Taurus and comes in AT TAURUS (the pyramids), then travels
+  // with the seat through Aries and Pisces back to the gate. Words step
+  // sign by sign with no skips; a span reads SIGN - SIGN; no "AGE OF".
+  const THRONE_WARP = [[0, 0], [0.06722, 25.3], [0.14443, 54.4], [0.23722, 89.4], [0.28891, 108.9], [0.30722, 115.8], [0.37168, 140], [0.47746, 180], [0.59333, 219.9], [0.64917, 239.2], [0.72637, 270], [0.82831, 301], [1, 360]];
+  const THRONE_POS = [[0, 0.5], [25.3, 0], [54.4, 0.5], [89.4, 2.5], [108.9, 3.5], [115.8, 5.5], [140, 6], [180, 7], [230, 7], [244, 6], [262, 4.6], [270, 3.5], [301, 2], [324.7, 1], [330, 1], [348, 1], [360, 0.5]];
+  const THRONE_PATH = [
+    [0, 0.31028, 351.6, 252, 'run'],
+    [0.31028, 0.36636, 252, 234, 'xf1'],
+    [0.36636, 0.47746, 138, 173.7, 'run'],
+    [0.47746, 0.62255, 173.7, 217.7, 'run'],
+    [0.62255, 0.72, 217.7, 251.3, 'run'],
+    [0.72, 0.79, 251.3, 272.9, 'xf2'],
+    [0.79, 1, 63.9, -8.4, 'run']
+  ];
+  const THRONE_SECTORS = [[351.6, 'PISCES'], [28.6, 'ARIES'], [53.3, 'TAURUS'], [90, 'GEMINI'], [117.8, 'CANCER'], [137.9, 'LEO'], [173.7, 'VIRGO'], [217.7, 'LIBRA'], [240.9, 'SCORPIUS'], [247.5, 'OPHIUCHUS'], [266.1, 'SAGITTARIUS'], [299.5, 'CAPRICORNUS'], [327.3, 'AQUARIUS']];
+  function throneSectorOf(lon) {
+    const L = ((lon % 360) + 360) % 360;
+    const st = [...THRONE_SECTORS].sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < st.length; i++) {
+      const a = st[i][0], b = st[(i + 1) % st.length][0];
+      if (a < b) { if (L >= a && L < b) return st[i][1]; }
+      else if (L >= a || L < b) return st[i][1];
+    }
+    return 'PISCES';
+  }
+  function throneSOf(precYears) {
+    // run position: s=1 is the next gate crossing; now (0 years ago)
+    // sits 575 years before it, s=0.97769; the motion is periodic.
+    const ybg = (((precYears + 575) % 25772) + 25772) % 25772;
+    return 1 - ybg / 25772;
+  }
+  function throneLerp(table, x) {
+    for (let i = 0; i < table.length - 1; i++) {
+      const x0 = table[i][0], x1 = table[i + 1][0];
+      if (x >= x0 && x <= x1) {
+        const f = x1 === x0 ? 0 : (x - x0) / (x1 - x0);
+        return table[i][1] + f * (table[i + 1][1] - table[i][1]);
+      }
+    }
+    return table[table.length - 1][1];
+  }
+  function throneWordOf(t, pos) {
+    const lo = Math.floor(pos), hi = Math.min(lo + 1, 7), frac = pos - lo;
+    const B = THRONE_BAND.map(x => x.toUpperCase());
+    if (frac < 0.3 || lo === hi) return B[lo];
+    if (frac > 0.7) return B[hi];
+    return t < 180 ? `${B[lo]} - ${B[hi]}` : `${B[hi]} - ${B[lo]}`;
+  }
+  function throneRimDots(s) {
+    for (const [s0, s1, a, b, kind] of THRONE_PATH) {
+      if (s >= s0 && s <= s1) {
+        const f = s1 === s0 ? 0 : (s - s0) / (s1 - s0);
+        const lon = a + f * (b - a);
+        if (kind === 'run') return [[lon, 1]];
+        const drift = f * Math.abs(b - a);
+        if (kind === 'xf1') return [[lon, 1 - f], [120 + drift, f]];
+        return [[lon, 1 - f], [88 - f * 24.1, f]];
+      }
+    }
+    return [[351.6, 1]];
+  }
+  function throneEarthWordOf(s) {
+    for (const [s0, s1, a, b, kind] of THRONE_PATH) {
+      if (s >= s0 && s <= s1) {
+        if (kind === 'xf1') return 'SCORPIUS - CANCER';
+        if (kind === 'xf2') return 'SAGITTARIUS - TAURUS';
+        return throneSectorOf(throneRimDots(s)[0][0]);
+      }
+    }
+    return 'PISCES';
+  }
+  function drawThrone() {
+    const cyc = ((state.precYears % 25772) + 25772) % 25772;
+    // v2.39 (her ruling): back up where it was — the telemetry strip
+    // leaves this screen instead, so the whole circle and its words show
+    const cx = W / 2, cy = H * 0.315;
+    const R = Math.max(90, Math.min(W * 0.36, H * 0.205));
+    const rimPt = (lon, r) => {
+      const a = (351.6 - lon) * Math.PI / 180;
+      return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+    };
+    ctx.save();
+    // the wheel
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(226,232,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 10, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(148,163,255,0.28)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = 'rgba(226,232,255,0.55)'; ctx.lineWidth = 1.5;
+    for (const b of THRONE_BORDERS) {
+      const [x1, y1] = rimPt(b, R - 10), [x2, y2] = rimPt(b, R);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    // sign names around the rim
+    const fsSign = Math.max(11, Math.min(15, W * 0.032));
+    ctx.font = `700 ${fsSign}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#a8b2dc';
+    for (const [name, mid] of THRONE_SIGNS) {
+      const [x, y] = rimPt(mid, R + fsSign + 7 + (name === 'Ophiuchus' ? 8 : 0));
+      ctx.fillText(name, x, y);
+    }
+    // the eight: faint whole, bright where the dot has traveled this cycle
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(250,204,21,0.38)';
+    ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const [x, y] = throneEightPt(cx, cy, R, i / 240 * Math.PI * 2);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.stroke();
+    const sNow = throneSOf(state.precYears);
+    const tSpot = throneLerp(THRONE_WARP, sNow);
+    if (tSpot > 0.5) {
+      ctx.lineWidth = 3; ctx.strokeStyle = '#facc15';
+      ctx.beginPath();
+      const steps = Math.max(2, Math.ceil(tSpot / 2));
+      for (let i = 0; i <= steps; i++) {
+        const [x, y] = throneEightPt(cx, cy, R, (tSpot * i / steps) * Math.PI / 180);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    // the gate: two gold notches with a tiny opening; the halfway border: one notch, no words
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+    for (const dl of [-3.6, 3.6]) {
+      const [x1, y1] = rimPt(351.6 + dl, R - 8), [x2, y2] = rimPt(351.6 + dl, R + 6);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    {
+      const [x1, y1] = rimPt(173.7, R - 8), [x2, y2] = rimPt(173.7, R + 6);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.font = `700 ${fsSign + 1}px system-ui, sans-serif`;
+    ctx.textAlign = 'right'; ctx.fillStyle = '#facc15';
+    ctx.fillText('THE GATE', cx + R - 16, cy);
+    ctx.textAlign = 'center';
+    // v2.42: the Earth dot on the rim (blue ring — two of them mid-fade,
+    // one dissolving while the other appears at the same rate), then the
+    // seat's dot on the eight
+    for (const [lon, alpha] of throneRimDots(sNow)) {
+      if (alpha <= 0.02) continue;
+      const [rx, ry2] = rimPt(lon, R);
+      ctx.beginPath(); ctx.arc(rx, ry2, 7, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(140,220,255,${alpha})`; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry2, 2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(140,220,255,${alpha})`; ctx.fill();
+    }
+    const [dx, dy] = throneEightPt(cx, cy, R, tSpot * Math.PI / 180);
+    ctx.beginPath(); ctx.arc(dx, dy, 10, 0, Math.PI * 2); ctx.fillStyle = 'rgba(250,204,21,0.30)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    // the two readings (her label rule: the clean sign, or SIGN - SIGN)
+    const ag = ageAt(state.precYears);
+    const fsRead = Math.max(13, Math.min(18, W * 0.043));
+    const ry = cy + R + fsSign + 30;
+    ctx.font = `700 ${fsRead}px system-ui, sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`FROM EARTH: ${throneEarthWordOf(sNow)}`, cx, ry);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText(`ON THE EIGHT, IT LOOKS LIKE: ${throneWordOf(tSpot, throneLerp(THRONE_POS, tSpot))}`, cx, ry + fsRead + 9);
+    ctx.fillStyle = '#a8b2dc';
+    ctx.font = `700 ${fsRead - 2}px system-ui, sans-serif`;
+    ctx.fillText(`${Math.round(state.precYears).toLocaleString('en-US')} YEARS AGO`, cx, ry + (fsRead + 9) * 2 - 4);
+    // the wave, unrolled: two full swings, ages sitting where they fall
+    const wx0 = 14, wx1 = W - 14, wy0 = H * 0.715, wy1 = H * 0.865;
+    const wcy = (wy0 + wy1) / 2, wamp = (wy1 - wy0) / 2 - 10;
+    const waveX = yrs => wx0 + yrs / 51544 * (wx1 - wx0);
+    const waveY = yrs => wcy - throneWaveDeg(yrs) / 23.44 * wamp;
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(wx0 - 5, wy0 - 8, (wx1 - wx0) + 10, (wy1 - wy0) + 16);
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+    ctx.beginPath(); ctx.moveTo(wx0, wcy); ctx.lineTo(wx1, wcy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(125,211,252,0.45)';
+    ctx.beginPath();
+    for (let y = 0; y <= 51544; y += 160) {
+      const X = waveX(y), Y = waveY(y);
+      y ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    }
+    ctx.stroke();
+    if (cyc > 30) {
+      ctx.strokeStyle = '#bee6fe'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let y = 0; y <= cyc; y += 60) {
+        const X = waveX(y), Y = waveY(y);
+        y ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.lineTo(waveX(cyc), waveY(cyc)); ctx.stroke();
+    }
+    // age labels along the wave (long names shortened, her rule); the age we
+    // are in lights up gold
+    const fsWave = Math.max(8.5, Math.min(12, (wx1 - wx0) / 92));
+    ctx.font = `700 ${fsWave}px system-ui, sans-serif`;
+    const YPD = 25772 / 360;
+    for (const swing of [0, 25772]) {
+      let startDeg = 0;
+      THRONE_SPANS.forEach(([name, wDeg], i) => {
+        const midYrs = swing + (startDeg + wDeg / 2) * YPD;
+        startDeg += wDeg;
+        if (midYrs > 51544) return;
+        const X = waveX(midYrs), Y = waveY(midYrs);
+        const inNow = Math.abs(cyc - (midYrs - swing)) < wDeg * YPD / 2 && ((swing === 0) === (cyc >= 0));
+        ctx.fillStyle = (name === ag.name && swing === 0) ? '#facc15' : '#8b96c4';
+        const above = i % 2 === 0;
+        ctx.fillText(THRONE_SHORT[name] || name, X, Y + (above ? -fsWave - 3 : fsWave + 4));
+        ctx.beginPath(); ctx.arc(X, Y, 2.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+      });
+    }
+    // the wave dot, same moment as the eight dot
+    ctx.beginPath(); ctx.arc(waveX(cyc), waveY(cyc), 8, 0, Math.PI * 2); ctx.fillStyle = 'rgba(125,211,252,0.35)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(waveX(cyc), waveY(cyc), 4.2, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
   function render() {
     ctx.clearRect(0, 0, W, H);
 
@@ -940,6 +1250,31 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
+    if (state.mode === 'throne') {
+      // v2.38: the throne's backdrop — its own fuzzy nebula field, the
+      // little fixed stars and shapes, and the extra glitter when its
+      // layer is on, like every other view
+      if (throneNebulaCanvas) ctx.drawImage(throneNebulaCanvas, 0, 0, W, H);
+      // v2.40: the regular stars stay, but they keep out of the wheel's
+      // disc so they don't interfere with the circle in the middle
+      const tCx = W / 2, tCy = H * 0.315, tR = Math.max(90, Math.min(W * 0.36, H * 0.205)) + 12;
+      for (const sp of sparkles) {
+        const sx = sp.fx * W, sy = sp.fy * H - 40;
+        if (Math.hypot(sx - tCx, sy - tCy) < tR) continue;
+        const a = sp.alpha;
+        const r = sp.size;
+        const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.6);
+        hg.addColorStop(0, `rgba(214, 224, 255, ${a * 0.5})`);
+        hg.addColorStop(1, 'rgba(214, 224, 255, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(sx, sy, r * 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(240, 244, 255, ${Math.min(1, a + 0.25)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.9, r * 0.42), 0, Math.PI * 2); ctx.fill();
+      }
+      drawThrone();
+      return;
+    }
+
     const proj = state.mode === 'sphere' ? project3D : projectHorizon;
 
     // 0. v2: Fixed sparkles behind the moving sphere (sphere mode only)
@@ -949,17 +1284,16 @@
       for (const sp of sparkles) {
         const sx = sp.fx * W, sy = sp.fy * H - 40;
         const a = sp.alpha; // v2.25: steady sparkles, no twinkle (battery)
-        const r = sp.size, ir = r * 0.22;
-        ctx.fillStyle = `rgba(226, 232, 240, ${a})`;
-        ctx.beginPath();
-        for (let k = 0; k < 8; k++) {
-          const ang = (k / 8) * Math.PI * 2 - Math.PI / 2;
-          const rad = k % 2 === 0 ? r : ir;
-          const px = sx + Math.cos(ang) * rad, py = sy + Math.sin(ang) * rad;
-          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
+        // v2.39 (her ruling): no plus-sign stars — every star is a soft
+        // dot with a little faded halo, smaller than the full sparkle
+        const r = sp.size;
+        const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.6);
+        hg.addColorStop(0, `rgba(214, 224, 255, ${a * 0.5})`);
+        hg.addColorStop(1, 'rgba(214, 224, 255, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(sx, sy, r * 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(240, 244, 255, ${Math.min(1, a + 0.25)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.9, r * 0.42), 0, Math.PI * 2); ctx.fill();
       }
     }
 
@@ -1028,6 +1362,18 @@
       const p = proj(s.vec);
       if (state.mode === 'horizon' && (p.z < 0.05 || p.altDeg < 0)) continue;
       const alpha = state.mode === 'sphere' ? (p.z > 0 ? s.alpha : s.alpha * 0.3) : s.alpha;
+      if (state.mode === 'horizon') {
+        // v2.42 (her ask): prettier horizon stars — a soft halo with a
+        // bright core, not plain circles
+        const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s.size * 2.6);
+        hg.addColorStop(0, `rgba(214, 224, 255, ${alpha * 0.5})`);
+        hg.addColorStop(1, 'rgba(214, 224, 255, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(p.x, p.y, s.size * 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(240, 244, 255, ${Math.min(1, alpha + 0.25)})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.9, s.size * 0.42), 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
       ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, s.size, 0, Math.PI * 2);
@@ -1116,6 +1462,18 @@
       ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha})`;
       for (const p of pts) {
         if (state.mode === 'horizon' && p.z < 0.05) continue;
+        if (state.mode === 'horizon') {
+          // v2.42: same halo + bright core treatment on the horizon
+          const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 2.2 * 2.6);
+          hg.addColorStop(0, `rgba(214, 224, 255, ${starAlpha * 0.5})`);
+          hg.addColorStop(1, 'rgba(214, 224, 255, 0)');
+          ctx.fillStyle = hg;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 * 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(240, 244, 255, ${Math.min(1, starAlpha + 0.25)})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.9, 2.2 * 0.42), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha})`;
+          continue;
+        }
         ctx.beginPath();
         ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -1320,6 +1678,11 @@
         state.yaw += dx * 0.007; // drag direction flipped 2026-11-26 (Jackie: grab-the-sky feel)
         state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch + dy * 0.007));
       }
+    } else if (state.mode === 'throne') {
+      if (state.playing) stopPlay(); // grabbing time by hand stops the animation
+      state.precYears = Math.max(0, Math.min(25772, state.precYears + dx * (25772 / Math.max(W, 1))));
+      precSlider.value = Math.round(state.precYears);
+      updateTelemetry();
     } else {
       state.horAz = (state.horAz + dx * 0.25 + 360) % 360;
       state.horAlt = Math.max(5, Math.min(85, state.horAlt + dy * 0.22));
@@ -1384,6 +1747,8 @@
     document.body.classList.remove('horizon-mode');
     document.getElementById('btnSphereMode').classList.add('active');
     document.getElementById('btnHorizonMode').classList.remove('active');
+    document.getElementById('btnThroneMode').classList.remove('active');
+    document.body.classList.remove('throne-mode');
     touchHint.textContent = '1-finger drag to rotate • Pinch to zoom';
   });
 
@@ -1392,8 +1757,22 @@
     document.body.classList.add('horizon-mode');
     document.getElementById('btnHorizonMode').classList.add('active');
     document.getElementById('btnSphereMode').classList.remove('active');
+    document.getElementById('btnThroneMode').classList.remove('active');
+    document.body.classList.remove('throne-mode');
     if (state.zoom < 1.0) state.zoom = 1.15; // you are inside the sky now — no zooming out
     touchHint.textContent = 'Drag to look around • Pinch to focus';
+    touchHint.style.opacity = '1';
+  });
+
+  // v2.37: The Throne Seat screen — same clock, drag sideways to travel time
+  document.getElementById('btnThroneMode').addEventListener('click', () => {
+    state.mode = 'throne';
+    document.body.classList.remove('horizon-mode');
+    document.body.classList.add('throne-mode');
+    document.getElementById('btnThroneMode').classList.add('active');
+    document.getElementById('btnSphereMode').classList.remove('active');
+    document.getElementById('btnHorizonMode').classList.remove('active');
+    touchHint.textContent = 'Drag sideways to travel through time';
     touchHint.style.opacity = '1';
   });
 
@@ -1456,6 +1835,18 @@
     document.querySelectorAll('[data-epoch]').forEach(b => b.classList.remove('active'));
     updateTelemetry();
   });
+
+  // v2.37: small tick notches along the Cycle bar, every 4,000 years, so the
+  // scale reads on phone and desktop alike (her ask, 2026-11-30)
+  const cycleMarks = document.querySelector('.cycle-marks');
+  if (cycleMarks) {
+    for (let v = 4000; v <= 24000; v += 4000) {
+      const tick = document.createElement('span');
+      tick.className = 'cycle-tick';
+      tick.style.left = (v / 25772 * 100) + '%';
+      cycleMarks.appendChild(tick);
+    }
+  }
 
   document.querySelectorAll('[data-epoch]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1554,8 +1945,8 @@
     lastFrame = now;
     if (state.playing) {
       state.precYears += dt * 650 * state.playDir;
-      if (state.precYears > 28000) state.precYears = -300 + (state.precYears - 28000);
-      if (state.precYears < -300) state.precYears = 28000 + (state.precYears + 300);
+      if (state.precYears > 25772) state.precYears -= 25772;
+      if (state.precYears < 0) state.precYears += 25772;
       precSlider.value = Math.round(state.precYears);
       updateTelemetry();
     }
