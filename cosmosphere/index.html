@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cosmosphere">
+<meta name="apple-mobile-web-app-title" content="CosmoSphere">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="cosmosphere-icon-512.png">
 <link rel="apple-touch-icon" href="cosmosphere-icon-512.png">
-<title>Cosmosphere</title>
+<title>CosmoSphere</title>
 <style>
   :root {
     --bg: #060913;
@@ -490,7 +490,7 @@
   <div class="sky-only">
   <div class="section-label">Sky Layers & Constellations</div>
   <div class="toggle-grid">
-    <button class="chip-btn active" id="togZodiac">All 12 Zodiacs: ON</button>
+    <button class="chip-btn active" id="togZodiac">Zodiac Constellations: ON</button>
     <button class="chip-btn active" id="togDeepSky">Landmark Figures: ON</button>
     <button class="chip-btn active" id="togLabels">Labels: ON</button>
     <button class="chip-btn active" id="togPlanes">Reference Rings: ON</button>
@@ -500,7 +500,7 @@
   </div>
 
 
-  <button class="key-toggle" id="keyBtn">Key to Read the Cosmosphere</button>
+  <button class="key-toggle" id="keyBtn">Key to Read the CosmoSphere</button>
   <div class="key-panel" id="keyPanel">
 <div class="legend">
     <div class="legend-row"><span class="sw"><span class="sw-line sw-dash" style="border-color:#facc15"></span></span><span><strong>Yellow dashed ring — the Ecliptic.</strong> Earth's orbit, flat. The Sun's yearly path runs on this ring. In this model it never moves; everything else is measured against it. In the real sky it drifts a breath over tens of thousands of years — the eight still holds.</span></div>
@@ -511,11 +511,11 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#fb923c"></span><span class="sw-dot" style="background:#fb923c"></span></span><span><strong>Orange beam — August midnight.</strong> Where your night side faces at midnight in August: inward, toward the galaxy's bright core.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fb923c; right:9px"></span></span><span><strong>Orange ★ dot — Galactic Center.</strong> The core of the Milky Way, in Sagittarius. August's beam points at it.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#38bdf8; right:9px"></span></span><span><strong>Blue ◎ dot — Galactic Anticenter.</strong> The galaxy's far outer rim, in Auriga. February's side of the sky.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the 12 zodiac constellations.</strong> The 13 names on the wheel, in order: Pisces, Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpius, Ophiuchus, Sagittarius, Capricornus, Aquarius. Ophiuchus stands between Scorpius and Sagittarius — the thirteenth the old count leaves out.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the zodiac constellations.</strong> The names on the wheel, in order: Pisces, Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpius, Ophiuchus, Sagittarius, Capricornus, Aquarius. Ophiuchus stands between Scorpius and Sagittarius — the one the old count leaves out.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong> Orion, Cygnus, Ursa Major, Cassiopeia, Andromeda, Pegasus, Perseus, Cepheus, Ursa Minor, Draco, Lyra.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-ball" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1e3a8a)"></span></span><span><strong>Blue ball in the center — Earth.</strong> You are here. Every beam and ring is measured from this spot.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge tracks how high the equinox point rides above or below the ecliptic. It swings from +23.4° to −23.4° and back once every 25,772 years — that swing is the wave, and the wave is what the eight is drawn from. The long notch is 0 — a crossing, the gate or the halfway hinge.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge tracks how high the equinox point rides above or below the celestial equator. It swings from +23.4° to −23.4° and back once every 25,772 years — that swing is the wave, and the wave is what the eight is drawn from. The long notch is 0 — a crossing, the gate or the halfway hinge.</span></div>
     
     <div class="legend-row"><span class="sw"><span class="sw-band" style="background:linear-gradient(90deg, rgba(192,132,252,0.15), #e9d5ff, rgba(192,132,252,0.15))"></span></span><span><strong>Layer Opacity slider</strong> (small, right under the Cycle slider): fades every word on the sphere.</span></div>
     
@@ -523,6 +523,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#ffffff"></span></span><span><strong>White line through Earth — the axis, and the Pole it points to.</strong> The faint dashed circle around the top is the wobble path: the pole traces that whole circle once per Great Year. That slow circle is precession itself.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#94a3b8"></span></span><span><strong>Why midnight?</strong> At midnight your side of Earth faces straight away from the Sun — out into deep space, so the beam shows the direction your night is looking. At noon you would face the Sun and see nothing at all.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:rgba(56,189,248,0.6)"></span></span><span><strong>In Local Horizon mode</strong> the blue circle is your horizon, with N, E, S, W standing around it.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong style="color:#ffffff">CosmoSphere™</strong> was created by<br>independent researcher, <strong style="color:#ffffff">Jackie Gatzmer</strong><br><a href="https://orcid.org/0009-0006-9725-4059" target="_blank" rel="noopener" style="color:#7dd3fc; white-space:nowrap">ORCID: 0009-0006-9725-4059</a></span></div>
   </div>
   </div>
   </div>
@@ -531,7 +532,7 @@
 <!-- v2.52: Choose Your Path (Jackie's onboarding idea, 2026-11-30) -->
 <div class="path-wrap" id="pathWrap">
   <div class="path-card">
-    <div class="path-head">Welcome to Cosmosphere — Choose Your Path</div>
+    <div class="path-head">Welcome to CosmoSphere — Choose Your Path</div>
     <div class="path-sub">Pick what brought you here to set your starting view and guided tips.</div>
     <div id="pathList"></div>
     <button class="path-dismiss" id="pathDismiss">Just let me explore</button>
@@ -2084,7 +2085,7 @@
       el.classList.toggle('active', state[prop]);
     });
   }
-  bindToggle('togZodiac', 'showZodiac', 'All 12 Zodiacs: ON', 'All 12 Zodiacs: OFF');
+  bindToggle('togZodiac', 'showZodiac', 'Zodiac Constellations: ON', 'Zodiac Constellations: OFF');
   bindToggle('togDeepSky', 'showDeepSky', 'Landmark Figures: ON', 'Landmark Figures: OFF');
   bindToggle('togLabels', 'showLabels', 'Labels: ON', 'Labels: OFF');
   bindToggle('togPlanes', 'showPlanes', 'Reference Rings: ON', 'Reference Rings: OFF');
@@ -2228,8 +2229,8 @@
         { title: 'Watch the ‘Ages’ Slide Backward',
           copy: 'Find the pale gold Equinox dot in Pisces (today’s sky). Slowly slide The Cycle backward to -2,000 (the Age of Aries, when classical astrology was codified) and -6,000 (Gemini) to see how ancient skywatchers watched the spring Sun drift across constellations.',
           apply: () => { tourMode('sphere'); tourYear(0); tourChip('togZodiac', 'showZodiac', true); tourChip('togLabels', 'showLabels', true); tourCam(350, 0.42); } },
-        { title: 'Meet the 13th Zodiac Constellation',
-          copy: 'Reset to Now and follow the yellow dashed Ecliptic ring between Scorpius and Sagittarius. You’ll see Ophiuchus standing with its feet right on the Sun’s path—the 13th constellation that traditional 12-sign calendars leave out.',
+        { title: 'Meet the Left-Out Zodiac Constellation',
+          copy: 'Reset to Now and follow the yellow dashed Ecliptic ring between Scorpius and Sagittarius. You’ll see Ophiuchus standing with its feet right on the Sun’s path — the zodiac constellation that traditional sign calendars leave out.',
           apply: () => { tourMode('sphere'); tourYear(0); tourCam(255, 0.42); } },
         { title: 'Ancient North Stars',
           copy: 'Look at the white axis line pointing to the North Pole, then drag The Cycle back to -4,500 (around the time the Egyptian pyramids were built). Notice how the pole no longer points at Polaris, lining up instead near Thuban in Draco.',
