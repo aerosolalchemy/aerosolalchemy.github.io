@@ -931,7 +931,7 @@
   function eclToCurrentEq(vEcl) {
     const pAng = getPrecessionAngle();
     // Rotate frame so Vernal Equinox of date is along X'
-    const vPrecessed = rotZ(vEcl, -pAng);
+    const vPrecessed = rotZ(vEcl, pAng); // v2.63: of-date longitude = J2000 lon - travel (was + travel: horizon sky ran backwards)
     // Rotate around X' by -OBLIQUITY to align Z' with North Celestial Pole of date
     const vEq = rotX(vPrecessed, -OBLIQUITY);
     const dec = Math.asin(Math.max(-1, Math.min(1, vEq[2])));
@@ -1858,7 +1858,7 @@
       precSlider.value = Math.round(state.precYears);
       updateTelemetry();
     } else {
-      state.horAz = (state.horAz + dx * 0.25 + 360) % 360;
+      state.horAz = (state.horAz - dx * 0.25 + 360) % 360; // v2.63: grab-the-sky, matches the sphere (was head-turn)
       state.horAlt = Math.max(5, Math.min(85, state.horAlt + dy * 0.22));
     }
   });
