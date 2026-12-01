@@ -1211,7 +1211,16 @@
     const sNow = throneSOf(state.precYears);
     const tSpot = throneLerp(THRONE_WARP, sNow);
     const ag = ageAt(state.precYears);
-    const wx0 = 18, wx1 = W - 18, wcy = H * 0.42, wamp = H * 0.24;
+    let wx0 = 18, wx1 = W - 18, wcy = H * 0.42, wamp = H * 0.24;
+    { // v2.60: same fit rule as the circle — the readings stay above the drawer
+      const fsR2 = Math.max(13, Math.min(18, W * 0.043));
+      const band = throneBand();
+      const bot = wcy + wamp + 52 + (fsR2 + 9) * 2 - 4 + fsR2 / 2;
+      if (bot > band.bottom - 4) {
+        wamp = Math.max(36, Math.min(wamp, (band.bottom - 4 - band.top - 157) / 2));
+        wcy = band.top + wamp + 34;
+      }
+    }
     const waveX = yrs => wx0 + yrs / 25772 * (wx1 - wx0);
     const waveY = yrs => wcy - throneWaveDeg(yrs) / 23.44 * wamp;
     ctx.save();
@@ -1270,13 +1279,45 @@
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
 
+  // v2.60 (her ask, after Jeff's phone hid the readings behind the menu):
+  // the Throne Seat lays out in the space ABOVE the controls drawer —
+  // and above the tip banner when a guided path is running — so its
+  // words are never under the menu on a short screen. When the classic
+  // layout already fits, nothing changes; it compresses only as needed.
+  function throneBand() {
+    const d = document.getElementById('controlDrawer');
+    const dh = (d && d.offsetHeight) || 0;
+    let clear = dh ? 41 + dh : 0;
+    const tb = document.getElementById('tipBanner');
+    if (tb && tb.classList && tb.classList.contains('show')) clear = Math.max(clear, 41 + dh + 8 + (tb.offsetHeight || 0));
+    let top = H * 0.14;
+    const bar = document.querySelector('.top-bar');
+    if (bar && bar.offsetHeight) top = Math.max(top, (bar.offsetTop || 0) + bar.offsetHeight + 14);
+    return { top, bottom: H - clear - 6 };
+  }
+  function throneGeom() {
+    const fsSign = Math.max(11, Math.min(15, W * 0.032));
+    const fsRead = Math.max(13, Math.min(18, W * 0.043));
+    const cx = W / 2;
+    let cy = H * 0.35;
+    let R = Math.max(90, Math.min(W * 0.38, H * 0.24));
+    const linesBottom = cy + R + fsSign + 30 + (fsRead + 9) * 2 - 4 + fsRead / 2;
+    const band = throneBand();
+    if (linesBottom > band.bottom - 4) {
+      const topAllow = fsSign * 1.5 + 15;
+      const fixed = topAllow + (fsSign + 30 + (fsRead + 9) * 2 - 4 + fsRead / 2);
+      R = Math.max(34, Math.min(R, (band.bottom - 4 - band.top - fixed) / 2));
+      cy = band.top + topAllow + R;
+    }
+    return { cx, cy, R, fsSign, fsRead };
+  }
+
   function drawThrone() {
     const cyc = ((state.precYears % 25772) + 25772) % 25772;
     if (state.throneView === 'wave') { drawThroneWave(cyc); return; }
     // v2.39 (her ruling): back up where it was — the telemetry strip
     // leaves this screen instead, so the whole circle and its words show
-    const cx = W / 2, cy = H * 0.35;
-    const R = Math.max(90, Math.min(W * 0.38, H * 0.24));
+    const { cx, cy, R, fsSign, fsRead } = throneGeom();
     const rimPt = (lon, r) => {
       const a = (351.6 - lon) * Math.PI / 180;
       return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
@@ -1292,8 +1333,7 @@
       const [x1, y1] = rimPt(b, R - 10), [x2, y2] = rimPt(b, R);
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     }
-    // sign names around the rim
-    const fsSign = Math.max(11, Math.min(15, W * 0.032));
+    // sign names around the rim (fsSign comes from throneGeom, v2.60)
     ctx.font = `700 ${fsSign}px system-ui, sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#a8b2dc';
@@ -1351,7 +1391,6 @@
     ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
     // the two readings (her label rule: the clean sign, or SIGN - SIGN)
     const ag = ageAt(state.precYears);
-    const fsRead = Math.max(13, Math.min(18, W * 0.043));
     const ry = cy + R + fsSign + 30;
     ctx.font = `700 ${fsRead}px system-ui, sans-serif`;
     ctx.fillStyle = '#ffffff';
@@ -1392,7 +1431,7 @@
       }
       // v2.40: the regular stars stay, but they keep out of the wheel's
       // disc so they don't interfere with the circle in the middle
-      const tCx = W / 2, tCy = H * 0.35, tR = Math.max(90, Math.min(W * 0.38, H * 0.24)) + 12;
+      const tG = throneGeom(); const tCx = tG.cx, tCy = tG.cy, tR = tG.R + 12;
       for (const sp of sparkles) {
         const sx = sp.fx * W, sy = sp.fy * H - 40;
         if (state.throneView !== 'wave' && Math.hypot(sx - tCx, sy - tCy) < tR) continue;
