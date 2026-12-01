@@ -1032,7 +1032,7 @@
       `${ag.name} · ${ag.into.toFixed(0)}° in, ${ag.left.toFixed(0)}° to go`;
 
     // Calculate mutual angle between Current Celestial Equator Pole and Galactic North Pole
-    const pAng = getPrecessionAngle();
+    const pAng = -getPrecessionAngle(); // v2.62: matches the sphere's flipped precession
     // North Celestial Pole in J2000 Ecliptic coords: tilted by OBLIQUITY from Z toward -Y when pAng=0
     const ncpJ2000 = rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng);
     const cosTheta = Math.max(-1, Math.min(1, dot(ncpJ2000, GNP_VEC)));
@@ -1586,7 +1586,7 @@
 
     // 3. Reference Rings (Ecliptic, Celestial Equator, Galactic Plane)
     if (state.showPlanes) {
-      const pAng = getPrecessionAngle();
+      const pAng = state.mode === 'sphere' ? -getPrecessionAngle() : getPrecessionAngle(); // v2.62: sphere precession flipped (point walks toward Aries into the past)
       const eclPts = [], eqPts = [], galPts = [];
       for (let i = 0; i < 96; i++) {
         const a = (i / 96) * Math.PI * 2;
@@ -1693,7 +1693,7 @@
       ctx.beginPath(); ctx.arc(center.x, center.y, 15, 0, Math.PI * 2); ctx.fill();
 
       // Draw February & August Midnight Sightline Vectors (locked to seasonal calendar)
-      const pAng = getPrecessionAngle();
+      const pAng = -getPrecessionAngle(); // v2.62: flipped so the sphere's precession matches the age readout
       const febVec = rotZ(eclToVec(143, 0), pAng);
       const augVec = rotZ(eclToVec(323, 0), pAng);
       const febP = project3D(febVec);
@@ -2012,7 +2012,7 @@
     goSeat('ecl', [0, 0, 1]);
   });
   document.getElementById('btnSeatEq').addEventListener('click', () => {
-    goSeat('eq', rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], getPrecessionAngle()));
+    goSeat('eq', rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], -getPrecessionAngle())); // v2.62: pole as drawn on the sphere
   });
   document.getElementById('btnSeatGal').addEventListener('click', () => {
     goSeat('gal', GNP_VEC);
