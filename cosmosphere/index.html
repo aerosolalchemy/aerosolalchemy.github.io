@@ -933,7 +933,7 @@
     // Rotate frame so Vernal Equinox of date is along X'
     const vPrecessed = rotZ(vEcl, pAng); // v2.63: of-date longitude = J2000 lon - travel (was + travel: horizon sky ran backwards)
     // Rotate around X' by -OBLIQUITY to align Z' with North Celestial Pole of date
-    const vEq = rotX(vPrecessed, -OBLIQUITY);
+    const vEq = rotX(vPrecessed, OBLIQUITY); // v2.64: tilt was backwards (ecliptic->equatorial needs +eps); star heights in horizon view were off by up to ~19 deg
     const dec = Math.asin(Math.max(-1, Math.min(1, vEq[2])));
     const ra = Math.atan2(vEq[1], vEq[0]);
     return { vEq, ra, dec };
