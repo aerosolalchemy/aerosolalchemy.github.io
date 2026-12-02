@@ -517,7 +517,7 @@
   <div class="sphere-only">
     <div class="section-label">Viewpoint — Choose Your Seat</div>
     <div class="btn-row" style="margin-top:0;">
-      <button class="chip-btn" id="btnSeatThrone">Throne Seat</button>
+      <button class="chip-btn" id="btnSeatEqx">Equinox</button>
       <button class="chip-btn" id="btnSeatEcl">Ecliptic</button>
       <button class="chip-btn" id="btnSeatEq">Celestial Equator</button>
       <button class="chip-btn" id="btnSeatGal">Galactic Plane</button>
@@ -2534,7 +2534,7 @@
   });
 
   // v2: Viewpoint seats — fly the camera to look along the chosen plane's pole.
-  const seatBtns = { throne: 'btnSeatThrone', ecl: 'btnSeatEcl', eq: 'btnSeatEq', gal: 'btnSeatGal' };
+  const seatBtns = { eqx: 'btnSeatEqx', ecl: 'btnSeatEcl', eq: 'btnSeatEq', gal: 'btnSeatGal' };
   function setSeatUI(name) {
     state.seat = name;
     for (const k in seatBtns) {
@@ -2555,8 +2555,8 @@
     // at her ask, rather than left in half-working.
     setSeatUI(name); flyToPole(P);
   }
-  document.getElementById('btnSeatThrone').addEventListener('click', () => {
-    goSeat('throne', [0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)]); // v2.69: the pole line with the wobble taken out — the still center high above the circle (her ruling)
+  document.getElementById('btnSeatEqx').addEventListener('click', () => {
+    goSeat('eqx', equinoxVecJ2000()); // v2.71 (her ruling): the Equinox seat — face the equinox point itself, the gold dot that names the age. The old Throne Seat chip pointed at a point on the wobble circle's rim; the seat itself is the ecliptic pole, which is what the Ecliptic seat already faces.
   });
   document.getElementById('btnSeatEcl').addEventListener('click', () => {
     goSeat('ecl', [0, 0, 1]);
@@ -2885,7 +2885,7 @@
           copy: 'Slowly drag The Cycle slider and watch the shine travel along the thin line on the right edge. When it hits the long 0 notch, Earth is crossing the middle plane—the Gate or halfway hinge where the upper and lower loops of the Eight meet.',
           apply: () => { tourMode('throne'); } },
         { title: 'See What the Sky Looks Like at the Crossing',
-          copy: 'Pause right on a 0 crossing and look at where the blue Celestial Equator and purple Galactic Plane line up with your midnight beams. You’re looking at the exact moment in the Great Year when Earth’s wobble aligns squarely with the galaxy’s geometry. Then switch to the Sphere and tap Throne Seat to look out from the seat itself — the still point on the pole line, with the whole turning sky around you.',
+          copy: 'Pause right on a 0 crossing and look at where the blue Celestial Equator and purple Galactic Plane line up with your midnight beams. You’re looking at the exact moment in the Great Year when Earth’s wobble aligns squarely with the galaxy’s geometry. Then switch to the Sphere and tap Ecliptic to look out from the seat itself — the still point on the pole line, with the whole turning sky around you.',
           apply: () => { tourMode('throne'); } },
       ] },
     { id: 'educator', emoji: '🍎', name: 'Educator / Presenter',
