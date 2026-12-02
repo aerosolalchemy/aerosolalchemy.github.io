@@ -1203,8 +1203,9 @@
 
     // Calculate mutual angle between Current Celestial Equator Pole and Galactic North Pole
     const pAng = -getPrecessionAngle(); // v2.62: matches the sphere's flipped precession
-    // North Celestial Pole in J2000 Ecliptic coords: tilted by OBLIQUITY from Z toward -Y when pAng=0
-    const ncpJ2000 = rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng);
+    // North Celestial Pole in J2000 Ecliptic coords: tilted by OBLIQUITY from Z toward +Y when pAng=0
+    // v2.72 fix: the tilt sign was mirrored (-Y) — the pole sat 47 deg from Polaris; +Y matches the stars (Polaris 0.74 deg, Thuban 0.26 deg at -4,800).
+    const ncpJ2000 = rotZ([0, Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng);
     const cosTheta = Math.max(-1, Math.min(1, dot(ncpJ2000, GNP_VEC)));
     const tiltDeg = Math.acos(cosTheta) * 180 / Math.PI;
     document.getElementById('eqGalTilt').textContent = `${tiltDeg.toFixed(1)}°`;
@@ -1972,11 +1973,11 @@
 
       // v2: The wobble — Earth's axis line, the pole it points to, and the pole's path.
       if (state.showPole) {
-        const ncp = rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng);
+        const ncp = rotZ([0, Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], pAng); // v2.72: tilt sign fixed (was mirrored)
         const pathPts = [];
         for (let i = 0; i < 72; i++) {
           const th = (i / 72) * Math.PI * 2;
-          pathPts.push(project3D(rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], th)));
+          pathPts.push(project3D(rotZ([0, Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], th)));
         }
         drawRing(pathPts, 'rgba(255,255,255,0.30)', 1.2, [3, 4]);
         const axA = project3D([ncp[0] * 1.3, ncp[1] * 1.3, ncp[2] * 1.3]);
@@ -2562,7 +2563,7 @@
     goSeat('ecl', [0, 0, 1]);
   });
   document.getElementById('btnSeatEq').addEventListener('click', () => {
-    goSeat('eq', rotZ([0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], -getPrecessionAngle())); // v2.62: pole as drawn on the sphere
+    goSeat('eq', rotZ([0, Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)], -getPrecessionAngle())); // pole as drawn on the sphere (v2.72: tilt sign fixed with the sphere's axis)
   });
   document.getElementById('btnSeatGal').addEventListener('click', () => {
     goSeat('gal', GNP_VEC);
