@@ -87,6 +87,7 @@
     font-family: inherit; margin: 4px 0 10px;
   }
   .key-panel { display: none; padding: 2px 0 6px; }
+  .key-panel.open { touch-action: none; } /* v2.70 fix: JS drives the drawer scroll under a Key touch so it glides instead of jumping */
   /* v2.69: reading the Key is reading, not playing — the panel sits
      near-solid so the words carry (her ruling) */
   .key-panel.open { display: block; background: rgba(9, 11, 24, 0.94); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(6px); }
@@ -264,16 +265,13 @@
   .chip-btn {
     flex: 1; min-width: 72px; padding: 9px 8px; font-size: 12px; font-weight: 600;
     border-radius: 10px; border: 2px solid rgba(255,255,255,0.8);
-    background: linear-gradient(160deg, rgba(76,29,149,0.45), rgba(30,27,75,0.55)); color: var(--text); /* v2.69: buttons glassy too (her ruling) — the sphere was hiding behind the buttons, not the card */
+    background: linear-gradient(160deg, rgba(76,29,149,0.78), rgba(30,27,75,0.86)); color: var(--text); /* v2.70 (her ruling): the sphere's heavier glass is now the buttons' weight on EVERY page — one scheme for active and inactive everywhere */ /* v2.69: buttons glassy too (her ruling) — the sphere was hiding behind the buttons, not the card */
     cursor: pointer; text-align: center;
   }
   .chip-btn.soon { opacity: 0.55; border-style: dashed; } /* v2.5: the art button's reserved spot */
   /* v2.69: sphere view's bright backdrop washed the glassy buttons
      out (her report) — there they sit heavier; the other views
      keep the glass */
-  body:not(.horizon-mode):not(.throne-mode) .chip-btn:not(.active) {
-    background: linear-gradient(160deg, rgba(76,29,149,0.78), rgba(30,27,75,0.86));
-  }
   .chip-btn.active {
     /* v2.69 (her final ruling): the purple ones — highlight purple on
        top, deep purple below. The blues were tried and sent back. */
@@ -281,8 +279,11 @@
     box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35);
   }
   .chip-btn.play-active {
-    background: linear-gradient(135deg, rgba(219,39,119,0.50), rgba(124,58,237,0.50)); border-color: var(--pink); color: #fff;
-    box-shadow: 0 0 10px rgba(244,114,182,0.45);
+    /* v2.70 (her ruling): playing reads exactly like any other ON
+       button — the sphere's purple with the shiny white outline.
+       The pink is gone: it never matched and she couldn't see it. */
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff; color: #fff;
+    box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35);
   }
 
   /* v2.69: the card's small words go near-white (her ruling) — the
@@ -364,8 +365,11 @@
   /* v2.30 (her approved mockup): slim, the other buttons' lit purple for good;
      symbols are bubbly blue SVG — the running one turns purple */
   .transport-btn { flex: 1 1 0; min-width: 0; min-height: 28px; padding: 4px 2px;
-    background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff; color: #fff;
-    box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35);
+    /* v2.70 (her ruling): the transport buttons join the one scheme —
+       heavy glass purple at rest like every other button, so the lit
+       one finally stands out while it's playing. (v2.30 had them
+       permanently lit, which is why she couldn't tell which was on.) */
+    background: linear-gradient(160deg, rgba(76,29,149,0.78), rgba(30,27,75,0.86));
     display: flex; align-items: center; justify-content: center; }
   .transport-btn.play-active { background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff;
     box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35); }
@@ -539,9 +543,9 @@
 <div class="legend">
     <div class="legend-row"><span class="sw" style="color:#fbbf24; font-size:15px; text-align:center">∞</span><span><strong style="color:#ffffff; font-size:13px">What is the Eight?</strong></span></div>
     <div class="legend-row"><span class="sw"></span><span><strong>The view from the Throne Seat.</strong> The Eight is the sky's pattern seen from the Throne Seat. From that seat the equinox point's height climbs and dips instead of going around: up to +23.4°, down to −23.4°, once over the whole Great Year of 25,772 years. That climb and dip is a wave.</span></div>
-    <div class="legend-row"><span class="sw"></span><span><strong>Where the seat is.</strong> Not the North Pole. The seat sits on the pole line — Earth's axis stretched straight out — above the sun's path. The pole tip wobbles below it, drawing a slow circle once per Great Year, and the seat is the still center high above that circle — the one point that never moves, the point the pole never points to.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong>Where the seat is:</strong> imagine the earth stops wobbling like a top and rights itself. Take the north pole and extend it straight up over our solar system. This is the Northern Ecliptic Pole. It is not Earth’s North Pole, Earth’s wobble doesn’t allow our pole to ever point here directly, this is the Throne seat.</span></div>
     <div class="legend-row"><span class="sw"></span><span><strong>How it's plotted.</strong> Take the wave's height at each step of the cycle and plot it against the travel, and the wave draws a figure eight. The eight is the wave drawn out — nothing travels along it. Down here Earth walks the circle; the eight is how the walk reads from the seat.</span></div>
-    <div class="legend-row"><span class="sw"></span><span><strong>The analemma, but huge.</strong> Over one year the sun traces a small figure eight in our sky — the analemma. The Eight is that same shape traced over one Great Year: the year's pattern, at the scale of the ages.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong>The Great Year Analemma</strong> Over one year the sun traces a small figure eight in our sky — the analemma. The Eight is that same shape traced over one Great Year: the year's pattern, at the scale of the ages.</span></div>
     <div class="legend-row"><span class="sw"></span><span><strong style="color:#ffffff">CosmoSphere™</strong> was created by<br>independent researcher, <strong style="color:#ffffff">Jackie Gatzmer</strong><br><a href="https://orcid.org/0009-0006-9725-4059" target="_blank" rel="noopener" style="color:#7dd3fc; white-space:nowrap">ORCID: 0009-0006-9725-4059</a></span></div>
 </div>
   </div>
@@ -647,17 +651,22 @@
     fixEquinox: false, // v2.65: camera locked onto the Equinox Sun (horizon mode)
     skyCircle: false, // v2.69: the whole-sky disc (her ruling — Stellarium-style circle)
     circleRot: 0, // v2.69: disc rotation; 0 = East at the bottom to start
+    // v2.70 (her ruling): the horizon has its OWN zoom now, and the
+    // disc is a place on that zoom, not a separate view — pinch out
+    // and the sky rolls smoothly into the disc around the spot under
+    // your fingers; pinch back in and it rolls out again. discMix:
+    // 0 = the flat look-around sky, 1 = the whole-sky disc.
+    horZoom: 1.15,
+    discMix: 0,
+    orientFrom: 'flat', // which orientation the other one follows
+    horZoomTarget: null, // the Sky Map button glides the zoom; it never jumps
     // v2 (Jackie's build list, 2026-11-26)
     seat: 'free', // 'free' | 'ecl' | 'eq' | 'gal'
     camTarget: null,
     showPole: true,
     showSparkle: false, // v2.32: Extra Sparkle beauty layer (opt-in)
-    // v2.2: plane-seat lock — once a seat flight arrives, the view is fixed ON that plane
-    seatFrame: null, // {U, V, P} basis of the locked plane
-    seatSpin: 0,     // travel along the plane
-    seatTilt: 0,     // small tip toward/away, plane stays level
-    seatHome: null,  // free-camera orientation where the seat flight arrived
-    pendingPole: null
+    // v2.70 fix round 3 (her ruling): the seats only ORIENT — there is
+    // no plane lock anymore. The lock machinery is gone (see goSeat).
   };
 
   const OBLIQUITY = 23.44 * Math.PI / 180;
@@ -789,6 +798,16 @@
   const GAL_W = norm(GNP_VEC);
 
   // Build Milky Way cloud particles along galactic plane
+  // v2.70: the dark rift lanes — [longitude from, longitude to,
+  // latitude center, latitude half-width, depth], longitudes wrapped
+  // so 0 is the Galactic Center.
+  const MW_RIFT = [
+    [-0.15, 0.55, 0.030, 0.085, 0.80],
+    [0.10, 0.90, -0.025, 0.060, 0.70],
+    [0.90, 1.50, 0.000, 0.060, 0.58],
+    [-0.55, -0.10, -0.030, 0.060, 0.62],
+    [-0.30, 0.25, -0.090, 0.050, 0.66]
+  ];
   const mwParticles = [];
   let seed = 42;
   function rand() {
@@ -798,7 +817,8 @@
   for (let i = 0; i < 650; i++) {
     const l = rand() * Math.PI * 2; // Galactic longitude 0 = GC, PI = Anticenter
     // Concentrated near galactic equator, wider near Galactic Center (l near 0 or 2PI)
-    const distFromCore = Math.abs(Math.atan2(Math.sin(l), Math.cos(l))); // 0 at GC, PI at AC
+    const lw = Math.atan2(Math.sin(l), Math.cos(l)); // wrapped longitude: 0 at GC, ±PI at AC
+    const distFromCore = Math.abs(lw);
     const bulgeFactor = Math.exp(-Math.pow(distFromCore / 0.65, 2));
     const spread = 0.09 + 0.14 * bulgeFactor;
     const b = (rand() + rand() - 1) * spread;
@@ -809,8 +829,23 @@
       cb * (cl * GAL_U[1] + sl * GAL_V[1]) + sb * GAL_W[1],
       cb * (cl * GAL_U[2] + sl * GAL_V[2]) + sb * GAL_W[2]
     ];
-    const size = (10 + rand() * 24) * (0.7 + 0.8 * bulgeFactor);
-    const bright = (0.14 + rand() * 0.22) * (0.55 + 0.95 * bulgeFactor);
+    // v2.70 (her ruling, from her reference picture): the middle of
+    // the band is NOT one smooth bright ball — dark lanes cut across
+    // it and the light comes in speckled clumps, like the real
+    // thing. Clumps: two slow waves along the band. Rift: lanes in
+    // galactic longitude/latitude (the Great Rift runs off the core
+    // toward Cygnus) whose particles dim to a whisper, so the
+    // breaks read as darkness between the clumps.
+    const clump = 0.45 + 0.55 * (0.6 + 0.4 * Math.sin(lw * 7 + 1.7)) * (0.6 + 0.4 * Math.sin(lw * 13 + 0.4));
+    let rift = 1;
+    for (const [l0, l1, bc, hw, depth] of MW_RIFT) {
+      if (lw < l0 - 0.1 || lw > l1 + 0.1) continue;
+      const bw = Math.max(0, 1 - Math.abs(b - bc) / hw);
+      const ew = Math.max(0, Math.min(1, Math.min(lw - l0, l1 - lw) / 0.1 + 1));
+      rift *= 1 - depth * Math.pow(bw, 1.3) * ew;
+    }
+    const size = (10 + rand() * 24) * (0.78 + 0.42 * bulgeFactor);
+    const bright = (0.20 + rand() * 0.26) * (0.70 + 0.52 * bulgeFactor) * clump * Math.max(0.22, rift); // v2.70 fix round 2 (her report): the darkened core went too dark — brighter base, higher floor under the lanes
     const warm = bulgeFactor > 0.45 && rand() > 0.35;
     mwParticles.push({ vec, size, bright, warm });
   }
@@ -924,14 +959,19 @@
   for (let i = 0; i < 56; i++) {
     haloSparkles.push({ fx: rand(), fy: rand(), rd: 3.4 + rand() * 3.6, a: 0.74 + rand() * 0.22, ph: rand() * Math.PI * 2 });
   }
-  let meteor = null, nextMeteorAt = performance.now() + 60000;
-  // v2.69: as a star falls, one or two bright stars twinkle (her ruling)
+  let meteor = null, nextMeteorAt = performance.now() + 110000;
+  // v2.70 (her ruling): the twinkles and the shooting star take turns —
+  // they never happen together. On each ~3-minute cycle the twinkles
+  // come first (two or three stars, in different spots), and the star
+  // falls about 70 seconds after them.
   let twinkles = new Map(), twinkleEndsAt = 0;
+  let nextTwinkleAt = performance.now() + 40000;
   function pickTwinkles(now) {
     const bright = [...bgStars].sort((a, b) => b.size - a.size).slice(0, 30);
     twinkles = new Map();
     twinkleEndsAt = 0;
-    for (let i = 0; i < 2 && bright.length; i++) {
+    const nTw = 2 + (rand() < 0.5 ? 1 : 0); // two or three stars (her ruling)
+    for (let i = 0; i < nTw && bright.length; i++) {
       const s = bright.splice(Math.floor(rand() * bright.length), 1)[0];
       // her ruling: each twinkling star blinks 3 to 8 times, never more
       const dur = (3 + Math.floor(rand() * 6)) * 690;
@@ -1033,15 +1073,7 @@
     return H * 0.5 - 40;
   }
   function project3D(v) {
-    // v2.2: in a plane seat, turn the world into the seat's own frame first,
-    // so the chosen plane stays level — spin travels along it, tilt only tips it a little.
     let vv = v, yawA = state.yaw, pitchA = state.pitch;
-    if (state.seatFrame) {
-      const F = state.seatFrame;
-      vv = [dot(v, F.U), dot(v, F.V), dot(v, F.P)];
-      yawA = state.seatSpin;
-      pitchA = Math.PI / 2 + state.seatTilt;
-    }
     // Rotate by camera yaw (around Z) then pitch (around X)
     let p = rotZ(vv, -yawA);
     p = rotX(p, -pitchA);
@@ -1088,43 +1120,72 @@
     let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
     if (Math.sin(ha) > 0) az = Math.PI * 2 - az; // 0 = N, PI/2 = E, PI = S, 3PI/2 = W
 
-    // v2.69: Sky Circle — the whole dome as one disc: zenith in the
-    // middle, the horizon as the rim, East at the bottom to start.
-    if (state.skyCircle) {
-      const altD = alt * 180 / Math.PI, azD = az * 180 / Math.PI;
+    // v2.70: one sky, two shapes, blended by discMix — the flat
+    // look-around and the whole-sky disc are two ends of one zoom,
+    // so a point glides between them and never jumps. (v2.69 flipped
+    // between two separate projections at a zoom line; that flip was
+    // the glitch she reported.)
+    const altD = alt * 180 / Math.PI, azD = az * 180 / Math.PI;
+    const sp = projectAltAz(altD, azD);
+    return { x: sp.x, y: sp.y, z: state.discMix < 0.5 ? sp.zFlat : (altD >= 0 ? 1 : -1), altDeg: altD, azDeg: azD };
+  }
+
+  // The screen half of the horizon projection, shared by the renderer
+  // and the pinch anchor so the two can never disagree: given a
+  // point's altitude/azimuth, where does it land on screen right now?
+  function projectAltAz(altD, azD) {
+    const m = state.discMix;
+    let xd = 0, yd = 0, xf = 0, yf = 0, zf = 0;
+    if (m > 0) {
       const g = discGeom();
       const r = (90 - altD) / 90 * g.R;
       const th = (azD - 90 - state.circleRot) * Math.PI / 180;
-      return { x: g.cx + r * Math.sin(th), y: g.cy + r * Math.cos(th), z: altD >= 0 ? 1 : -1, altDeg: altD, azDeg: azD };
+      xd = g.cx + r * Math.sin(th); yd = g.cy + r * Math.cos(th);
     }
+    if (m < 1) {
+      const camAz = state.horAz * Math.PI / 180;
+      const camAlt = state.horAlt * Math.PI / 180;
+      const alt = altD * Math.PI / 180, az = azD * Math.PI / 180;
+      const vx = Math.cos(alt) * Math.sin(az);
+      const vy = Math.cos(alt) * Math.cos(az);
+      const vz = Math.sin(alt);
+      const cx2 = vx * Math.cos(camAz) - vy * Math.sin(camAz);
+      const cy2 = vx * Math.sin(camAz) + vy * Math.cos(camAz);
+      const fx = cx2;
+      const fy = cy2 * Math.cos(camAlt) + vz * Math.sin(camAlt);
+      const fz = -cy2 * Math.sin(camAlt) + vz * Math.cos(camAlt);
+      const fov = Math.min(W, H) * 0.72 * state.horZoom;
+      xf = W * 0.5 + fx * fov; yf = H * 0.52 - fz * fov; zf = fy;
+    }
+    if (m <= 0) return { x: xf, y: yf, zFlat: zf };
+    if (m >= 1) return { x: xd, y: yd, zFlat: zf };
+    const e = m * m * (3 - 2 * m);
+    return { x: xf + (xd - xf) * e, y: yf + (yd - yf) * e, zFlat: zf };
+  }
 
-    // Project dome onto screen based on camera horAz, horAlt
-    const camAz = state.horAz * Math.PI / 180;
-    const camAlt = state.horAlt * Math.PI / 180;
-
-    // Convert (az, alt) to 3D unit vector in horizon frame: X=East, Y=North, Z=Up
-    const vx = Math.cos(alt) * Math.sin(az);
-    const vy = Math.cos(alt) * Math.cos(az);
-    const vz = Math.sin(alt);
-
-    // Rotate around Z by -camAz so camera looks along +Y
-    const cx = vx * Math.cos(camAz) - vy * Math.sin(camAz);
-    const cy = vx * Math.sin(camAz) + vy * Math.cos(camAz);
-    const cz = vz;
-
-    // Tilt by camAlt
-    const fx = cx;
-    const fy = cy * Math.cos(camAlt) + cz * Math.sin(camAlt);
-    const fz = -cy * Math.sin(camAlt) + cz * Math.cos(camAlt);
-
-    const fov = Math.min(W, H) * 0.72 * state.zoom;
-    return {
-      x: W * 0.5 + fx * fov,
-      y: H * 0.52 - fz * fov,
-      z: fy,
-      altDeg: alt * 180 / Math.PI,
-      azDeg: az * 180 / Math.PI
-    };
+  // Inverse of projectAltAz for whichever shape rules right now —
+  // the sky direction under a screen point. The pinch anchor captures
+  // the spot under her fingers before the zoom moves and holds it
+  // under them while it does (her ruling: it zooms exactly where
+  // she's zooming, perfectly centered).
+  function inverseAltAz(x, y) {
+    if (state.discMix >= 0.5) {
+      const g = discGeom();
+      const dx = x - g.cx, dy = y - g.cy;
+      const r = Math.hypot(dx, dy);
+      const altD = 90 - (r / Math.max(1, g.R)) * 90;
+      const th = Math.atan2(dx, dy) * 180 / Math.PI;
+      return { alt: Math.max(-90, Math.min(90, altD)), az: ((th + 90 + state.circleRot) % 360 + 360) % 360 };
+    }
+    const fov = Math.min(W, H) * 0.72 * state.horZoom;
+    const fx = (x - W * 0.5) / fov, fz = (H * 0.52 - y) / fov;
+    const fy = Math.sqrt(Math.max(0.04, 1 - fx * fx - fz * fz));
+    const camAz = state.horAz * Math.PI / 180, camAlt = state.horAlt * Math.PI / 180;
+    const cy1 = fy * Math.cos(camAlt) - fz * Math.sin(camAlt);
+    const cz1 = fy * Math.sin(camAlt) + fz * Math.cos(camAlt);
+    const vx = fx * Math.cos(camAz) + cy1 * Math.sin(camAz);
+    const vy = -fx * Math.sin(camAz) + cy1 * Math.cos(camAz);
+    return { alt: Math.asin(Math.max(-1, Math.min(1, cz1))) * 180 / Math.PI, az: ((Math.atan2(vx, vy) * 180 / Math.PI) % 360 + 360) % 360 };
   }
 
   function updateTelemetry() {
@@ -1407,7 +1468,7 @@
   function throneGeom() {
     const fsSign = Math.max(11, Math.min(15, W * 0.032));
     const fsRead = Math.max(13, Math.min(18, W * 0.043));
-    const cx = W / 2;
+    const cx = W / 2 - 8; // v2.70 (her ruling): the whole wheel one millimeter left, that's all — Aquarius clears the wave scale; every spot otherwise exactly where it was
     let cy = H * 0.35;
     let R = Math.max(90, Math.min(W * 0.38, H * 0.24));
     const linesBottom = cy + R + fsSign + 30 + (fsRead + 9) * 2 - 4 + fsRead / 2;
@@ -1447,7 +1508,21 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#a8b2dc';
     for (const [name, mid] of THRONE_SIGNS) {
-      const [x, y] = rimPt(mid, R + fsSign + 7 + (name === 'Ophiuchus' ? 8 : 0));
+      let [x, y] = rimPt(mid, R + fsSign + 7 + (name === 'Ophiuchus' ? 8 : 0));
+      // v2.70 fix (her report): the side labels' first letters were cut by
+      // the rim — push any label whose text crosses the rim straight
+      // outward until it clears by 4px. Only crossing labels move.
+      const halfW = ctx.measureText(name).width / 2;
+      const aL = (351.6 - mid) * Math.PI / 180, caL = Math.cos(aL);
+      if (Math.abs(caL) > 0.45) {
+        for (let it = 0; it < 3; it++) {
+          const rimOff = Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy)));
+          const need = caL > 0 ? (cx + rimOff + 4) - (x - halfW) : (x + halfW) - (cx - rimOff - 4);
+          if (need <= 0) break;
+          const dl = need / Math.abs(caL);
+          x += dl * caL; y -= dl * Math.sin(aL);
+        }
+      }
       ctx.fillText(name, x, y);
     }
     // the eight: faint whole, bright where the dot has traveled this cycle
@@ -1529,6 +1604,18 @@
       const eqNow = projectHorizon(equinoxVecJ2000());
       state.horAz = ((eqNow.azDeg % 360) + 360) % 360;
       state.horAlt = Math.max(-15, Math.min(85, eqNow.altDeg));
+      state.circleRot = ((state.horAz - 90) % 360 + 360) % 360;
+      state.orientFrom = 'flat';
+    }
+
+    // v2.70: the disc's rotation and the flat view's facing are one
+    // orientation in two dresses — whichever she last turned, the
+    // other follows, so crossing between them can never land her
+    // somewhere else. (The Sky Map button is the one exception: it
+    // sets the disc to East on purpose, by her ruling.)
+    if (state.mode === 'horizon') {
+      if (state.orientFrom === 'disc') state.horAz = ((state.circleRot + 90) % 360 + 360) % 360;
+      else state.circleRot = ((state.horAz - 90) % 360 + 360) % 360;
     }
 
     if (state.mode === 'throne') {
@@ -1654,7 +1741,8 @@
     for (const s of bgStars) {
       const p = proj(s.vec);
       if (state.mode === 'horizon' && (p.z < 0.05 || p.altDeg < 0)) continue;
-      let alpha = state.mode === 'sphere' ? (p.z > 0 ? s.alpha : s.alpha * 0.3) : s.alpha;
+      let alpha = s.alpha;
+      if (state.mode === 'sphere') { const ff = Math.max(0, Math.min(1, (p.z + 1) / 2)); alpha *= 0.22 + 0.78 * (ff * ff * (3 - 2 * ff)); } // v2.70 fix (her ruling): the stars we face are brightest; they fade toward the limb and the back, and brighten again as they come around
       let sz = s.size;
       const twk = twinkles.get(s);
       if (twk) {
@@ -1690,7 +1778,7 @@
       for (const m of mwParticles) {
         const p = proj(m.vec);
         if (state.mode === 'horizon' && (p.z < 0.05 || p.altDeg < -5)) continue;
-        const depthFade = state.mode === 'sphere' ? (p.z > 0 ? 1.0 : 0.32) : 0.95;
+        const df2 = Math.max(0, Math.min(1, (p.z + 1) / 2)); const depthFade = state.mode === 'sphere' ? (0.25 + 0.75 * (df2 * df2 * (3 - 2 * df2))) : 0.95; // v2.70 fix: smooth facing curve in sphere mode
         const a = m.bright * state.mwOpacity * depthFade;
         if (a < 0.005) continue;
         const r = m.size * (state.mode === 'sphere' ? p.scale : 1.15);
@@ -1780,6 +1868,8 @@
           ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha})`;
           continue;
         }
+        const ff = Math.max(0, Math.min(1, (p.z + 1) / 2)); // v2.70 fix: per-star facing fade
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.15 + 0.85 * (ff * ff * (3 - 2 * ff))})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -1903,7 +1993,14 @@
 
     } else {
       // Local Horizon Ground & Cardinal Markers
-      if (state.skyCircle) drawCircleGround(); else drawHorizonGround();
+      // v2.70: mid-roll the two grounds cross-fade; at either end
+      // only its own ground draws.
+      if (state.discMix <= 0) drawHorizonGround();
+      else if (state.discMix >= 1) drawCircleGround();
+      else {
+        ctx.save(); ctx.globalAlpha = 1 - state.discMix; drawHorizonGround(); ctx.restore();
+        ctx.save(); ctx.globalAlpha = state.discMix; drawCircleGround(); ctx.restore();
+      }
       drawEquinoxSunHorizon();
     }
   }
@@ -1949,7 +2046,7 @@
     // Draw horizon circle & ground fill
     const camAz = state.horAz * Math.PI / 180;
     const camAlt = state.horAlt * Math.PI / 180;
-    const fov = Math.min(W, H) * 0.72 * state.zoom;
+    const fov = Math.min(W, H) * 0.72 * state.horZoom; // v2.70: the ground rolls with the horizon's own zoom
 
     function horPoint(azDeg, altDeg) {
       const az = azDeg * Math.PI / 180;
@@ -2063,7 +2160,7 @@
   }
 
   canvas.addEventListener('pointerdown', e => {
-    if (state.camTarget) { state.camTarget = null; state.pendingPole = null; setSeatUI('free'); }
+    if (state.camTarget) state.camTarget = null; // grabbing the sky stops a glide where it is
     dragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
@@ -2076,15 +2173,9 @@
     lastX = e.clientX;
     lastY = e.clientY;
     if (state.mode === 'sphere') {
-      if (state.seatFrame) {
-        // On a plane: drag travels ALONG the plane and it stays level;
-        // vertical drag only tips it a little toward or away from you.
-        state.seatSpin += dx * 0.007;
-        state.seatTilt = Math.max(-0.55, Math.min(0.55, state.seatTilt + dy * 0.005));
-      } else {
-        state.yaw += dx * 0.007; // drag direction flipped 2026-11-26 (Jackie: grab-the-sky feel)
-        state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch + dy * 0.007));
-      }
+      state.yaw += dx * 0.007; // drag direction flipped 2026-11-26 (Jackie: grab-the-sky feel)
+      const pLim = Math.max(1.45, Math.min(Math.abs(state.pitch), Math.PI / 2)); // if a seat flight left us past the usual tip limit, keep that range so the first drag doesn't snap back
+      state.pitch = Math.max(-pLim, Math.min(pLim, state.pitch + dy * 0.007));
     } else if (state.mode === 'throne') {
       if (state.playing) stopPlay(); // grabbing time by hand stops the animation
       state.precYears = Math.max(0, Math.min(25772, state.precYears + dx * (25772 / Math.max(W, 1))));
@@ -2099,9 +2190,11 @@
       }
       if (state.skyCircle) {
         state.circleRot = (state.circleRot - dx * 0.25) % 360; // v2.69: grab the disc and spin it
+        state.orientFrom = 'disc'; // v2.70: the flat view's facing follows the disc from here
       } else {
         state.horAz = (state.horAz - dx * 0.25 + 360) % 360; // v2.63: grab-the-sky, matches the sphere (was head-turn)
         state.horAlt = Math.max(5, Math.min(85, state.horAlt + dy * 0.22));
+        state.orientFrom = 'flat'; // v2.70: the disc's rotation follows the facing from here
       }
     }
   });
@@ -2114,19 +2207,53 @@
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
+      if (state.mode === 'horizon') {
+        const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        pinchFocus = inverseAltAz(mx, my);
+      }
     }
   }, { passive: true });
 
-  // v2.69: crossing the zoom line flips between the look-around sky
-  // and the Sky Circle disc, Stellarium-style (her ruling).
+  // v2.70: the disc lives on the horizon's own zoom now. syncDisc
+  // turns horZoom into discMix (0 = flat, 1 = disc) and keeps the
+  // chip and the derived skyCircle flag honest.
+  function syncDisc() {
+    const t = Math.max(0, Math.min(1, (1.02 - state.horZoom) / (1.02 - 0.60)));
+    state.discMix = t * t * (3 - 2 * t);
+    state.skyCircle = state.discMix > 0.5;
+    syncCircleChip();
+  }
   function syncCircleChip() {
     const b = document.getElementById('btnSkyCircle');
-    if (b) b.classList.toggle('active', state.skyCircle);
+    if (b) b.classList.toggle('active', state.mode === 'horizon' && state.discMix > 0.5);
   }
-  function circleZoomCross() {
-    if (state.mode !== 'horizon') return;
-    if (!state.skyCircle && state.zoom < 0.85) { state.skyCircle = true; state.zoom = 1.0; syncCircleChip(); }
-    else if (state.skyCircle && state.zoom > 1.25) { state.skyCircle = false; state.zoom = 1.15; syncCircleChip(); }
+
+  // The pinch anchor: the sky direction under her fingers when the
+  // pinch began, held under them while the zoom rolls (her ruling:
+  // it zooms exactly where she's zooming, staying centered on it).
+  let pinchFocus = null;
+  function anchorPinch(mx, my) {
+    if (!pinchFocus) return;
+    const fov = Math.min(W, H) * 0.72 * state.horZoom;
+    for (let i = 0; i < 3; i++) {
+      const p = projectAltAz(pinchFocus.alt, pinchFocus.az);
+      const ex = mx - p.x, ey = my - p.y;
+      if (Math.abs(ex) < 0.5 && Math.abs(ey) < 0.5) break;
+      if (state.discMix < 0.5) {
+        state.horAz = ((state.horAz - ex / fov * 180 / Math.PI) % 360 + 360) % 360;
+        state.horAlt = Math.max(-15, Math.min(85, state.horAlt + ey / fov * 180 / Math.PI));
+        state.orientFrom = 'flat';
+      } else {
+        const g = discGeom();
+        const pa = Math.atan2(p.x - g.cx, p.y - g.cy) * 180 / Math.PI;
+        const ta = Math.atan2(mx - g.cx, my - g.cy) * 180 / Math.PI;
+        let d = ta - pa;
+        d = Math.atan2(Math.sin(d * Math.PI / 180), Math.cos(d * Math.PI / 180)) * 180 / Math.PI;
+        state.circleRot = ((state.circleRot - d) % 360 + 360) % 360;
+        state.orientFrom = 'disc';
+      }
+    }
   }
 
   canvas.addEventListener('touchmove', e => {
@@ -2136,22 +2263,38 @@
         e.touches[0].clientY - e.touches[1].clientY
       );
       const ratio = newDist / pinchDist;
-      const zMin = 0.55;
-      state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * ratio));
       pinchDist = newDist;
-      circleZoomCross();
+      const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      if (state.mode === 'horizon') {
+        state.horZoomTarget = null;
+        state.horZoom = Math.max(0.5, Math.min(2.6, state.horZoom * ratio));
+        syncDisc();
+        anchorPinch(mx, my);
+      } else {
+        const zMin = 0.55;
+        state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * ratio));
+      }
     }
   }, { passive: true });
 
   canvas.addEventListener('touchend', e => {
-    if (e.touches.length < 2) pinchDist = 0;
+    if (e.touches.length < 2) { pinchDist = 0; pinchFocus = null; }
   });
 
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    const zMin = 0.55;
-    state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-    circleZoomCross();
+    if (state.mode === 'horizon') {
+      state.horZoomTarget = null;
+      pinchFocus = inverseAltAz(W * 0.5, H * 0.52);
+      state.horZoom = Math.max(0.5, Math.min(2.6, state.horZoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+      syncDisc();
+      anchorPinch(W * 0.5, H * 0.52);
+      pinchFocus = null;
+    } else {
+      const zMin = 0.55;
+      state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    }
   }, { passive: false });
 
   // UI Event Bindings
@@ -2162,6 +2305,7 @@
     drawer.classList.toggle('collapsed');
     if (opening) drawer.classList.add('full'); // first look stays half — sphere peeking; every open after that is the whole menu
     toggleTxt.textContent = drawer.classList.contains('collapsed') ? 'Controls ▲' : 'Minimize ▼';
+    if (drawer.classList.contains('collapsed')) closeKeys(); // v2.70: leaving the card puts the Keys away
   });
   // v2.69: swipe down on the handle minimizes too (her ruling)
   let handleTouchY = null;
@@ -2175,6 +2319,7 @@
       drawer.classList.remove('full');
       toggleTxt.textContent = 'Controls ▲';
       handleTouchY = null;
+      closeKeys(); // v2.70: leaving the card puts the Keys away
     } else if (dy < -64 && drawer.classList.contains('collapsed')) {
       drawer.classList.remove('collapsed');
       drawer.classList.add('full');
@@ -2190,14 +2335,25 @@
   // started on a scrubber but went vertical hands the scrubber
   // its value back untouched.
   let cardTouch = null;
+  let keyTouch = null;
   drawer.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) { cardTouch = null; return; }
+    if (e.touches.length !== 1) { cardTouch = null; keyTouch = null; return; }
     const t = e.touches[0];
+    // v2.70 (her ruling): a touch that starts on an open Key belongs
+    // to the Key — it scrolls the Key, it can tap the Key shut, and
+    // it can never swipe the whole card away from her.
+    const kp = e.target && e.target.closest ? e.target.closest('.key-panel.open') : null;
+    if (kp) {
+      cardTouch = null;
+      keyTouch = { panel: kp, y: t.clientY, moved: 0, time: performance.now() };
+      return;
+    }
     let slider = null;
     if (e.target && e.target.closest) slider = e.target.closest('input[type="range"]');
     cardTouch = { x: t.clientX, y: t.clientY, time: performance.now(), slider, sliderVal: slider ? slider.value : null, vertical: false };
   }, { passive: true });
   drawer.addEventListener('touchmove', e => {
+    if (keyTouch && e.touches.length === 1) return; // the panel's own touchmove drives the smooth scroll (v2.70 fix)
     if (!cardTouch || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - cardTouch.x;
     const dy = e.touches[0].clientY - cardTouch.y;
@@ -2210,6 +2366,21 @@
     }
   }, { passive: true });
   drawer.addEventListener('touchend', e => {
+    if (keyTouch) {
+      // v2.70 fix round 2 (her report: "it scrolls on its own"): the
+      // chase dies the moment her finger lifts — the page only ever
+      // moves while she is touching it.
+      keyScrollTarget = null;
+      if (keyScrollRaf) { cancelAnimationFrame(keyScrollRaf); keyScrollRaf = 0; }
+      // v2.70: a plain tap on the Key's words closes it, the same
+      // as the button — but a scroll never closes it.
+      if (keyTouch.moved < 10 && performance.now() - keyTouch.time < 400) {
+        keyTouch.panel.classList.remove('open');
+        if (!keyPanel.classList.contains('open') && !throneKeyPanel.classList.contains('open')) drawer.classList.remove('key-open');
+      }
+      keyTouch = null;
+      return;
+    }
     if (!cardTouch) return;
     const dt = performance.now() - cardTouch.time;
     const dy = e.changedTouches[0].clientY - cardTouch.y;
@@ -2219,6 +2390,7 @@
       drawer.classList.add('collapsed');
       drawer.classList.remove('full');
       toggleTxt.textContent = 'Controls ▲';
+      closeKeys(); // v2.70: leaving the card puts the Keys away
     } else if (flick && dy < 0 && drawer.classList.contains('collapsed')) {
       drawer.classList.remove('collapsed');
       drawer.classList.add('full');
@@ -2226,6 +2398,35 @@
     }
     cardTouch = null;
   });
+
+  // v2.70 fix (her report: "the key is very jumpy when I'm scrolling on
+  // it"): touches on an open Key are claimed by the panel itself — native
+  // scroll is off there (touch-action: none) and the drawer scroll CHASES
+  // a target at 1.7x her finger, eased every frame, so it glides.
+  let keyScrollTarget = null, keyScrollRaf = 0;
+  function chaseKeyScroll() {
+    const db = document.querySelector('.drawer-body');
+    if (!db || keyScrollTarget === null) { keyScrollRaf = 0; return; }
+    const diff = keyScrollTarget - db.scrollTop;
+    if (Math.abs(diff) < 0.7) { db.scrollTop = keyScrollTarget; keyScrollTarget = null; keyScrollRaf = 0; return; }
+    db.scrollTop += diff * 0.45;
+    keyScrollRaf = requestAnimationFrame(chaseKeyScroll);
+  }
+  for (const kp of document.querySelectorAll('.key-panel')) {
+    kp.addEventListener('touchmove', e => {
+      if (!keyTouch) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      const dy = t.clientY - keyTouch.y;
+      keyTouch.y = t.clientY;
+      keyTouch.moved += Math.abs(dy);
+      const db = document.querySelector('.drawer-body');
+      if (!db) return;
+      if (keyScrollTarget === null) keyScrollTarget = db.scrollTop;
+      keyScrollTarget = Math.max(0, Math.min(db.scrollHeight, keyScrollTarget - dy * 1.15)); // fix round 2: just past her finger, not 1.7x
+      if (!keyScrollRaf) keyScrollRaf = requestAnimationFrame(chaseKeyScroll);
+    }, { passive: false });
+  }
 
   // v2.69: a scrubber only answers a finger ON its dot (her ruling).
   // A touch landing elsewhere on the track never jumps the value —
@@ -2248,6 +2449,16 @@
     if (s && offDot(e, s)) e.preventDefault();
   }, { capture: true, passive: false });
 
+  // v2.70 (her ruling): leaving the card puts the Keys away — a Key
+  // is never still open when she comes back to the card.
+  function closeKeys() {
+    const kp = document.getElementById('keyPanel');
+    const tp = document.getElementById('throneKeyPanel');
+    if (kp) kp.classList.remove('open');
+    if (tp) tp.classList.remove('open');
+    drawer.classList.remove('key-open');
+  }
+
   const keyPanel = document.getElementById('keyPanel');
   const keyBtn = document.getElementById('keyBtn');
   keyBtn.addEventListener('click', () => {
@@ -2266,7 +2477,7 @@
   const touchHint = document.getElementById('touchHint');
   document.getElementById('btnSphereMode').addEventListener('click', () => {
     state.mode = 'sphere';
-    state.skyCircle = false; syncCircleChip();
+    state.horZoom = 1.15; state.horZoomTarget = null; syncDisc(); closeKeys(); // v2.70: leaving the horizon leaves the disc behind; leaving a view puts the Keys away
     document.body.classList.remove('horizon-mode');
     document.getElementById('btnSphereMode').classList.add('active');
     document.getElementById('btnHorizonMode').classList.remove('active');
@@ -2282,7 +2493,7 @@
     document.getElementById('btnSphereMode').classList.remove('active');
     document.getElementById('btnThroneMode').classList.remove('active');
     document.body.classList.remove('throne-mode');
-    if (state.zoom < 1.0) state.zoom = 1.15; // you are inside the sky now — no zooming out
+    syncDisc(); closeKeys(); // v2.70: the horizon keeps its own zoom now (horZoom); arriving puts the Keys away
     touchHint.textContent = 'Drag to look around • Pinch to focus';
     touchHint.style.opacity = '1';
   });
@@ -2290,7 +2501,7 @@
   // v2.37: The Throne Seat screen — same clock, drag sideways to travel time
   document.getElementById('btnThroneMode').addEventListener('click', () => {
     state.mode = 'throne';
-    state.skyCircle = false; syncCircleChip();
+    state.horZoom = 1.15; state.horZoomTarget = null; syncDisc(); closeKeys(); // v2.70: leaving the horizon leaves the disc behind; leaving a view puts the Keys away
     document.body.classList.remove('horizon-mode');
     document.body.classList.add('throne-mode');
     document.getElementById('btnThroneMode').classList.add('active');
@@ -2332,26 +2543,16 @@
   }
   function flyToPole(P) {
     const yawT = Math.atan2(-P[0], P[1]);
-    const pitchT = Math.max(-1.45, Math.min(1.45, Math.atan2(P[2], Math.hypot(P[0], P[1]))));
+    const pitchT = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, Math.atan2(P[2], Math.hypot(P[0], P[1])))); // round 3: a seat flight may face its pole exactly (the drag clamp below no longer snaps it back)
     state.camTarget = { yaw: yawT, pitch: pitchT };
-    state.pendingPole = [P[0], P[1], P[2]];
-  }
-  function exitSeat() {
-    // Leave the plane: hand the free camera back the exact view the seat flight arrived with.
-    if (state.seatFrame && state.seatHome) {
-      state.yaw = state.seatHome.yaw;
-      state.pitch = state.seatHome.pitch;
-    }
-    state.seatFrame = null; state.seatHome = null;
-    state.seatSpin = 0; state.seatTilt = 0;
-    state.camTarget = null; state.pendingPole = null;
   }
   function goSeat(name, P) {
-    if (state.seatFrame && state.seat === name) {
-      exitSeat(); setSeatUI('free'); // v2.69: tapping your seat again leaves it — the Free Roam button is retired (her ruling: touching the sky is free roam)
-      return;
-    }
-    if (state.seatFrame) exitSeat();
+    // v2.70 fix round 3 (her ruling, final): the seat buttons ORIENT
+    // you — tap one and the sphere glides around to face that pole.
+    // That is all they do. There is no lock and no pin: once you
+    // arrive, the sky is free under your hand, and staying oriented
+    // is yours. The old plane-lock machinery is removed entirely,
+    // at her ask, rather than left in half-working.
     setSeatUI(name); flyToPole(P);
   }
   document.getElementById('btnSeatThrone').addEventListener('click', () => {
@@ -2452,8 +2653,18 @@
     state.fixEquinox = true; // v2.69: Spring Sunrise finds the Equinox Sun and holds it (merged — her ruling)
   });
   document.getElementById('btnSkyCircle').addEventListener('click', () => {
-    state.skyCircle = !state.skyCircle;
-    syncCircleChip();
+    // v2.70 (her ruling): the BUTTON orients to East — it glides the
+    // zoom to the disc and sets the disc to its start, East at the
+    // bottom. Pinching in or out by hand never does this; a pinch
+    // keeps the orientation she's already in.
+    if (state.discMix < 0.5) {
+      state.circleRot = 0;
+      state.orientFrom = 'disc';
+      state.horZoomTarget = 0.60;
+    } else {
+      state.horZoomTarget = 1.15;
+    }
+    wake();
   });
 
   const timeSlider = document.getElementById('timeSlider');
@@ -2546,30 +2757,30 @@
       state.pitch += (state.camTarget.pitch - state.pitch) * k;
       if (Math.abs(dy) < 0.002 && Math.abs(state.camTarget.pitch - state.pitch) < 0.002) {
         state.camTarget = null;
-        if (state.pendingPole) {
-          // Arrived: lock onto the plane. From here the plane stays level under your hand.
-          const P = state.pendingPole;
-          let U = [Math.cos(state.yaw), Math.sin(state.yaw), 0]; // current screen-right
-          const d = dot(U, P);
-          U = norm([U[0] - P[0] * d, U[1] - P[1] * d, U[2] - P[2] * d]);
-          state.seatFrame = { U, V: cross(P, U), P };
-          state.seatSpin = 0; state.seatTilt = 0;
-          state.seatHome = { yaw: state.yaw, pitch: state.pitch };
-          state.pendingPole = null;
-          touchHint.textContent = 'On the plane: drag to travel along it • Tap the seat again to leave';
-          touchHint.style.opacity = '1';
-        }
       }
     }
-    // v2.69: the shooting star is ambient now (her ruling) — one every
-    // ~3 minutes in any view, with a couple of stars twinkling as it goes
+    // v2.70: the Sky Map button's zoom glide
+    if (state.horZoomTarget !== null && state.horZoomTarget !== undefined) {
+      const dz = state.horZoomTarget - state.horZoom;
+      state.horZoom += dz * Math.min(1, dt * 7);
+      if (Math.abs(dz) < 0.004) { state.horZoom = state.horZoomTarget; state.horZoomTarget = null; }
+      syncDisc();
+    }
+    // v2.70: twinkles and the shooting star run on offset timers (her
+    // ruling) — twinkles first, the star falls ~70 seconds later, the
+    // pair repeating on a ~3-minute cycle. Never at the same time.
+    if (performance.now() > nextTwinkleAt && performance.now() > twinkleEndsAt) {
+      pickTwinkles(performance.now());
+      nextTwinkleAt = Infinity; // re-armed when the meteor is scheduled
+      if (nextMeteorAt < performance.now() + 70000) nextMeteorAt = performance.now() + 70000; // after a long sleep, still keep them apart
+    }
     if (!meteor && performance.now() > nextMeteorAt) {
       spawnMeteor(performance.now());
-      pickTwinkles(performance.now());
-      nextMeteorAt = performance.now() + 150000 + Math.random() * 60000;
+      nextMeteorAt = performance.now() + 170000 + Math.random() * 20000;
+      nextTwinkleAt = nextMeteorAt - 70000;
     }
     render();
-    if (state.playing || state.camTarget || pointerActive || meteor || performance.now() < twinkleEndsAt || settleFrames-- > 0) requestAnimationFrame(loop);
+    if (state.playing || state.camTarget || pointerActive || state.horZoomTarget !== null || meteor || performance.now() < twinkleEndsAt || settleFrames-- > 0) requestAnimationFrame(loop);
     else rafLive = false;
   }
   document.addEventListener('pointerdown', () => { pointerActive = true; wake(); }, true);
@@ -2584,7 +2795,7 @@
   // v2.32: a slow heartbeat so a shooting star can arrive while the sky is
   // otherwise at rest — it only wakes the loop when one is actually due
   const sparkleTimer = setInterval(() => {
-    if (!meteor && performance.now() > nextMeteorAt) wake();
+    if ((!meteor && performance.now() > nextMeteorAt) || performance.now() > nextTwinkleAt) wake();
   }, 4000);
   if (sparkleTimer && sparkleTimer.unref) sparkleTimer.unref();
 
@@ -2613,7 +2824,7 @@
     if (state[prop] !== want) document.getElementById(id).click();
   }
   function tourSeat(id) { document.getElementById(id).click(); }
-  function tourFree() { exitSeat(); setSeatUI('free'); } // v2.69: Free Roam button retired
+  function tourFree() { setSeatUI('free'); } // v2.70 round 3: seats no longer lock, so freeing is just unlighting the seat buttons
   function tourCam(lonDeg, pitch) {
     // Aim the free camera so the given ecliptic longitude faces front.
     tourFree();
@@ -2674,7 +2885,7 @@
           copy: 'Slowly drag The Cycle slider and watch the shine travel along the thin line on the right edge. When it hits the long 0 notch, Earth is crossing the middle plane—the Gate or halfway hinge where the upper and lower loops of the Eight meet.',
           apply: () => { tourMode('throne'); } },
         { title: 'See What the Sky Looks Like at the Crossing',
-          copy: 'Pause right on a 0 crossing and look at where the blue Celestial Equator and purple Galactic Plane line up with your midnight beams. You’re looking at the exact moment in the Great Year when Earth’s wobble aligns squarely with the galaxy’s geometry.',
+          copy: 'Pause right on a 0 crossing and look at where the blue Celestial Equator and purple Galactic Plane line up with your midnight beams. You’re looking at the exact moment in the Great Year when Earth’s wobble aligns squarely with the galaxy’s geometry. Then switch to the Sphere and tap Throne Seat to look out from the seat itself — the still point on the pole line, with the whole turning sky around you.',
           apply: () => { tourMode('throne'); } },
       ] },
     { id: 'educator', emoji: '🍎', name: 'Educator / Presenter',
