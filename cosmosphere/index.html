@@ -87,10 +87,12 @@
     font-family: inherit; margin: 4px 0 10px;
   }
   .key-panel { display: none; padding: 2px 0 6px; }
-  .key-panel.open { display: block; }
+  /* v2.69: reading the Key is reading, not playing — the panel sits
+     near-solid so the words carry (her ruling) */
+  .key-panel.open { display: block; background: rgba(9, 11, 24, 0.94); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(6px); }
   /* v2.14: the tilt readout lives at bottom-left, off the controls card */
   .tilt-chip {
-    position: fixed; left: 12px; background: rgba(11, 13, 30, 0.93); bottom: 219px; z-index: 15; /* v2.28: rides with the card */
+    position: fixed; left: 12px; background: rgba(11, 13, 30, 0.93); bottom: 231px; z-index: 15; /* v2.28: rides with the card; v2.69: a hair higher so it clears the card's edge (her ruling) */
     background: rgba(11, 13, 30, 0.93); border: 1px solid var(--border); border-radius: 10px;
     padding: 5px 9px; backdrop-filter: blur(12px); pointer-events: none;
     display: flex; flex-direction: column; font-size: 11px;
@@ -178,8 +180,9 @@
   /* Bottom Collapsible Drawer */
   .drawer {
     position: fixed; left: 10px; right: 10px; bottom: 41px; z-index: 20; /* v2.28: card 1/4 cm lower (her ruling) */
-    background: rgba(11, 13, 30, 0.93); border: 1px solid var(--border);
-    border-radius: 20px; backdrop-filter: blur(16px);
+    background: rgba(11, 13, 30, 0.20); border: 1px solid var(--border); /* v2.69: see-through card (her ruling) — sky, rings and stars show through; blur keeps words readable */
+    text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 9px rgba(2,5,16,0.9); /* v2.69: a dark halo behind every word on the card, so the sky behind it can't swallow them (her ruling) */
+    border-radius: 20px; backdrop-filter: blur(1px); /* v2.69: a whisper of blur (her ruling) — a lot clearer, just not fully */
     padding: 6px 14px 8px;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     max-height: 50vh; overflow: hidden; display: flex; flex-direction: column;
@@ -233,8 +236,21 @@
   .cycle-tick { position: absolute; top: 1px; width: 1.5px; height: 5px; background: rgba(226,232,255,0.38); border-radius: 1px; transform: translateX(-50%); }
   .cycle-mark-now { position: absolute; top: 3px; left: 1.06%; transform: translateX(-50%); }
   .cycle-mark-past { position: absolute; top: 3px; right: 0; }
+  /* v2.69: latitude scrubber marks — Equator and Michigan (her ruling) */
+  .lat-marks { position: relative; height: 13px; margin: -4px 11px 0; font-size: 10px; color: var(--muted); }
+  .lat-notch { position: absolute; top: 0; width: 2px; height: 7px; background: rgba(226,232,255,0.75); border-radius: 1px; transform: translateX(-1px); }
+  .lat-mark-label { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+  /* v2.69: the four horizon buttons as a 2x2 grid (her whiteboard) */
+  .horizon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  /* v2.69: in Local Horizon the zodiac is always on — its switch rests */
+  /* v2.69: the more-controls hint — same faint white family as the pinch hint */
+  .scroll-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 6;
+    background: rgba(12,17,32,0.45); border: 1px solid var(--border); color: rgba(226,232,240,0.78);
+    font-size: 12px; padding: 6px 14px; border-radius: 99px; pointer-events: none;
+    opacity: 0; transition: opacity 0.5s; white-space: nowrap; }
+  .scroll-hint.show { opacity: 1; }
   input[type="range"]::-webkit-slider-runnable-track {
-    height: 6px; background: rgba(255,255,255,0.15); border-radius: 99px;
+    height: 6px; background: rgba(255,255,255,0.28); border-radius: 99px; /* v2.69: track stays findable over the clearer card */
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
@@ -248,11 +264,19 @@
   .chip-btn {
     flex: 1; min-width: 72px; padding: 9px 8px; font-size: 12px; font-weight: 600;
     border-radius: 10px; border: 2px solid rgba(255,255,255,0.8);
-    background: linear-gradient(160deg, rgba(76,29,149,0.35), rgba(30,27,75,0.45)); color: var(--text);
+    background: linear-gradient(160deg, rgba(76,29,149,0.45), rgba(30,27,75,0.55)); color: var(--text); /* v2.69: buttons glassy too (her ruling) — the sphere was hiding behind the buttons, not the card */
     cursor: pointer; text-align: center;
   }
   .chip-btn.soon { opacity: 0.55; border-style: dashed; } /* v2.5: the art button's reserved spot */
+  /* v2.69: sphere view's bright backdrop washed the glassy buttons
+     out (her report) — there they sit heavier; the other views
+     keep the glass */
+  body:not(.horizon-mode):not(.throne-mode) .chip-btn:not(.active) {
+    background: linear-gradient(160deg, rgba(76,29,149,0.78), rgba(30,27,75,0.86));
+  }
   .chip-btn.active {
+    /* v2.69 (her final ruling): the purple ones — highlight purple on
+       top, deep purple below. The blues were tried and sent back. */
     background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #4338ca); border-color: #fff; color: #fff;
     box-shadow: 0 0 10px rgba(192,132,252,0.55), 0 0 4px rgba(244,114,182,0.35);
   }
@@ -261,6 +285,9 @@
     box-shadow: 0 0 10px rgba(244,114,182,0.45);
   }
 
+  /* v2.69: the card's small words go near-white (her ruling) — the
+     muted greys drowned against the see-through card */
+  .drawer .section-label, .drawer .slider-row, .drawer .cycle-marks, .drawer .lat-marks { color: #f1f5f9; }
   .section-label {
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
     color: var(--muted); margin: 12px 0 6px; font-weight: 700;
@@ -302,6 +329,9 @@
     border: 1px solid var(--border); border-radius: 10px; padding: 3px;
     backdrop-filter: blur(8px); pointer-events: auto; }
   body.throne-mode .throne-switch { display: flex; }
+  /* v2.69: the Throne page's Key lives in the drawer flow in the
+     same spot as the main Key, and only exists on that page (her ruling) */
+  body:not(.throne-mode) #throneKeyBtn, body:not(.throne-mode) #throneKeyPanel { display: none; }
   .switch-btn { border: 2px solid transparent; background: transparent; color: var(--muted);
     font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer; }
   .switch-btn.active { background: linear-gradient(135deg, rgba(124,58,237,0.55), rgba(49,46,129,0.55));
@@ -442,6 +472,7 @@
   </div>
 
     </div>
+  <div class="scroll-hint" id="scrollHint">More controls below ↓</div>
   <div class="drawer-body" id="drawerBody">
 <div class="btn-row">
     <button class="chip-btn active" data-epoch="0">Now</button>
@@ -455,9 +486,11 @@
   <!-- Local Horizon Specific Controls -->
   <div class="horizon-only">
     <div class="section-label">Local Horizon Observer</div>
-    <div class="btn-row">
-      <button class="chip-btn active" id="btnSeasonFeb">Feb Night</button>
-      <button class="chip-btn" id="btnSeasonAug">Aug Night</button>
+    <div class="horizon-grid">
+      <button class="chip-btn active" id="btnSeasonFeb">Winter Night</button>
+      <button class="chip-btn" id="btnSeasonAug">Summer Night</button>
+      <button class="chip-btn" id="btnSeasonMar">Spring Sunrise</button>
+      <button class="chip-btn" id="btnSkyCircle">Sky Map</button>
     </div>
     <div class="control-group">
       <div class="slider-row">
@@ -472,6 +505,7 @@
         <strong id="latLabel">42.5° N (Michigan)</strong>
       </div>
       <input type="range" id="latSlider" min="-65" max="65" step="0.5" value="42.5">
+      <div class="lat-marks" aria-hidden="true"><span class="lat-notch" style="left:50%"></span><span class="lat-mark-label" style="left:50%">Equator</span><span class="lat-notch" style="left:82.7%"></span><span class="lat-mark-label" style="left:82.7%">Michigan</span></div>
     </div>
   </div>
 
@@ -479,7 +513,7 @@
   <div class="sphere-only">
     <div class="section-label">Viewpoint — Choose Your Seat</div>
     <div class="btn-row" style="margin-top:0;">
-      <button class="chip-btn active" id="btnSeatFree">Free Roam</button>
+      <button class="chip-btn" id="btnSeatThrone">Throne Seat</button>
       <button class="chip-btn" id="btnSeatEcl">Ecliptic</button>
       <button class="chip-btn" id="btnSeatEq">Celestial Equator</button>
       <button class="chip-btn" id="btnSeatGal">Galactic Plane</button>
@@ -492,14 +526,25 @@
   <div class="toggle-grid">
     <button class="chip-btn active" id="togZodiac">Zodiac Constellations: ON</button>
     <button class="chip-btn active" id="togDeepSky">Landmark Figures: ON</button>
-    <button class="chip-btn active" id="togLabels">Labels: ON</button>
+    <button class="chip-btn active" id="togZodiacNames">Zodiac Names: ON</button>
+    <button class="chip-btn active" id="togLandmarkNames">Landmark Names: ON</button>
     <button class="chip-btn active" id="togPlanes">Reference Rings: ON</button>
     <button class="chip-btn active" id="togPole">Wobble &amp; Pole: ON</button>
-    <button class="chip-btn" id="togSparkle">Extra Sparkle: OFF</button>
   </div>
   </div>
 
 
+  <button class="key-toggle" id="throneKeyBtn">Key to Read the Eight</button>
+  <div class="key-panel" id="throneKeyPanel">
+<div class="legend">
+    <div class="legend-row"><span class="sw" style="color:#fbbf24; font-size:15px; text-align:center">∞</span><span><strong style="color:#ffffff; font-size:13px">What is the Eight?</strong></span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong>The view from the Throne Seat.</strong> The Eight is the sky's pattern seen from the Throne Seat. From that seat the equinox point's height climbs and dips instead of going around: up to +23.4°, down to −23.4°, once over the whole Great Year of 25,772 years. That climb and dip is a wave.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong>Where the seat is.</strong> Not the North Pole. The seat sits on the pole line — Earth's axis stretched straight out — above the sun's path. The pole tip wobbles below it, drawing a slow circle once per Great Year, and the seat is the still center high above that circle — the one point that never moves, the point the pole never points to.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong>How it's plotted.</strong> Take the wave's height at each step of the cycle and plot it against the travel, and the wave draws a figure eight. The eight is the wave drawn out — nothing travels along it. Down here Earth walks the circle; the eight is how the walk reads from the seat.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong>The analemma, but huge.</strong> Over one year the sun traces a small figure eight in our sky — the analemma. The Eight is that same shape traced over one Great Year: the year's pattern, at the scale of the ages.</span></div>
+    <div class="legend-row"><span class="sw"></span><span><strong style="color:#ffffff">CosmoSphere™</strong> was created by<br>independent researcher, <strong style="color:#ffffff">Jackie Gatzmer</strong><br><a href="https://orcid.org/0009-0006-9725-4059" target="_blank" rel="noopener" style="color:#7dd3fc; white-space:nowrap">ORCID: 0009-0006-9725-4059</a></span></div>
+</div>
+  </div>
   <button class="key-toggle" id="keyBtn">Key to Read the CosmoSphere</button>
   <div class="key-panel" id="keyPanel">
 <div class="legend">
@@ -511,8 +556,8 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#fb923c"></span><span class="sw-dot" style="background:#fb923c"></span></span><span><strong>Orange beam — August midnight.</strong> Where your night side faces at midnight in August: inward, toward the galaxy's bright core.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fb923c; right:9px"></span></span><span><strong>Orange ★ dot — Galactic Center.</strong> The core of the Milky Way, in Sagittarius. August's beam points at it.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#38bdf8; right:9px"></span></span><span><strong>Blue ◎ dot — Galactic Anticenter.</strong> The galaxy's far outer rim, in Auriga. February's side of the sky.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the zodiac constellations.</strong> The names on the wheel, in order: Pisces, Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpius, Ophiuchus, Sagittarius, Capricornus, Aquarius. Ophiuchus stands between Scorpius and Sagittarius — the one the old count leaves out.</span></div>
-    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong> Orion, Cygnus, Ursa Major, Cassiopeia, Andromeda, Pegasus, Perseus, Cepheus, Ursa Minor, Draco, Lyra.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#7dd3fc"></span></span><span><strong>Pale blue stick figures — the zodiac constellations.</strong> Ophiuchus stands between Scorpius and Sagittarius — the one the old count leaves out.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#a7f3d0"></span></span><span><strong>Mint green stick figures — the landmark figures off the zodiac path.</strong></span></div>
     <div class="legend-row"><span class="sw"><span class="sw-ball" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1e3a8a)"></span></span><span><strong>Blue ball in the center — Earth.</strong> You are here. Every beam and ring is measured from this spot.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fde68a; right:9px"></span></span><span><strong>Pale gold dot — the Equinox Point.</strong> Where the Sun crosses the equator each spring. Watch it travel: whichever constellation it stands in is the age. The readout at the top names it for you.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Shine on the side line — the Eight's height.</strong> The thin line on the right edge tracks how high the equinox point rides above or below the celestial equator. It swings from +23.4° to −23.4° and back once every 25,772 years — that swing is the wave, and the wave is what the eight is drawn from. The long notch is 0 — a crossing, the gate or the halfway hinge.</span></div>
@@ -523,6 +568,7 @@
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#ffffff"></span></span><span><strong>White line through Earth — the axis, and the Pole it points to.</strong> The faint dashed circle around the top is the wobble path: the pole traces that whole circle once per Great Year. That slow circle is precession itself.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:#94a3b8"></span></span><span><strong>Why midnight?</strong> At midnight your side of Earth faces straight away from the Sun — out into deep space, so the beam shows the direction your night is looking. At noon you would face the Sun and see nothing at all.</span></div>
     <div class="legend-row"><span class="sw"><span class="sw-line" style="border-color:rgba(56,189,248,0.6)"></span></span><span><strong>In Local Horizon mode</strong> the blue circle is your horizon, with N, E, S, W standing around it.</span></div>
+    <div class="legend-row"><span class="sw"><span class="sw-dot" style="background:#fbbf24; right:9px"></span></span><span><strong>Gold sun — the Equinox Sun (Local Horizon).</strong> The Sun standing on the equinox point. It is always there; when it sits below your horizon line it shows dimmed, so you can see how far down it is. Tap <strong>Spring Sunrise</strong> and the view finds it on the east horizon and holds it there while the night and the ages move around it.</span></div>
     <div class="legend-row"><span class="sw"></span><span><strong style="color:#ffffff">CosmoSphere™</strong> was created by<br>independent researcher, <strong style="color:#ffffff">Jackie Gatzmer</strong><br><a href="https://orcid.org/0009-0006-9725-4059" target="_blank" rel="noopener" style="color:#7dd3fc; white-space:nowrap">ORCID: 0009-0006-9725-4059</a></span></div>
   </div>
   </div>
@@ -581,7 +627,7 @@
     precYears: 0,
     playing: false,
     playDir: 1, // v2.28: 1 = into the past, -1 = toward today
-    season: 'feb', // 'feb' or 'aug'
+    season: 'feb', // 'feb', 'aug' or 'mar' (v2.66)
     nightHourOffset: 0, // -6 (6 PM) to +6 (6 AM)
     latitude: 42.5,
     mwOpacity: 0.302 * MW_BOOST, // v2.28 cap value (x1.10 on desktop, v2.32)
@@ -589,6 +635,7 @@
     showZodiac: true,
     showDeepSky: true,
     showLabels: true,
+    showZodiacNames: true, showLandmarkNames: true, // v2.69: figure names get their own switches (her ruling)
     showPlanes: true,
     // Camera for 3D sphere
     yaw: 0.65,
@@ -597,6 +644,9 @@
     // Camera for Horizon mode
     horAz: 180, // looking South
     horAlt: 32,
+    fixEquinox: false, // v2.65: camera locked onto the Equinox Sun (horizon mode)
+    skyCircle: false, // v2.69: the whole-sky disc (her ruling — Stellarium-style circle)
+    circleRot: 0, // v2.69: disc rotation; 0 = East at the bottom to start
     // v2 (Jackie's build list, 2026-11-26)
     seat: 'free', // 'free' | 'ecl' | 'eq' | 'gal'
     camTarget: null,
@@ -675,16 +725,37 @@
 
     // Key Reference Constellations
     { name: "Auriga (Anticenter)", zodiac: false, stars: [[5.28, 46.0], [5.99, 44.9], [5.99, 37.2], [4.95, 33.2], [5.11, 41.2]], lines: [[0,1],[1,2],[2,3],[3,4],[4,0]] },
-    { name: "Orion", zodiac: false, stars: [[5.92, 7.4], [5.24, -8.2], [5.42, 6.3], [5.79, -9.7], [5.53, -0.3], [5.60, -1.2], [5.68, -1.9]], lines: [[0,2],[2,4],[4,1],[1,3],[3,6],[6,0],[4,5],[5,6]] },
+    { name: "Orion", zodiac: false, stars: [[6.13, 14.77], [5.91, 20.28], [6.07, 20.14], [6.2, 14.21], [6.04, 9.65], [5.92, 7.41], [5.42, 6.35], [4.91, 10.15], [4.98, 1.71], [4.9, 2.44], [4.85, 5.61], [4.83, 6.96], [4.84, 8.9], [4.94, 13.51], [5.08, 15.4], [5.16, 15.6], [5.24, -8.2], [5.41, -2.4], [5.53, -0.3], [5.59, 9.93], [5.68, -1.94], [5.8, -9.67], [5.6, -1.2]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [8, 9], [9, 10], [10, 11], [11, 12], [12, 7], [7, 13], [13, 14], [14, 15], [16, 17], [17, 18], [18, 6], [6, 19], [19, 5], [5, 20], [20, 21], [20, 22], [22, 18]] },
+    { name: "Aquila — the Eagle", zodiac: false, stars: [[19.77, 10.61], [19.85, 8.87], [19.92, 6.41], [20.19, -0.82], [19.87, 1.01], [19.42, 3.11], [19.09, 13.86], [19.1, -4.88]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1], [1, 5], [5, 7]] },
     { name: "Cygnus", zodiac: false, stars: [[20.69, 45.3], [19.51, 27.9], [20.37, 40.3], [19.75, 45.1], [20.77, 33.9]], lines: [[0,2],[2,1],[3,2],[2,4]] },
     { name: "Ursa Major", zodiac: false, stars: [[11.06, 61.8], [11.03, 56.4], [11.90, 53.7], [12.26, 57.0], [12.90, 55.9], [13.40, 54.9], [13.79, 49.3]], lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] },
     { name: "Cassiopeia", zodiac: false, stars: [[0.15, 59.1], [0.68, 56.5], [0.95, 60.7], [1.43, 60.2], [1.91, 63.7]], lines: [[0,1],[1,2],[2,3],[3,4]] },
-    { name: "Andromeda", zodiac: false, stars: [[0.14, 29.1], [0.66, 30.9], [1.16, 35.6], [2.07, 42.3]], lines: [[0,1],[1,2],[2,3]] },
-    { name: "Pegasus", zodiac: false, stars: [[23.06, 28.1], [23.08, 15.2], [0.22, 15.2], [0.14, 29.1]], lines: [[0,1],[1,2],[2,3],[3,0]] },
+    { name: "Andromeda", zodiac: false, stars: [[2.06, 42.33], [1.16, 35.62], [0.66, 30.86], [0.14, 29.09], [0.95, 23.42], [0.79, 24.27], [0.64, 29.31], [0.61, 33.72], [23.64, 43.27], [23.03, 42.33], [23.67, 44.33], [23.63, 46.46], [0.95, 38.5], [0.83, 41.08], [1.16, 47.24], [1.63, 48.63], [23.77, 46.42]], lines: [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 2], [2, 7], [7, 8], [8, 9], [8, 10], [10, 11], [1, 12], [12, 13], [13, 14], [14, 15], [10, 16]] },
+    { name: "Pegasus", zodiac: false, stars: [[22.17, 33.18], [22.72, 30.22], [23.06, 28.08], [0.14, 29.09], [0.22, 15.18], [23.08, 15.21], [22.78, 12.17], [22.69, 10.83], [22.17, 6.2], [21.74, 9.88], [22.83, 24.6], [22.78, 23.57], [22.12, 25.35], [21.74, 25.64]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [5, 2], [2, 10], [10, 11], [11, 12], [12, 13]] },
+    { name: "Hercules", zodiac: false, stars: [[16.37, 19.15], [16.5, 21.49], [16.69, 31.6], [16.71, 38.92], [16.57, 42.44], [16.33, 46.31], [16.15, 44.93], [15.88, 42.45], [17.0, 30.93], [17.25, 36.81], [17.94, 37.25], [17.39, 37.15], [17.25, 24.84], [17.77, 27.72], [17.96, 29.25], [18.13, 28.76], [17.24, 14.39]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [2, 8], [3, 9], [10, 11], [11, 9], [9, 8], [8, 12], [12, 13], [13, 14], [14, 15], [16, 1]] },
+    { name: "Argo", zodiac: false, stars: [[6.63, -43.2], [6.4, -52.7], [9.22, -69.72], [10.23, -70.04], [10.72, -64.39], [10.53, -61.69], [10.28, -61.33], [9.28, -59.28], [8.38, -59.51], [7.95, -52.98], [8.16, -47.34], [8.75, -54.71], [11.11, -62.42], [11.14, -61.95], [11.21, -60.32], [11.14, -58.98], [10.89, -58.85], [7.29, -37.1], [7.59, -28.37], [7.65, -26.8], [7.82, -24.86], [7.95, -22.88], [8.13, -24.3], [8.06, -40.0], [7.8, -25.94], [7.73, -28.95], [9.37, -55.01], [9.95, -54.57], [10.78, -49.42], [10.25, -42.12], [9.51, -40.47], [9.13, -43.43]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 7], [4, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 5], [0, 17], [17, 18], [18, 19], [19, 20], [20, 21], [21, 22], [22, 23], [23, 10], [20, 24], [24, 25], [25, 18], [11, 26], [26, 27], [27, 28], [28, 29], [29, 30], [30, 31], [31, 10]] },
     { name: "Ursa Minor", zodiac: false, stars: [[2.53, 89.26], [17.54, 86.59], [16.77, 82.04], [15.73, 77.79], [14.85, 74.16], [15.35, 71.83], [16.29, 75.76]], lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
     { name: "Draco", zodiac: false, stars: [[11.52, 69.47], [12.56, 69.79], [14.07, 64.38], [15.42, 58.97], [16.40, 61.51], [17.15, 65.72], [17.51, 52.30], [17.94, 51.49]], lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] },
     { name: "Cepheus", zodiac: false, stars: [[21.31, 62.59], [21.48, 70.56], [23.66, 77.63], [22.83, 66.20], [22.49, 58.42], [22.18, 58.20]], lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3]] },
     { name: "Perseus", zodiac: false, stars: [[2.84, 55.90], [3.08, 53.51], [3.41, 49.86], [3.72, 47.79], [3.96, 40.01], [3.16, 44.85], [3.14, 40.96], [3.90, 31.89]], lines: [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7]] },
+    { name: "Boötes", zodiac: false, stars: [[13.79, 17.46], [13.91, 18.4], [14.26, 19.18], [14.53, 30.37], [14.53, 38.31], [15.03, 40.39], [15.26, 33.31], [14.75, 27.07], [14.69, 13.73], [14.27, 46.09], [14.22, 51.79], [14.42, 51.85]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 2], [2, 8], [4, 9], [9, 10], [10, 11], [11, 9]] },
+    { name: "Corona Borealis", zodiac: false, stars: [[15.55, 31.36], [15.46, 29.11], [15.58, 26.71], [15.71, 26.3], [15.83, 26.07], [15.96, 26.88], [16.02, 29.85]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
+    { name: "Ophiuchus", zodiac: false, stars: [[17.98, -9.77], [17.8, 2.71], [17.72, 4.57], [17.58, 12.56], [16.96, 9.38], [16.52, 1.98], [16.24, -3.69], [16.31, -4.69], [16.62, -10.57], [17.17, -15.72], [16.52, -16.61], [16.45, -18.46], [16.4, -20.04], [16.43, -23.45], [17.37, -25.0], [17.46, -29.87]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [4, 8], [8, 10], [10, 11], [11, 12], [12, 13], [2, 9], [9, 14], [14, 15]] },
+    { name: "Serpens", zodiac: false, stars: [[15.77, 15.42], [15.69, 19.67], [15.81, 18.14], [15.94, 15.66], [15.58, 10.54], [15.74, 6.43], [15.85, 4.48], [16.24, -3.69], [17.17, -15.72], [17.63, -15.4], [17.98, -9.77], [18.05, -8.18], [18.36, -2.9], [18.94, 4.2]], lines: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6], [6, 7], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]] },
+    { name: "Hydra", zodiac: false, stars: [[8.78, 6.42], [8.81, 5.84], [8.72, 3.4], [8.65, 3.34], [8.63, 5.7], [8.92, 5.95], [9.24, 2.31], [9.66, -1.14], [9.46, -8.66], [9.86, -14.85], [10.18, -12.35], [10.43, -16.84], [10.83, -16.19], [11.55, -31.86], [11.88, -33.91], [13.32, -23.17], [14.11, -26.68], [14.84, -27.96]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 17]] },
+    { name: "Eridanus", zodiac: false, stars: [[5.13, -5.09], [4.76, -3.25], [4.61, -3.35], [4.2, -6.84], [3.97, -13.51], [3.77, -12.1], [3.72, -9.76], [3.55, -9.46], [2.94, -8.9], [2.74, -13.86], [2.75, -18.57], [3.04, -23.62], [3.33, -21.76], [3.56, -21.63], [3.78, -23.25], [4.59, -30.56], [4.4, -34.02], [4.3, -33.8], [3.82, -36.2], [3.62, -40.27], [3.33, -43.07], [2.97, -40.3], [2.68, -39.86], [2.45, -47.7], [2.28, -51.51], [1.93, -51.61], [1.63, -57.24]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 17], [17, 18], [18, 19], [19, 20], [20, 21], [21, 22], [22, 23], [23, 24], [24, 25], [25, 26]] },
+    { name: "Lepus", zodiac: false, stars: [[6.1, -14.94], [5.94, -14.17], [5.78, -14.82], [5.55, -17.82], [5.22, -16.21], [5.09, -22.37], [5.47, -20.76], [5.74, -22.45], [5.86, -20.88], [5.22, -12.94], [5.33, -13.18]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [9, 4], [4, 10]] },
+    { name: "Canis Major", zodiac: false, stars: [[6.38, -17.96], [6.75, -16.72], [7.05, -23.83], [7.14, -26.39], [7.03, -27.93], [6.98, -28.97], [6.34, -30.06], [7.4, -29.3], [6.94, -17.05], [7.06, -15.63], [6.9, -12.04]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 3], [1, 8], [8, 9], [9, 10], [10, 8]] },
+    { name: "Canis Minor", zodiac: false, stars: [[7.66, 5.22], [7.45, 8.29]], lines: [[0, 1]] },
+    { name: "Delphinus", zodiac: false, stars: [[20.55, 11.3], [20.63, 14.6], [20.66, 15.91], [20.78, 16.12], [20.72, 15.07]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]] },
+    { name: "Triangulum", zodiac: false, stars: [[1.88, 29.58], [2.16, 34.99], [2.29, 33.85]], lines: [[0, 1], [1, 2], [2, 0]] },
+    { name: "Coma Berenices", zodiac: false, stars: [[13.17, 17.53], [13.2, 27.88], [12.45, 28.27]], lines: [[0, 1], [1, 2]] },
+    { name: "Centaurus", zodiac: false, stars: [[11.35, -54.49], [12.14, -50.72], [12.47, -50.23], [12.69, -48.96], [13.66, -53.47], [13.93, -47.29], [13.83, -42.47], [13.83, -41.69], [14.11, -36.37], [14.59, -42.16], [14.99, -42.1], [13.34, -36.71], [14.66, -60.84], [14.06, -60.37], [12.19, -52.37], [11.53, -59.44]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [7, 11], [12, 4], [4, 13], [2, 14], [14, 15]] },
+    { name: "Crux", zodiac: false, stars: [[12.8, -59.69], [12.25, -58.75], [12.44, -63.1], [12.52, -57.11]], lines: [[0, 1], [2, 3]] },
+    { name: "Camelopardalis", zodiac: false, stars: [[4.955, 53.75], [5.057, 60.44], [4.901, 66.34], [3.839, 71.33], [3.825, 65.53], [3.484, 59.94], [6.314, 69.32], [7.001, 76.98]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7]] },
+    { name: "Canes Venatici", zodiac: false, stars: [[12.933, 38.31], [12.562, 41.36]], lines: [[0, 1]] },
+    { name: "Leo Minor", zodiac: false, stars: [[10.124, 35.24], [10.432, 33.8], [10.889, 34.21], [10.465, 36.71], [9.57, 36.4]], lines: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4]] },
+    { name: "Lynx", zodiac: false, stars: [[6.327, 59.01], [6.955, 58.42], [7.445, 49.21], [8.381, 43.19], [9.011, 41.78], [9.314, 36.8], [9.351, 34.39]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] },
     { name: "Lyra", zodiac: false, stars: [[18.62, 38.78], [18.73, 39.67], [18.75, 37.61], [18.83, 33.36], [18.98, 32.69], [18.91, 36.90]], lines: [[0,1],[0,2],[2,3],[3,4],[4,5],[5,2]] }
   ];
 
@@ -853,9 +924,23 @@
   for (let i = 0; i < 56; i++) {
     haloSparkles.push({ fx: rand(), fy: rand(), rd: 3.4 + rand() * 3.6, a: 0.74 + rand() * 0.22, ph: rand() * Math.PI * 2 });
   }
-  let meteor = null, nextMeteorAt = 0;
+  let meteor = null, nextMeteorAt = performance.now() + 60000;
+  // v2.69: as a star falls, one or two bright stars twinkle (her ruling)
+  let twinkles = new Map(), twinkleEndsAt = 0;
+  function pickTwinkles(now) {
+    const bright = [...bgStars].sort((a, b) => b.size - a.size).slice(0, 30);
+    twinkles = new Map();
+    twinkleEndsAt = 0;
+    for (let i = 0; i < 2 && bright.length; i++) {
+      const s = bright.splice(Math.floor(rand() * bright.length), 1)[0];
+      // her ruling: each twinkling star blinks 3 to 8 times, never more
+      const dur = (3 + Math.floor(rand() * 6)) * 690;
+      twinkles.set(s, { t0: now, dur });
+      twinkleEndsAt = Math.max(twinkleEndsAt, now + dur);
+    }
+  }
   function spawnMeteor(now) {
-    const cx = W * 0.5, cy = H * 0.46 - 40;
+    const cx = W * 0.5, cy = sphereCenterY();
     const R = Math.min(W, H) * 0.34 * state.zoom * 1.15 + 30;
     for (let t = 0; t < 14; t++) {
       const x = W * (0.05 + rand() * 0.9), y = H * (0.03 + rand() * 0.3);
@@ -940,6 +1025,13 @@
   }
 
   // 3D Sphere camera projection
+  // v2.69: the sphere's screen-center height — it sits on the Eight
+  // gauge's middle, always (her ruling, drawn on her screenshot:
+  // the teal line at the gauge's center, the ball where the Earth
+  // should sit). The gauge rests at screen center minus 40.
+  function sphereCenterY() {
+    return H * 0.5 - 40;
+  }
   function project3D(v) {
     // v2.2: in a plane seat, turn the world into the seat's own frame first,
     // so the chosen plane stays level — spin travels along it, tilt only tips it a little.
@@ -958,10 +1050,16 @@
     const persp = 2.6 / (2.6 - p[1]);
     return {
       x: W * 0.5 + p[0] * radius * persp,
-      y: H * 0.46 - 40 - p[2] * radius * persp,
+      y: sphereCenterY() - p[2] * radius * persp,
       z: p[1],
       scale: persp
     };
+  }
+
+  // v2.65: the equinox point of date as a J2000 ecliptic vector — the same
+  // vector the sphere's gold Equinox Point dot is drawn from.
+  function equinoxVecJ2000() {
+    return rotZ([1, 0, 0], -getPrecessionAngle());
   }
 
   // Local Horizon Projection
@@ -971,7 +1069,8 @@
     // Sun's ecliptic longitude of date:
     // Feb ~12: Sun is at ~323 deg ecliptic longitude (so midnight anti-solar point is 143 deg)
     // Aug ~12: Sun is at ~140 deg ecliptic longitude (so midnight anti-solar point is 320 deg)
-    const sunLonDeg = state.season === 'feb' ? 323 : 140;
+    // Mar equinox: Sun is at 0 deg — standing ON the equinox point (v2.66)
+    const sunLonDeg = state.season === 'feb' ? 323 : state.season === 'mar' ? 0 : 140;
     const sunVecLocalEcl = eclToVec(sunLonDeg, 0);
     // Convert sun vector to Equatorial of date
     const vSunEq = rotX(sunVecLocalEcl, -OBLIQUITY);
@@ -988,6 +1087,16 @@
     const cosAz = (Math.sin(dec) - Math.sin(alt) * Math.sin(lat)) / (Math.cos(alt) * Math.cos(lat) + 1e-6);
     let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
     if (Math.sin(ha) > 0) az = Math.PI * 2 - az; // 0 = N, PI/2 = E, PI = S, 3PI/2 = W
+
+    // v2.69: Sky Circle — the whole dome as one disc: zenith in the
+    // middle, the horizon as the rim, East at the bottom to start.
+    if (state.skyCircle) {
+      const altD = alt * 180 / Math.PI, azD = az * 180 / Math.PI;
+      const g = discGeom();
+      const r = (90 - altD) / 90 * g.R;
+      const th = (azD - 90 - state.circleRot) * Math.PI / 180;
+      return { x: g.cx + r * Math.sin(th), y: g.cy + r * Math.cos(th), z: altD >= 0 ? 1 : -1, altDeg: altD, azDeg: azD };
+    }
 
     // Project dome onto screen based on camera horAz, horAlt
     const camAz = state.horAz * Math.PI / 180;
@@ -1414,6 +1523,14 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
+    // v2.65: Fix on Equinox Sun — lock the horizon camera onto the
+    // equinox point before anything is projected this frame.
+    if (state.mode === 'horizon' && state.fixEquinox && !state.skyCircle) {
+      const eqNow = projectHorizon(equinoxVecJ2000());
+      state.horAz = ((eqNow.azDeg % 360) + 360) % 360;
+      state.horAlt = Math.max(-15, Math.min(85, eqNow.altDeg));
+    }
+
     if (state.mode === 'throne') {
       // v2.38: the throne's backdrop — its own fuzzy nebula field, the
       // little fixed stars and shapes, and the extra glitter when its
@@ -1474,7 +1591,7 @@
     // 0.5 v2.32: Extra Sparkle — halo diamonds + shooting stars (opt-in).
     // Halo only: nothing here ever crosses the sphere's disc.
     if (state.mode === 'sphere' && state.showSparkle) {
-      const cx = W * 0.5, cy = H * 0.46 - 40, R = Math.min(W, H) * 0.34 * state.zoom * 1.12 + 14;
+      const cx = W * 0.5, cy = sphereCenterY(), R = Math.min(W, H) * 0.34 * state.zoom * 1.12 + 14;
       const tNow = performance.now() / 1000;
       for (const hs of haloSparkles) {
         const sx = hs.fx * W, sy = hs.fy * H - 40;
@@ -1503,7 +1620,10 @@
         ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.1, rd * 0.3), 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
-      if (meteor) {
+    }
+
+    // v2.69: the shooting star flies in every view now (her ruling)
+    if (meteor) {
         const mt = (performance.now() - meteor.t0) / meteor.dur;
         if (mt >= 1) { meteor = null; }
         else {
@@ -1528,29 +1648,38 @@
           ctx.closePath(); ctx.fill();
           ctx.restore();
         }
-      }
     }
 
     // 1. Background Stars
     for (const s of bgStars) {
       const p = proj(s.vec);
       if (state.mode === 'horizon' && (p.z < 0.05 || p.altDeg < 0)) continue;
-      const alpha = state.mode === 'sphere' ? (p.z > 0 ? s.alpha : s.alpha * 0.3) : s.alpha;
+      let alpha = state.mode === 'sphere' ? (p.z > 0 ? s.alpha : s.alpha * 0.3) : s.alpha;
+      let sz = s.size;
+      const twk = twinkles.get(s);
+      if (twk) {
+        const el = performance.now() - twk.t0;
+        if (el < twk.dur) {
+          const tw = 0.5 + 0.5 * Math.sin(el / 110 + s.alpha * 40);
+          sz = s.size * (1 + tw * 1.15);
+          alpha = Math.min(1, alpha + tw * 0.45);
+        }
+      }
       if (state.mode === 'horizon') {
         // v2.42 (her ask): prettier horizon stars — a soft halo with a
         // bright core, not plain circles
-        const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s.size * 2.6);
+        const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sz * 2.6);
         hg.addColorStop(0, `rgba(214, 224, 255, ${alpha * 0.5})`);
         hg.addColorStop(1, 'rgba(214, 224, 255, 0)');
         ctx.fillStyle = hg;
-        ctx.beginPath(); ctx.arc(p.x, p.y, s.size * 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, sz * 2.6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = `rgba(240, 244, 255, ${Math.min(1, alpha + 0.25)})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.9, s.size * 0.42), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.9, sz * 0.42), 0, Math.PI * 2); ctx.fill();
         continue;
       }
       ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, s.size, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, sz, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1615,7 +1744,10 @@
 
       const pts = c.vecs.map(v => proj(v));
       const cCenter = proj(c.center);
-      if (state.mode === 'horizon' && (cCenter.z < 0.05 || cCenter.altDeg < -2)) continue;
+      // v2.69: her ruling — a figure builds star by star as it rises.
+      // Each star shows when IT is up; lines join when both ends are
+      // up; the figure only rests when none of its stars are up.
+      if (state.mode === 'horizon' && !pts.some(pt => pt.z >= 0.05 && pt.altDeg >= 0)) continue;
 
       const front = state.mode === 'sphere' ? cCenter.z > -0.1 : true;
       const lineAlpha = front ? (c.zodiac ? 0.55 : 0.42) : 0.14;
@@ -1653,12 +1785,24 @@
         ctx.fill();
       }
 
-      // Label
-      if (state.showLabels && front) {
-        ctx.font = c.zodiac ? '600 10px -apple-system, sans-serif' : '500 10px -apple-system, sans-serif';
-        ctx.fillStyle = c.zodiac ? 'rgba(186, 230, 253, 0.88)' : 'rgba(167, 243, 208, 0.82)';
-        ctx.textAlign = 'center';
-        ctx.fillText(c.name, cCenter.x, cCenter.y - 6);
+      // Label (v2.69: her ruling — every figure keeps its name in the
+      // sky, named by whatever part of it is up)
+      if ((c.zodiac ? state.showZodiacNames : state.showLandmarkNames) && front) {
+        let lx = cCenter.x, ly = cCenter.y, showLabel = true;
+        if (state.mode === 'horizon' && !(cCenter.z >= 0.05 && cCenter.altDeg >= 0)) {
+          const up = pts.filter(pt => pt.z >= 0.05 && pt.altDeg >= 0);
+          if (!up.length) showLabel = false;
+          else {
+            lx = up.reduce((s, pt) => s + pt.x, 0) / up.length;
+            ly = up.reduce((s, pt) => s + pt.y, 0) / up.length;
+          }
+        }
+        if (showLabel) {
+          ctx.font = c.zodiac ? '600 10px -apple-system, sans-serif' : '500 10px -apple-system, sans-serif';
+          ctx.fillStyle = c.zodiac ? 'rgba(186, 230, 253, 0.88)' : 'rgba(167, 243, 208, 0.82)';
+          ctx.textAlign = 'center';
+          ctx.fillText(c.name, lx, ly - 6);
+        }
       }
     }
 
@@ -1759,8 +1903,46 @@
 
     } else {
       // Local Horizon Ground & Cardinal Markers
-      drawHorizonGround();
+      if (state.skyCircle) drawCircleGround(); else drawHorizonGround();
+      drawEquinoxSunHorizon();
     }
+  }
+
+  // v2.65: the Equinox Sun — always drawn in Local Horizon mode. Above the
+  // horizon it is full gold; below the line it is dimmed, so how far down
+  // it sits stays visible (the dawn-window information).
+  function drawEquinoxSunHorizon() {
+    const p = projectHorizon(equinoxVecJ2000());
+    if (p.z < 0.02) return; // behind the viewer
+    const below = p.altDeg < 0;
+    ctx.save();
+    if (below) ctx.globalAlpha = 0.45;
+    // rays
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(p.x + Math.cos(a) * 9.5, p.y + Math.sin(a) * 9.5);
+      ctx.lineTo(p.x + Math.cos(a) * 13.5, p.y + Math.sin(a) * 13.5);
+      ctx.stroke();
+    }
+    // disc
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); ctx.fill();
+    // the equinox ring, same as the sphere's gold dot
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2); ctx.stroke();
+    if (state.showLabels) {
+      ctx.font = 'bold 11px -apple-system, sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.fillText('EQUINOX SUN', p.x, p.y - 19);
+    }
+    ctx.restore();
   }
 
   function drawHorizonGround() {
@@ -1819,6 +2001,57 @@
     }
   }
 
+  // v2.69: the Sky Map disc's frame — measured between the cards so
+  // it always fits: top margin down to the controls card's own top
+  // edge, whatever state the card is in.
+  function discGeom() {
+    const top = 150; // the top readouts own the first stretch — the disc centers in what's truly free
+    let bottom = H - 118;
+    try {
+      const dr = document.getElementById('controlDrawer');
+      if (dr && typeof dr.getBoundingClientRect === 'function') {
+        const r = dr.getBoundingClientRect();
+        const scale = (typeof window !== 'undefined' && window.innerHeight) ? (H / window.innerHeight) : 1;
+        const drawerTop = r.top * (scale || 1);
+        if (drawerTop > top + 60) bottom = Math.min(bottom, drawerTop - 12);
+      }
+    } catch (e) { /* resting band */ }
+    const band = Math.max(120, bottom - top);
+    // the cardinal letters live just off the rim — they get their
+    // room inside the fit, so E never slides under the card and W
+    // never slides under the top readouts (her ruling)
+    return { cx: W * 0.5, cy: top + band / 2, R: Math.min(W * 0.5 - 28, band * 0.5 - 26) };
+  }
+
+  // v2.69: Sky Circle ground — the disc, its rim (the horizon line),
+  // the cardinals around the rim, and the zenith in the middle.
+  function drawCircleGround() {
+    const g = discGeom();
+    const cxp = g.cx, cyp = g.cy, R = g.R;
+    // ground outside the rim — covers anything drawn below the horizon
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.arc(cxp, cyp, R, 0, Math.PI * 2, true);
+    ctx.fillStyle = '#05070f';
+    ctx.fill();
+    // the horizon line itself — the rim of the disc
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cxp, cyp, R, 0, Math.PI * 2); ctx.stroke();
+    // cardinals around the rim
+    const cardinals = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+    ctx.font = 'bold 12px -apple-system, sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    for (const [label, azDeg] of cardinals) {
+      const th = (azDeg - 90 - state.circleRot) * Math.PI / 180;
+      ctx.fillText(label, cxp + (R + 16) * Math.sin(th), cyp + (R + 16) * Math.cos(th) + 4);
+    }
+    // the zenith — the middle of the disc
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillText('+ ZENITH', cxp, cyp + 4);
+  }
+
   // Touch & Mouse Gestures (1-finger orbit, 2-finger pinch zoom)
   let dragging = false;
   let lastX = 0, lastY = 0;
@@ -1858,8 +2091,18 @@
       precSlider.value = Math.round(state.precYears);
       updateTelemetry();
     } else {
-      state.horAz = (state.horAz - dx * 0.25 + 360) % 360; // v2.63: grab-the-sky, matches the sphere (was head-turn)
-      state.horAlt = Math.max(5, Math.min(85, state.horAlt + dy * 0.22));
+      if (state.fixEquinox) {
+        // v2.65: a hand on the sky releases the Equinox Sun fix
+        state.fixEquinox = false;
+        const fe = document.getElementById('togFixEq');
+        if (fe) { fe.textContent = 'Find Equinox'; fe.classList.remove('active'); }
+      }
+      if (state.skyCircle) {
+        state.circleRot = (state.circleRot - dx * 0.25) % 360; // v2.69: grab the disc and spin it
+      } else {
+        state.horAz = (state.horAz - dx * 0.25 + 360) % 360; // v2.63: grab-the-sky, matches the sphere (was head-turn)
+        state.horAlt = Math.max(5, Math.min(85, state.horAlt + dy * 0.22));
+      }
     }
   });
   window.addEventListener('pointerup', () => { dragging = false; });
@@ -1874,6 +2117,18 @@
     }
   }, { passive: true });
 
+  // v2.69: crossing the zoom line flips between the look-around sky
+  // and the Sky Circle disc, Stellarium-style (her ruling).
+  function syncCircleChip() {
+    const b = document.getElementById('btnSkyCircle');
+    if (b) b.classList.toggle('active', state.skyCircle);
+  }
+  function circleZoomCross() {
+    if (state.mode !== 'horizon') return;
+    if (!state.skyCircle && state.zoom < 0.85) { state.skyCircle = true; state.zoom = 1.0; syncCircleChip(); }
+    else if (state.skyCircle && state.zoom > 1.25) { state.skyCircle = false; state.zoom = 1.15; syncCircleChip(); }
+  }
+
   canvas.addEventListener('touchmove', e => {
     if (e.touches.length === 2 && pinchDist > 0) {
       const newDist = Math.hypot(
@@ -1881,9 +2136,10 @@
         e.touches[0].clientY - e.touches[1].clientY
       );
       const ratio = newDist / pinchDist;
-      const zMin = state.mode === 'horizon' ? 1.0 : 0.55; // inside the sky there is no zooming out
+      const zMin = 0.55;
       state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * ratio));
       pinchDist = newDist;
+      circleZoomCross();
     }
   }, { passive: true });
 
@@ -1893,8 +2149,9 @@
 
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    const zMin = state.mode === 'horizon' ? 1.0 : 0.55;
+    const zMin = 0.55;
     state.zoom = Math.max(zMin, Math.min(2.6, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    circleZoomCross();
   }, { passive: false });
 
   // UI Event Bindings
@@ -1906,6 +2163,90 @@
     if (opening) drawer.classList.add('full'); // first look stays half — sphere peeking; every open after that is the whole menu
     toggleTxt.textContent = drawer.classList.contains('collapsed') ? 'Controls ▲' : 'Minimize ▼';
   });
+  // v2.69: swipe down on the handle minimizes too (her ruling)
+  let handleTouchY = null;
+  const drawerHandleEl = document.getElementById('drawerHandle');
+  drawerHandleEl.addEventListener('touchstart', e => { handleTouchY = e.touches[0].clientY; }, { passive: true });
+  drawerHandleEl.addEventListener('touchmove', e => {
+    if (handleTouchY === null) return;
+    const dy = e.touches[0].clientY - handleTouchY;
+    if (dy > 64 && !drawer.classList.contains('collapsed')) {
+      drawer.classList.add('collapsed');
+      drawer.classList.remove('full');
+      toggleTxt.textContent = 'Controls ▲';
+      handleTouchY = null;
+    } else if (dy < -64 && drawer.classList.contains('collapsed')) {
+      drawer.classList.remove('collapsed');
+      drawer.classList.add('full');
+      toggleTxt.textContent = 'Minimize ▼';
+      handleTouchY = null;
+    }
+  }, { passive: true });
+  drawerHandleEl.addEventListener('touchend', () => { handleTouchY = null; });
+
+  // v2.69: whole-card flicks (her ruling) — a quick up/down swipe
+  // anywhere on the card puts it away or brings it back. Direction
+  // decides: left/right belongs to the scrubbers; a flick that
+  // started on a scrubber but went vertical hands the scrubber
+  // its value back untouched.
+  let cardTouch = null;
+  drawer.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { cardTouch = null; return; }
+    const t = e.touches[0];
+    let slider = null;
+    if (e.target && e.target.closest) slider = e.target.closest('input[type="range"]');
+    cardTouch = { x: t.clientX, y: t.clientY, time: performance.now(), slider, sliderVal: slider ? slider.value : null, vertical: false };
+  }, { passive: true });
+  drawer.addEventListener('touchmove', e => {
+    if (!cardTouch || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - cardTouch.x;
+    const dy = e.touches[0].clientY - cardTouch.y;
+    if (!cardTouch.vertical && Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+      cardTouch.vertical = true;
+      if (cardTouch.slider) {
+        cardTouch.slider.value = cardTouch.sliderVal;
+        cardTouch.slider.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  }, { passive: true });
+  drawer.addEventListener('touchend', e => {
+    if (!cardTouch) return;
+    const dt = performance.now() - cardTouch.time;
+    const dy = e.changedTouches[0].clientY - cardTouch.y;
+    const dx = e.changedTouches[0].clientX - cardTouch.x;
+    const flick = cardTouch.vertical && dt < 1200 && Math.abs(dy) > 110 && Math.abs(dy) > Math.abs(dx) * 1.5;
+    if (flick && dy > 0 && !drawer.classList.contains('collapsed')) {
+      drawer.classList.add('collapsed');
+      drawer.classList.remove('full');
+      toggleTxt.textContent = 'Controls ▲';
+    } else if (flick && dy < 0 && drawer.classList.contains('collapsed')) {
+      drawer.classList.remove('collapsed');
+      drawer.classList.add('full');
+      toggleTxt.textContent = 'Minimize ▼';
+    }
+    cardTouch = null;
+  });
+
+  // v2.69: a scrubber only answers a finger ON its dot (her ruling).
+  // A touch landing elsewhere on the track never jumps the value —
+  // it belongs to the card instead (that's a swipe starting).
+  function offDot(e, slider) {
+    const r = slider.getBoundingClientRect();
+    const min = parseFloat(slider.min), max = parseFloat(slider.max), v = parseFloat(slider.value);
+    const thumbX = r.left + (max > min ? (v - min) / (max - min) : 0.5) * r.width;
+    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    return Math.abs(x - thumbX) > 26;
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!e || !e.target) return;
+    const s = e.target && e.target.closest ? e.target.closest('input[type="range"]') : null;
+    if (s && offDot(e, s)) e.preventDefault();
+  }, true);
+  document.addEventListener('touchstart', e => {
+    if (!e || !e.target || !e.touches) return;
+    const s = e.target && e.target.closest ? e.target.closest('input[type="range"]') : null;
+    if (s && offDot(e, s)) e.preventDefault();
+  }, { capture: true, passive: false });
 
   const keyPanel = document.getElementById('keyPanel');
   const keyBtn = document.getElementById('keyBtn');
@@ -1914,10 +2255,18 @@
     drawer.classList.toggle('key-open', open);
     if (open) requestAnimationFrame(() => keyBtn.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   });
+  const throneKeyPanel = document.getElementById('throneKeyPanel');
+  const throneKeyBtn = document.getElementById('throneKeyBtn');
+  throneKeyBtn.addEventListener('click', () => {
+    const open = throneKeyPanel.classList.toggle('open');
+    drawer.classList.toggle('key-open', open);
+    if (open) requestAnimationFrame(() => throneKeyBtn.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  });
 
   const touchHint = document.getElementById('touchHint');
   document.getElementById('btnSphereMode').addEventListener('click', () => {
     state.mode = 'sphere';
+    state.skyCircle = false; syncCircleChip();
     document.body.classList.remove('horizon-mode');
     document.getElementById('btnSphereMode').classList.add('active');
     document.getElementById('btnHorizonMode').classList.remove('active');
@@ -1941,6 +2290,7 @@
   // v2.37: The Throne Seat screen — same clock, drag sideways to travel time
   document.getElementById('btnThroneMode').addEventListener('click', () => {
     state.mode = 'throne';
+    state.skyCircle = false; syncCircleChip();
     document.body.classList.remove('horizon-mode');
     document.body.classList.add('throne-mode');
     document.getElementById('btnThroneMode').classList.add('active');
@@ -1973,7 +2323,7 @@
   });
 
   // v2: Viewpoint seats — fly the camera to look along the chosen plane's pole.
-  const seatBtns = { free: 'btnSeatFree', ecl: 'btnSeatEcl', eq: 'btnSeatEq', gal: 'btnSeatGal' };
+  const seatBtns = { throne: 'btnSeatThrone', ecl: 'btnSeatEcl', eq: 'btnSeatEq', gal: 'btnSeatGal' };
   function setSeatUI(name) {
     state.seat = name;
     for (const k in seatBtns) {
@@ -1998,15 +2348,14 @@
   }
   function goSeat(name, P) {
     if (state.seatFrame && state.seat === name) {
-      state.seatSpin = 0; state.seatTilt = 0; // tapping your own seat again re-levels you
+      exitSeat(); setSeatUI('free'); // v2.69: tapping your seat again leaves it — the Free Roam button is retired (her ruling: touching the sky is free roam)
       return;
     }
     if (state.seatFrame) exitSeat();
     setSeatUI(name); flyToPole(P);
   }
-  document.getElementById('btnSeatFree').addEventListener('click', () => {
-    exitSeat(); setSeatUI('free');
-    touchHint.textContent = '1-finger drag to rotate • Pinch to zoom';
+  document.getElementById('btnSeatThrone').addEventListener('click', () => {
+    goSeat('throne', [0, -Math.sin(OBLIQUITY), Math.cos(OBLIQUITY)]); // v2.69: the pole line with the wobble taken out — the still center high above the circle (her ruling)
   });
   document.getElementById('btnSeatEcl').addEventListener('click', () => {
     goSeat('ecl', [0, 0, 1]);
@@ -2079,13 +2428,32 @@
 
   document.getElementById('btnSeasonFeb').addEventListener('click', () => {
     state.season = 'feb';
+    state.fixEquinox = false; // v2.69: switching season lets go of the Equinox Sun
     document.getElementById('btnSeasonFeb').classList.add('active');
     document.getElementById('btnSeasonAug').classList.remove('active');
+    document.getElementById('btnSeasonMar').classList.remove('active');
   });
   document.getElementById('btnSeasonAug').addEventListener('click', () => {
     state.season = 'aug';
+    state.fixEquinox = false; // v2.69: switching season lets go of the Equinox Sun
     document.getElementById('btnSeasonAug').classList.add('active');
     document.getElementById('btnSeasonFeb').classList.remove('active');
+    document.getElementById('btnSeasonMar').classList.remove('active');
+  });
+  document.getElementById('btnSeasonMar').addEventListener('click', () => {
+    state.season = 'mar';
+    document.getElementById('btnSeasonMar').classList.add('active');
+    document.getElementById('btnSeasonFeb').classList.remove('active');
+    document.getElementById('btnSeasonAug').classList.remove('active');
+    // v2.66: Mar Morning means the morning — swing Time of Night to 6 AM
+    const ts = document.getElementById('timeSlider');
+    ts.value = '6';
+    ts.dispatchEvent(new Event('input', { bubbles: true }));
+    state.fixEquinox = true; // v2.69: Spring Sunrise finds the Equinox Sun and holds it (merged — her ruling)
+  });
+  document.getElementById('btnSkyCircle').addEventListener('click', () => {
+    state.skyCircle = !state.skyCircle;
+    syncCircleChip();
   });
 
   const timeSlider = document.getElementById('timeSlider');
@@ -2126,10 +2494,30 @@
   }
   bindToggle('togZodiac', 'showZodiac', 'Zodiac Constellations: ON', 'Zodiac Constellations: OFF');
   bindToggle('togDeepSky', 'showDeepSky', 'Landmark Figures: ON', 'Landmark Figures: OFF');
-  bindToggle('togLabels', 'showLabels', 'Labels: ON', 'Labels: OFF');
+  bindToggle('togZodiacNames', 'showZodiacNames', 'Zodiac Names: ON', 'Zodiac Names: OFF');
+  bindToggle('togLandmarkNames', 'showLandmarkNames', 'Landmark Names: ON', 'Landmark Names: OFF');
   bindToggle('togPlanes', 'showPlanes', 'Reference Rings: ON', 'Reference Rings: OFF');
   bindToggle('togPole', 'showPole', 'Wobble & Pole: ON', 'Wobble & Pole: OFF');
-  bindToggle('togSparkle', 'showSparkle', 'Extra Sparkle: ON', 'Extra Sparkle: OFF');
+  // v2.69: Find Equinox is retired — merged into Spring Sunrise (her ruling).
+
+  // v2.69: the more-controls hint — it only speaks when there IS
+  // more below from where you're scrolled to (in the Throne view
+  // there often isn't, and it stays silent), reaching the bottom
+  // puts it away, and the first touch of the controls dismisses
+  // it for that opening (her rulings).
+  const scrollHint = document.getElementById('scrollHint');
+  const drawerBodyEl = document.getElementById('drawerBody');
+  let hintDismissed = false;
+  function showScrollHint() {
+    const open = !drawer.classList.contains('collapsed');
+    const more = drawerBodyEl.scrollHeight - drawerBodyEl.scrollTop - drawerBodyEl.clientHeight > 12;
+    scrollHint.classList.toggle('show', open && more && !hintDismissed);
+  }
+  drawerBodyEl.addEventListener('scroll', showScrollHint, { passive: true });
+  drawerBodyEl.addEventListener('pointerdown', () => { hintDismissed = true; showScrollHint(); }, { passive: true });
+  drawer.addEventListener('click', () => setTimeout(showScrollHint, 60));
+  document.getElementById('drawerHandle').addEventListener('click', () => { hintDismissed = false; setTimeout(showScrollHint, 60); });
+  showScrollHint();
 
   // v2.25 battery saver (Jackie's ruling): the sky redraws only while something
   // is moving — playing, a camera glide, a drag, or just after any interaction.
@@ -2168,20 +2556,20 @@
           state.seatSpin = 0; state.seatTilt = 0;
           state.seatHome = { yaw: state.yaw, pitch: state.pitch };
           state.pendingPole = null;
-          touchHint.textContent = 'On the plane: drag to travel along it • Free Roam to leave';
+          touchHint.textContent = 'On the plane: drag to travel along it • Tap the seat again to leave';
           touchHint.style.opacity = '1';
         }
       }
     }
-    // v2.32: when Sparkle is on and no meteor is flying, offer the next one
-    if (state.showSparkle && state.mode === 'sphere' && !meteor && performance.now() > nextMeteorAt) {
+    // v2.69: the shooting star is ambient now (her ruling) — one every
+    // ~3 minutes in any view, with a couple of stars twinkling as it goes
+    if (!meteor && performance.now() > nextMeteorAt) {
       spawnMeteor(performance.now());
-      // her cadence: while playing, one every 7-16s; at rest, just one
-      // every two to three minutes — a moment, not a show
-      nextMeteorAt = performance.now() + (meteor ? (state.playing ? 7000 + Math.random() * 9000 : 120000 + Math.random() * 60000) : 2500);
+      pickTwinkles(performance.now());
+      nextMeteorAt = performance.now() + 150000 + Math.random() * 60000;
     }
     render();
-    if (state.playing || state.camTarget || pointerActive || meteor || settleFrames-- > 0) requestAnimationFrame(loop);
+    if (state.playing || state.camTarget || pointerActive || meteor || performance.now() < twinkleEndsAt || settleFrames-- > 0) requestAnimationFrame(loop);
     else rafLive = false;
   }
   document.addEventListener('pointerdown', () => { pointerActive = true; wake(); }, true);
@@ -2196,7 +2584,7 @@
   // v2.32: a slow heartbeat so a shooting star can arrive while the sky is
   // otherwise at rest — it only wakes the loop when one is actually due
   const sparkleTimer = setInterval(() => {
-    if (state.showSparkle && state.mode === 'sphere' && !meteor && performance.now() > nextMeteorAt) wake();
+    if (!meteor && performance.now() > nextMeteorAt) wake();
   }, 4000);
   if (sparkleTimer && sparkleTimer.unref) sparkleTimer.unref();
 
@@ -2225,9 +2613,10 @@
     if (state[prop] !== want) document.getElementById(id).click();
   }
   function tourSeat(id) { document.getElementById(id).click(); }
+  function tourFree() { exitSeat(); setSeatUI('free'); } // v2.69: Free Roam button retired
   function tourCam(lonDeg, pitch) {
     // Aim the free camera so the given ecliptic longitude faces front.
-    document.getElementById('btnSeatFree').click();
+    tourFree();
     let target = (lonDeg - 90) * Math.PI / 180;
     while (target - state.yaw > Math.PI) target -= Math.PI * 2;
     while (target - state.yaw < -Math.PI) target += Math.PI * 2;
@@ -2240,7 +2629,7 @@
       tag: 'I want to understand what I see in my backyard sky.',
       steps: [
         { title: 'Summer vs. Winter Milky Way',
-          copy: 'Toggle between Feb Night and Aug Night. Notice how the fuzzy Milky Way band arches high overhead on an August night, while on a February night it hugs the horizon and bright winter stars like Orion take center stage.',
+          copy: 'Toggle between Winter Night and Summer Night. Notice how the fuzzy Milky Way band arches high overhead on a summer night, while on a winter night it hugs the horizon and bright winter stars like Orion take center stage.',
           apply: () => { tourMode('horizon'); tourSeason('aug'); tourYear(0); } },
         { title: 'Watch the Sky Turn Overnight',
           copy: 'Drag the Time of Night slider from evening to morning. You’re watching Earth’s daily spin carry your local horizon across the stars—just like stepping outside at 9 PM versus 3 AM.',
@@ -2293,7 +2682,7 @@
       steps: [
         { title: 'Live Label Quizzes',
           copy: 'Use the Layer Opacity slider under The Cycle to smoothly fade all constellation and ring names down to 0%. Ask learners to identify the rings or constellations from geometry alone, then fade the labels back in to reveal the answers.',
-          apply: () => { tourMode('sphere'); tourChip('togPlanes', 'showPlanes', true); tourChip('togLabels', 'showLabels', true); tourChip('togPole', 'showPole', true); tourSeat('btnSeatFree'); } },
+          apply: () => { tourMode('sphere'); tourChip('togPlanes', 'showPlanes', true); tourChip('togLabels', 'showLabels', true); tourChip('togPole', 'showPole', true); tourFree(); } },
         { title: 'Compare Coordinate Planes',
           copy: 'Switch between Viewpoints (Ecliptic, Celestial Equator, and Galactic Plane) to flatten one ring at a time. This makes it immediately obvious to students why the Sun, Earth’s equator, and the Milky Way don’t share the same flat plane.',
           apply: () => { tourMode('sphere'); tourSeat('btnSeatEcl'); } },
