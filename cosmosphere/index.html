@@ -2346,7 +2346,7 @@
     const kp = e.target && e.target.closest ? e.target.closest('.key-panel.open') : null;
     if (kp) {
       cardTouch = null;
-      keyTouch = { panel: kp, y: t.clientY, moved: 0, time: performance.now() };
+      keyTouch = { panel: kp, y: t.clientY, moved: 0, time: performance.now(), link: !!(e.target.closest && e.target.closest('a[href]')) }; // v2.73: a touch that starts on a link (her ORCID) belongs to the link, not the tap-to-close
       return;
     }
     let slider = null;
@@ -2375,7 +2375,7 @@
       if (keyScrollRaf) { cancelAnimationFrame(keyScrollRaf); keyScrollRaf = 0; }
       // v2.70: a plain tap on the Key's words closes it, the same
       // as the button — but a scroll never closes it.
-      if (keyTouch.moved < 10 && performance.now() - keyTouch.time < 400) {
+      if (!keyTouch.link && keyTouch.moved < 10 && performance.now() - keyTouch.time < 400) {
         keyTouch.panel.classList.remove('open');
         if (!keyPanel.classList.contains('open') && !throneKeyPanel.classList.contains('open')) drawer.classList.remove('key-open');
       }
