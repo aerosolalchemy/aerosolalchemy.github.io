@@ -187,7 +187,7 @@
 
   /* Start screen — compact, no scrolling to Play */
   #startScreen{ padding:10px; }
-  #startScreen .card{ padding:16px 16px 14px; max-height:calc(100vh - 20px); overflow:hidden; }
+  #startScreen .card{ padding:16px 16px 14px; max-height:calc(100vh - 20px); overflow-y:auto; }
   #startScreen .card h1{ font-size:27px; margin:0 0 2px; }
   #startScreen .card p.lead{ margin:4px 0 0; font-size:14.5px; line-height:1.35; }
   #factBox{ margin-top:10px; padding:7px 12px 8px; min-height:0; }
@@ -222,9 +222,9 @@
   /* (The Free Play zodiac wheel's styles are gone with the wheel
      itself — free play is not in the demo; see the no-free-roam
      ruling in the script notes.) */
-  #startScreen .hat-btn{ min-height:42px; padding:5px 6px; font-size:13px; }
   @media (max-height:760px){
     #startScreen .howto{ display:none; }
+    #startScreen .card .tips-line{ display:block; }
     #startScreen .card p.lead{ display:none; }
     .path-btn{ min-height:48px; padding:7px 11px; }
     #factBox{ margin-top:7px; }
@@ -232,23 +232,28 @@
   @media (max-width:560px){
     /* Phone: Start must sit above the fold — trim the extras, keep every control reachable */
     #startScreen .howto{ display:none; }
+    #startScreen .card .tips-line{ display:block; }
     #startScreen .card p.lead{ display:none; }
     #startScreen .card{ padding:13px 14px 12px; }
     .path-btn{ min-height:47px; padding:6px 11px; }
     .path-grid{ gap:6px; margin-top:9px; }
     #pathDetail{ margin-top:8px; padding:8px 10px; }
-    #startScreen .hat-row{ flex-wrap:nowrap; margin-top:6px; }
-    #startScreen .hat-btn{ min-width:0; min-height:38px; padding:4px 2px; font-size:12px; }
-    #startScreen .hat-btn span{ display:none; }
-    #startScreen .pick-label{ margin-top:7px; }
     #factBox{ margin-top:7px; padding:6px 11px 7px; }
   }
   /* Loading screen — one phrase per sign */
-  #loadScreen{ background:rgba(28,19,2,.78); z-index:30; }
-  .load-card{ text-align:center; }
+  #loadScreen{ background:rgba(28,19,2,.30); z-index:30; }
+  /* SEE-THROUGH LOADING CARD (Jackie's ruling, this pass): the card
+     is mostly glass now — the town shows right through it — but the
+     words stay easy to read: the panel keeps a soft tint, the ink
+     border stays solid, and the big words carry a pale halo. The
+     quick boost-and-suns reminder rides at the bottom of the card. */
+  .load-card{ text-align:center; background:rgba(255,253,246,.60); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  @media (prefers-color-scheme: dark){ .load-card{ background:rgba(30,24,8,.60); } }
+  .load-tips{ margin-top:14px; font-weight:700; line-height:1.55; }
   #loadSym{ font-size:64px; line-height:1; color:var(--gold-deep); }
   #loadSign{ font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-top:8px; }
-  #loadPhrase{ font-size:30px; line-height:1.2; font-weight:700; margin-top:10px; }
+  #loadPhrase{ font-size:30px; line-height:1.2; font-weight:700; margin-top:10px; text-shadow:0 1px 0 rgba(255,248,230,.7), 0 0 16px rgba(255,248,230,.55); }
+  @media (prefers-color-scheme: dark){ #loadPhrase{ text-shadow:0 1px 0 rgba(0,0,0,.55), 0 0 16px rgba(0,0,0,.45); } }
   .load-bar{ height:8px; background:rgba(35,26,5,.14); border-radius:99px; margin-top:20px; overflow:hidden; }
   #loadBarFill{ height:100%; width:0%; background:var(--gold); border-radius:99px; transition:width 2.2s linear; }
   #startScreen .btn{ margin-top:12px; }
@@ -256,18 +261,6 @@
   #startScreen .howto div{ padding:7px 9px; }
   #startScreen .howto b{ font-size:15px; margin-bottom:1px; }
   #startScreen .howto span{ font-size:11px; }
-  .pick-label{ font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:10px; text-align:left; }
-
-  /* Hat picker */
-  .hat-row{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-  .hat-btn{
-    flex:1; min-width:86px; border:2px solid var(--ink); border-radius:12px; background:transparent; color:var(--ink);
-    padding:7px 6px; font-size:14px; font-weight:700; min-height:52px;
-  }
-  .hat-btn span{ display:block; font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:11px; font-weight:600; color:var(--muted); margin-top:1px; }
-  .hat-btn.sel{ background:var(--gold); box-shadow:0 3px 0 rgba(35,26,5,.9); }
-  .hat-btn.locked{ opacity:.45; }
-
   .howto{ display:flex; gap:10px; margin-top:16px; text-align:left; }
   .howto div{ flex:1; background:rgba(245,185,33,.14); border:1.5px solid rgba(35,26,5,.25); border-radius:12px; padding:10px 11px; }
   .howto b{ display:block; font-size:19px; margin-bottom:3px; }
@@ -302,6 +295,20 @@
   }
   .ans-btn.right{ background:#3f9e4d; color:#fff; }
   .ans-btn.wrong{ background:#e5482e; color:#fff; }
+
+  /* End-card leaderboard — all 12 tribes and how many stars each
+     one held, biggest first, your row in gold. */
+  #leaderBoard{ margin-top:16px; text-align:left; }
+  #leaderBoard .lb-title{ font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700; text-align:center; margin-bottom:8px; }
+  .lb-grid{ display:grid; grid-template-columns:1fr 1fr; gap:5px 8px; }
+  .lb-row{ display:flex; align-items:center; gap:7px; font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:13.5px; font-weight:700; padding:5px 9px; border-radius:9px; background:rgba(245,185,33,.12); color:var(--ink); }
+  .lb-row .lb-dot{ flex:0 0 auto; width:9px; height:9px; border-radius:50%; }
+  .lb-row .lb-name{ flex:1 1 auto; white-space:nowrap; overflow:hidden; }
+  .lb-row .lb-count{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lb-row.me{ background:var(--gold); color:#231a05; }
+  /* Start-card quick tips — the short version of the how-to boxes,
+     shown on the small screens where the boxes themselves hide. */
+  #startScreen .tips-line{ display:none; margin-top:12px; }
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -312,7 +319,7 @@
   <div id="hud" aria-live="polite">
     <div class="hud-bar">
       <div class="hud-left">
-        <div class="label">☀ People</div>
+        <div class="label">★ Stars</div>
         <div class="value"><span id="count">1</span></div>
         <div class="hud-sub" id="ageName">Age of Leo</div>
       </div>
@@ -330,7 +337,7 @@
       </div>
     </div>
   </div>
-  <div id="hint">Swipe to turn — your crowd always runs forward · Tap to boost (costs 3 people) · 3 hidden ☀ suns: +11 seconds each</div>
+  <div id="hint">Swipe to turn — your crowd always runs forward · Tap to boost (costs 3 stars) · 3 hidden ☀ suns: +11 seconds each</div>
   <div id="sunToast" class="hidden">☀ Sun found! +11 seconds</div>
   <button id="pauseBtn" class="hidden" type="button" aria-label="Pause">❚❚</button>
 
@@ -373,10 +380,12 @@
 
       <button class="btn" id="startBtn">Begin - Let there be light</button>
 
+      <p class="small tips-line">Tap = boost, costs 3 stars · Suns: +11 seconds each, all 3 = +5 stars</p>
+
       <div class="howto">
-        <div><b>Drag</b><span>&nbsp;</span></div>
-        <div><b>Gather</b><span>Gather your followers and take over the other tribes — a bigger tribe can take yours, so steer clear of it</span></div>
-        <div><b>Next age</b><span>Flow into the next age smoothly</span></div>
+        <div><b>Tap</b><span>Tap to boost — it costs 3 stars</span></div>
+        <div><b>☀ Suns</b><span>3 suns hide in town. Each one adds 11 seconds. Find all 3 and you get +5 stars.</span></div>
+        <div><b>★ Tribes</b><span>Gather the other tribes to grow your crowd — taking a tribe earns +5 stars.</span></div>
       </div>
     </div>
   </div>
@@ -389,6 +398,7 @@
       <div id="loadPhrase">In the beginning.</div>
       <div class="load-bar"><div id="loadBarFill"></div></div>
       <p class="small">Loading the town…</p>
+      <p class="small load-tips">Tap to boost — costs 3 stars<br>Find the 3 suns: +11 seconds each — all 3 = +5 stars</p>
     </div>
   </div>
 
@@ -425,7 +435,8 @@
       <h2 id="endTitle">The age is changing…</h2>
       <p id="endLead">Your score for Leo:</p>
       <div class="big-count" id="finalCount">0</div>
-      <p style="margin-top:0"><strong>people gathered</strong></p>
+      <p style="margin-top:0"><strong>stars gathered</strong></p>
+      <div id="leaderBoard"></div>
       <button class="btn" id="againBtn">↻ &nbsp;Play again</button>
       <button class="btn ghost" id="changeBtn">← Change level</button>
     </div>
@@ -1110,6 +1121,67 @@
   //   gradually when the crowd shrinks. Speeds, pacing,
   //   control and the crowd's motion are untouched.
 
+  // • VISIBLE INCOMING COUNTS, SMALL-CROWD ROAD VIEW, LATE
+  //   CLUSTERS, BIGGER LONG COUNT, PERMANENT SWEEP HAT (Jackie's
+  //   ruling, this pass): (1) INCOMING TRIBES — a tribe leader's
+  //   count bubble used to slide UNDER the top HUD bar when they
+  //   came at you from ahead, so you couldn't see how big they
+  //   were. Tribe head bubbles are now clamped to ride just
+  //   BELOW the bar (measured from the bar itself, like yours),
+  //   and the off-screen top-3 edge markers start below the bar
+  //   too — incoming counts stay visible, nearer to you.
+  //   (2) SMALL-CROWD VIEW — while you're small the camera sits
+  //   a touch further back and higher and its pitch eases a
+  //   little lower (−0.028 → −0.058 at the smallest), so you see
+  //   more of what's coming down the road. Just a little: the
+  //   mid/big-crowd view, speeds and motion are untouched.
+  //   (3) LATE CLUSTERS — a few more clusters at the start
+  //   (share 30% → 34%, sometimes a bigger group of 4–5), and
+  //   in the last stretch of a run (past 55% of the clock) a
+  //   fresh cluster appears every few seconds somewhere across
+  //   town — bigger ones (4–6) in the Great Year and Long Count.
+  //   (4) LONG COUNT — the map grows ~20% (2040 → 2450) with
+  //   ~20% more people (395 → 474), but the layout scale is
+  //   capped at the old Long Count's, so the bigger map carries
+  //   MORE streets and blocks instead of bigger empty ones; it
+  //   also gains an extra open-water spot, a wider river, a
+  //   bigger river-end circle, and ~20% more trees, pyramid
+  //   pairs, T-pillars and sand — no empty spaces. (5) THE
+  //   PERMANENT HAT — clearing EVERY tribe in the Day, Year or
+  //   Great Year (not the Long Count) unlocks the Sun Crown
+  //   for good: it goes on your head for that run and stays
+  //   yours on the start card's hat row, wearable in any run
+  //   after. A Long Count sweep still crowns you for that run
+  //   only — it doesn't unlock the keeper.
+  // • STARS NOT PEOPLE, TWO WAYS TO THE CROWN, GLASS LOADING
+  //   CARD, CROWN GLOW, END LEADERBOARD (Jackie's ruling, this
+  //   pass): (1) STARS — the people in your crowd are called
+  //   STARS now, everywhere the game speaks: the HUD label, the
+  //   hint, the boost words (−3 stars), the tribe bonus (+5
+  //   stars) and the end card ("stars gathered"). (2) TWO WAYS
+  //   TO THE CROWN — finding all 3 hidden suns puts the Sun
+  //   Crown on your head FOR THAT ROUND (it comes off at the
+  //   next reset unless you'd already earned the keeper);
+  //   gathering every tribe still earns it FOR GOOD, exactly as
+  //   ruled last pass. (3) THE CARDS SAY IT PLAIN — the start
+  //   card's three boxes now read, game-simple: Tap = boost,
+  //   costs 3 stars · ☀ Suns = +11 seconds each, all 3 = the
+  //   crown for the round · 👑 Tribes = every tribe, the crown
+  //   to keep. On small screens, where the boxes hide, one short
+  //   tips line says the same. The LOADING card repeats it in
+  //   two quick lines. (4) GLASS LOADING CARD — the loading
+  //   overlay and card are MUCH more see-through (dim .78→.30,
+  //   panel at 60% with a blur), the town showing through, while
+  //   the solid ink border and a pale halo behind the big words
+  //   keep every word clear. (5) CROWN GLOW + SIZE — wearing
+  //   the Sun Crown you glow slightly (a soft gold halo) and
+  //   stand ~10% bigger on screen — draw only; size, reach and
+  //   speeds untouched. (6) LEADERBOARD — the end card now lists
+  //   all 12 tribes with the biggest crowd each one held this
+  //   run (peakCounts, tracked every frame in step), biggest
+  //   first, your Leo row in gold. Nothing about the ratio of
+  //   people, timing, motion, control or the camera moved.
+
   // ---------- Levels ----------
   var SIGNS = [
     { name:'Aries', sym:'♈' }, { name:'Taurus', sym:'♉' }, { name:'Gemini', sym:'♊' },
@@ -1135,7 +1207,7 @@
     day:   { name:'Day',      seconds:44,  world:1360, people:295, target:0,  dir:'forward',  startLabel:'Day · 44 seconds' },
     year:  { name:'Year',     seconds:88, world:1580, people:340, target:0,  dir:'backward', startLabel:'Year · 88 seconds' },
     great: { name:'Great Year', seconds:144, world:1800, people:385, target:0,  dir:'backward', startLabel:'Great Year · 144 seconds' },
-    long:  { name:'Long Count',     seconds:333, world:2040, people:395, target:0,  dir:'forward',  startLabel:'Long Count · 333 seconds' },
+    long:  { name:'Long Count',     seconds:333, world:2450, people:474, target:0,  dir:'forward',  startLabel:'Long Count · 333 seconds' },
     melch: { name:'Melchizedek',  seconds:420, world:2040, people:420, target:60, bonusAt:300, dir:'backward', startLabel:'Melchizedek · 420 seconds' }
   };
   // One loading phrase per sign — what each sign is, in a line.
@@ -1200,32 +1272,16 @@
   var GOLD = '#f5b921';
   var GOLD_DARK = '#c47f02';
 
-  // ---------- Hats (this session) ----------
-  var unlocked = { star:false, comet:false, crown:false, sunhat:false };
-  var allTribesCleared = false; // every other tribe gathered before the age turned — the prize run
-  var wornHat = 'none';
-  function refreshHats(){
-    var map = { star:'starState', comet:'cometState', crown:'crownState' };
-    var notes = { star:'yours · tap to wear', comet:'yours · tap to wear', crown:'yours · tap to wear' };
-    for (var k in map){
-      var btn = document.querySelector('.hat-btn[data-hat="' + k + '"]');
-      var stateEl = document.getElementById(map[k]);
-      if (unlocked[k] && btn && stateEl){ btn.classList.remove('locked'); stateEl.textContent = notes[k]; }
-    }
-    var btns = document.querySelectorAll('.hat-btn');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('sel', btns[i].getAttribute('data-hat') === wornHat);
-  }
-  var hatRowEl = document.getElementById('hatRow');
-  if (hatRowEl) hatRowEl.addEventListener('click', function(e){
-    var b = e.target.closest('.hat-btn'); if (!b) return;
-    var h = b.getAttribute('data-hat');
-    if (h !== 'none' && !unlocked[h]) return;
-    wornHat = h; refreshHats();
-  });
-  function unlockHat(k){
-    if (!unlocked[k]){ unlocked[k] = true; refreshHats(); return true; }
-    return false;
-  }
+  // ---------- Run state ----------
+  // HAT SYSTEM REMOVED (Jackie's ruling, this pass): the wearable
+  // Sun Crown — the start-card hat row and its buttons, wearing it,
+  // its glow and its slight size-up — is out of EVERY mode (Day,
+  // Year, Great Year, Long Count and Melchizedek) while she works
+  // out a better reward that sits right with the crown. The hidden
+  // suns themselves stay (+11 seconds each), and so does the
+  // separate biggest-crowd crown indicator in draw() — that crown
+  // was never a hat you wore; it just marks whoever is biggest.
+  var peakCounts = {}; // LEADERBOARD (this pass): the biggest crowd each of the 12 tribes held this run — 'player' for you, tribe defIdx for the rest. Updated every frame in step(), read by the end card.
 
   // ---------- Leo quick facts (rotate on the start screen) ----------
   var LEO_FACTS = [
@@ -1639,6 +1695,12 @@
       })();
       parks.push(pk);
     }
+    // THE LONG COUNT'S EXTRA WATER (Jackie's ruling, this pass):
+    // the bigger Long Count map gets MORE water than the others —
+    // a second open-water spot on top of its gardens, so its extra
+    // ground isn't just more streets: it has its own pond with
+    // plants and shores for people to gather on, like the Day's.
+    if (modeKey === 'long') buildWaterSpot(WORLD*0.16, WORLD*0.42);
     // THE CITY RIVER (Jackie's ruling, this pass): one long river
     // runs the whole length of the town, THROUGH ITS CENTRE — a
     // gentle S-curve from the north edge to the south edge, passing
@@ -1675,14 +1737,14 @@
       var endP = cityRiver[cityRiver.length - 1], prevP = cityRiver[cityRiver.length - 2];
       var edx2 = endP.x - prevP.x, edy2 = endP.y - prevP.y;
       var el2 = Math.hypot(edx2, edy2) || 1;
-      var rr2 = Math.round(108 * WORLD_SCALE);
+      var rr2 = Math.round(108 * WORLD_SCALE * (modeKey === 'long' ? 1.35 : 1)); // the Long Count's circle is bigger still — more water on the bigger map (this pass)
       var ccx2 = endP.x - edx2 / el2 * rr2 * 0.45, ccy2 = endP.y - edy2 / el2 * rr2 * 0.45;
       riverEnd = { cx: ccx2, cy: ccy2, r: rr2, seed: Math.random()*Math.PI*2, pads: [] };
-      for (var rep = 0; rep < 6; rep++){
+      for (var rep = 0; rep < (modeKey === 'long' ? 9 : 6); rep++){
         var rea = Math.random()*Math.PI*2, red = rr2 * (0.38 + Math.random()*0.46);
         riverEnd.pads.push({ x: ccx2 + Math.cos(rea)*red, y: ccy2 + Math.sin(rea)*red, r: 9 + Math.random()*8, seed: Math.random()*Math.PI*2 });
       }
-      for (var rei = 0; rei < 10; rei++){
+      for (var rei = 0; rei < (modeKey === 'long' ? 14 : 10); rei++){
         var rra2 = rei / 10 * Math.PI * 2 + Math.random()*0.3;
         foliage.push({ kind:'reed', x: ccx2 + Math.cos(rra2)*(rr2 + 6 + Math.random()*7), y: ccy2 + Math.sin(rra2)*(rr2 + 6 + Math.random()*7), s: 0.8 + Math.random()*0.5 });
       }
@@ -2093,7 +2155,7 @@
     // Up to three pairs per town, each on its own patch of land.
     (function(){
       var spP = houseSpawn(currentSignIdx);
-      for (var pairI = 0; pairI < 3; pairI++){ // up to THREE pairs now (this pass) — a couple more pyramids on the leftover land
+      for (var pairI = 0; pairI < (modeKey === 'long' ? 5 : 3); pairI++){ // up to THREE pairs — FIVE on the bigger Long Count map (this pass), more pyramids on the leftover land
         var placedPair = false;
         for (var pTry = 0; pTry < 260 && !placedPair; pTry++){
           var pcx = 200 + Math.random() * (WORLD - 400), pcy = 200 + Math.random() * (WORLD - 400);
@@ -2137,6 +2199,85 @@
         if (!placedPair) break; // no open land big enough for even one pair — the town is full, and that's fine
       }
     })();
+    // GREAT YEAR FILL (Jackie's ruling, this pass): the Great Year
+    // still had a stretch of empty land that was NOT a road sitting
+    // bare. On Great Year runs only, hunt down up to two patches of
+    // truly open ground — the same checks the pyramid pairs use:
+    // never on a street, never in a park, the water, the river's-end
+    // circle, a courtyard, or near the spawn, the Sphinx or the
+    // temple — and fill each one: half the time a little
+    // SUBDIVISION (small house-temples and little pyramids on a
+    // 3×2 grid of lots, lanes between them, a palm in the middle,
+    // and a gathering spot in its lanes like the block
+    // subdivisions), the other half a JUNGLE (a knot of palms and
+    // bushes). addStruct still has the final say on every lot, so
+    // nothing crowds a neighbour; a patch that can't take at least
+    // three plantings simply isn't filled.
+    if (modeKey === 'great'){
+      (function(){
+        var spG = houseSpawn(currentSignIdx);
+        for (var gI = 0; gI < 2; gI++){
+          var placedG = false;
+          for (var gTry = 0; gTry < 300 && !placedG; gTry++){
+            var gcx = 220 + Math.random() * (WORLD - 440), gcy = 220 + Math.random() * (WORLD - 440);
+            if (!inTown(gcx, gcy, 190)) continue;
+            if (isOnRoad(gcx, gcy, 90)) continue; // the patch's ground stays off the streets
+            if (houseAt(gcx, gcy, 130)) continue; // the ground itself must be empty
+            if (Math.hypot(gcx - spG.x, gcy - spG.y) < 210) continue; // never wall in the spawn
+            if (medianSphinx && Math.hypot(gcx - medianSphinx.cx, gcy - medianSphinx.cy) < 210) continue;
+            if (templeStruct && Math.hypot(gcx - templeStruct.cx, gcy - templeStruct.cy) < 280) continue;
+            var blockedG = false;
+            for (var gpk = 0; gpk < parks.length; gpk++){
+              var pkG = parks[gpk];
+              if (gcx > pkG.x - 70 && gcx < pkG.x + pkG.w + 70 && gcy > pkG.y - 70 && gcy < pkG.y + pkG.h + 70){ blockedG = true; break; }
+            }
+            if (!blockedG){
+              for (var gws = 0; gws < waterSpots.length; gws++){
+                var wtG = waterSpots[gws];
+                if (gcx > wtG.x - 70 && gcx < wtG.x + wtG.w + 70 && gcy > wtG.y - 70 && gcy < wtG.y + wtG.h + 70){ blockedG = true; break; }
+              }
+            }
+            if (!blockedG && riverEnd && Math.hypot(gcx - riverEnd.cx, gcy - riverEnd.cy) < riverEnd.r + 110) blockedG = true;
+            if (!blockedG){
+              for (var gcs = 0; gcs < courtSpots.length; gcs++){
+                if (Math.hypot(gcx - courtSpots[gcs].x, gcy - courtSpots[gcs].y) < 150){ blockedG = true; break; }
+              }
+            }
+            if (blockedG) continue;
+            var builtG = 0;
+            if (Math.random() < 0.5){
+              // A little subdivision: 3×2 lots, a lane's width apart,
+              // a lot here and there left as a yard.
+              for (var lotG = 0; lotG < 6; lotG++){
+                if (Math.random() < 0.12) continue; // an empty lot — just a yard
+                var lcG = lotG % 3, lrG = (lotG / 3) | 0;
+                var lwG = 58 + Math.random()*14, lhG = 56 + Math.random()*12;
+                var lxG = gcx + (lcG - 1) * 104 - lwG/2 + (Math.random()-0.5)*6;
+                var lyG = gcy + (lrG - 0.5) * 100 - lhG/2 + (Math.random()-0.5)*6;
+                if (isOnRoad(lxG + lwG/2, lyG + lhG/2, 30)) continue; // every lot stays off the streets too
+                var okG = Math.random() < 0.46
+                  ? addStruct('pyramid', lxG, lyG, lwG, lwG, 58 + Math.random()*20)
+                  : addStruct('house', lxG, lyG, lwG, lhG, 115 + Math.random()*100);
+                if (okG) builtG++;
+              }
+              if (builtG >= 3){
+                courtSpots.push({ x: gcx, y: gcy }); // people gather in the subdivision's lanes too
+                foliage.push({ kind:'palm', x: gcx + (Math.random()-0.5)*60, y: gcy + (Math.random()-0.5)*60, s: 0.9 });
+              }
+            } else {
+              // A jungle: a knot of palms and bushes, grown over.
+              for (var gjG = 0; gjG < 9; gjG++){
+                var jxG = gcx + (Math.random()-0.5)*170, jyG = gcy + (Math.random()-0.5)*170;
+                if (houseAt(jxG, jyG, 10) || isOnRoad(jxG, jyG, 18)) continue;
+                foliage.push({ kind: Math.random() < 0.8 ? 'palm' : 'bush', x: jxG, y: jyG, s: 0.85 + Math.random()*0.5 });
+                builtG++;
+              }
+            }
+            if (builtG >= 3) placedG = true;
+          }
+        }
+      })();
+    }
     // T-PILLARS (Jackie's ruling, this pass) — Göbekli Tepe stones
     // standing around the town: two small rings of six, like the
     // enclosures there, plus a few standing on their own. Solid —
@@ -2154,7 +2295,7 @@
           if (addStruct('tpillar', px3 - 9, py3 - 9, 18, 18, 60)) placedT++;
         }
       }
-      while (placedT < (modeKey === 'great' ? 22 : 16) && tTries < 280){ // the Great Year stands a few more pillars — more to weave around on its bigger map
+      while (placedT < (modeKey === 'great' ? 22 : (modeKey === 'long' ? 26 : 16)) && tTries < 280){ // the Great Year stands a few more pillars, the bigger Long Count more still — more to weave around on the bigger maps
         tTries++;
         var tx3 = 140 + Math.random()*(WORLD-280), ty3 = 140 + Math.random()*(WORLD-280);
         if (!inTown(tx3, ty3, 90) || houseAt(tx3, ty3, 28) || isOnRoad(tx3, ty3, 12)) continue;
@@ -2183,7 +2324,7 @@
     // and the desert edge. Pure decoration — none of it is solid, so
     // it never blocks a run or traps a crowd.
     var folR = worldRadius();
-    for (var fai = 0; fai < 40; fai++){
+    for (var fai = 0; fai < (modeKey === 'long' ? 48 : 40); fai++){ // ~20% more rim trees on the bigger Long Count map (this pass)
       var fa2 = (fai / 40) * Math.PI * 2 + (Math.random()-0.5)*0.08;
       var fr2 = folR - 46 - Math.random()*110;
       var fx3 = worldCenter() + Math.cos(fa2)*fr2, fy3 = worldCenter() + Math.sin(fa2)*fr2;
@@ -2231,7 +2372,7 @@
     // JUNGLE SPOTS — a few grown-over clusters scattered through
     // town: a knot of palms and bushes together, the way foliage
     // actually gathers, instead of single trees dotted evenly.
-    for (var jgi = 0; jgi < 3; jgi++){
+    for (var jgi = 0; jgi < (modeKey === 'long' ? 4 : 3); jgi++){ // one more jungle spot on the bigger Long Count map (this pass)
       var jgx = 200 + Math.random()*(WORLD-400), jgy = 200 + Math.random()*(WORLD-400);
       if (!inTown(jgx, jgy, 160) || houseAt(jgx, jgy, 20) || isOnRoad(jgx, jgy, 26)) continue;
       for (var jgj = 0; jgj < 5; jgj++){
@@ -2251,7 +2392,7 @@
     // empty open space between the buildings. Still never on a
     // road — they stand along the grass and open ground where the
     // blocks are, the way trees actually line a street.
-    for (var ffi = 0; ffi < 40; ffi++){
+    for (var ffi = 0; ffi < (modeKey === 'long' ? 52 : 40); ffi++){ // ~20%+ more interior trees on the bigger Long Count map (this pass)
       var ffx = 90 + Math.random()*(WORLD-180), ffy = 90 + Math.random()*(WORLD-180);
       if (!inTown(ffx, ffy, 70) || houseAt(ffx, ffy, 18)) continue;
       if (isOnRoad(ffx, ffy, 24)) continue;
@@ -2262,7 +2403,7 @@
     // town read as sandy ground the way the desert quarter does.
     // Some of the trees above end up standing on or beside one.
     var sandTries = 0;
-    while (sandPatches.length < 7 && sandTries < 140){
+    while (sandPatches.length < (modeKey === 'long' ? 9 : 7) && sandTries < 140){
       sandTries++;
       var spx = 130 + Math.random()*(WORLD-260), spy = 130 + Math.random()*(WORLD-260);
       if (!inTown(spx, spy, 130) || houseAt(spx, spy, 34) || isOnRoad(spx, spy, 34)) continue;
@@ -2347,6 +2488,7 @@
   var playerGatherT = 0; // YOUR gather beat — after a white wanderer joins you, a short pause before the next can (see the gathering pass in step()); the same pacing the tribes gather with, just quicker
   var topUpT = 0; // wanderer top-up throttle — see the trickle top-up in step()
   var refillT = 0; // depleted-town refill beat — when the tribes have taken most of the free people, a few fresh ones appear here and there (see the refill pass in step())
+  var clusterT = 6; // late-run cluster beat — in the last stretch of a run a fresh cluster of people appears somewhere across town every few seconds (see the late-cluster pass in step())
   var playerGrace = 0;
   var tribeGrace = 0; // the opening seconds of a run: tribes only amble and gather nobody, so they never feel like they got a head start on you
   function crowdRadius(n){ return 5.6 + Math.sqrt(Math.max(1, n)) * 3.7; }
@@ -2476,6 +2618,7 @@
   function buildTribes(){
     tribes = [];
     tribeTaken = [];
+    peakCounts = { player: 1 };
     for (var tbi = 0; tbi < TRIBE_DEFS.length; tbi++) tribeTaken.push(false);
     refreshTribeCounter();
     stealTimers = {};
@@ -2646,9 +2789,9 @@
   // Theft Auto style — so even at its closest, the frame still spans the
   // full street: both sidewalks, both building lines, and the towers
   // rising over you on either side.
-  var dynBack = 70, dynH = 48;
+  var dynBack = 77, dynH = 53;
   var camPitchCur = 0.52; // the LIVE pitch — starts at CAM_PITCH (0.52, declared with the camera below) and eases a touch lower while your crowd is small; see the crowd-size angle pass in step()
-  var ZOOM_BACK_SMALL = 70, ZOOM_H_SMALL = 48; // a touch further back than before (Jackie's ruling, this pass): the camera sat too close to the people — still down with the crowd, just not on top of them
+  var ZOOM_BACK_SMALL = 77, ZOOM_H_SMALL = 53; // a touch further back and higher while you're SMALL (Jackie's ruling, this pass): see more of what's coming down the road — just a little; the mid and big views are unchanged
   var ZOOM_BACK_MID = 90, ZOOM_H_MID = 61; // the view at ~20 people, where the widening STARTS (her ruling, this pass — it began at ~50 before, too late to keep the bottom of a 20-person crowd in frame)
   var ZOOM_BACK_BIG = 126, ZOOM_H_BIG = 86; // the perfect wide view, reached at ~150 people (her ruling, this pass) — was only reached around 190 before
   // BIG-MAP VIEW SCALE (Jackie's ruling): on the bigger maps (Year,
@@ -2780,15 +2923,16 @@
     }
     var ai = 0;
     // MORE CLUSTERS, SAME PEOPLE (Jackie's ruling, this pass):
-    // clusters were only ~10% of the town. Now ~30% of everyone
-    // stands in a cluster — the same small groups of one to
-    // three, just many more of them, and most of them at street
-    // corners, on the roads, with the parks, shores, courts and
-    // the Sphinx making up the rest.
-    while (list.length < total * 0.30 && anchors.length){
+    // clusters were only ~10% of the town, then ~30%. Now ~34%
+    // of everyone stands in a cluster — mostly the same small
+    // groups of one to three, with a bigger four-or-five among
+    // them now and then — most of them at street corners, on the
+    // roads, with the parks, shores, courts and the Sphinx
+    // making up the rest.
+    while (list.length < total * 0.34 && anchors.length){
       var an = anchors[ai % anchors.length]; ai++;
       if (Math.random() < 0.5) continue; // half the gathering spots stay empty this run — gatherings are a sometimes thing, little clusters here and there, not an everywhere thing
-      var size = Math.random() < 0.3 ? 1 : 2 + ((Math.random()*2)|0); // smaller gatherings: a lone person, or two or three — never a packed knot
+      var size = Math.random() < 0.18 ? 4 + ((Math.random()*2)|0) : (Math.random() < 0.3 ? 1 : 2 + ((Math.random()*2)|0)); // a few MORE clusters this pass (share 30% → 34%), and now and then a BIGGER one — four or five together — among the usual lone people and twos and threes
       for (var s = 0; s < size && list.length < total; s++){
         var px = an.x + (Math.random()-0.5)*160, py = an.y + (Math.random()-0.5)*160; // spread wider still — sparse, not shoulder to shoulder
         if (!freeSpot(px, py)) continue;
@@ -2889,10 +3033,63 @@
     return null;
   }
 
+  // LATE-RUN CLUSTER (Jackie's ruling, this pass): toward the
+  // end of a run the town used to thin out to strays. Now a
+  // fresh CLUSTER — a little group together at a street corner,
+  // a park, a shore or the Sphinx — appears somewhere across
+  // town every few seconds in the last stretch, the bigger
+  // levels getting the bigger groups. The spot is a real
+  // gathering place a good run from you (never beside you, never
+  // on top of a tribe), and each person still has to stand on
+  // open ground — a cluster that can't be placed simply isn't.
+  function spawnLateCluster(size){
+    var anchors = [];
+    for (var lpi = 0; lpi < parks.length; lpi++) anchors.push({ x: parks[lpi].cx, y: parks[lpi].cy });
+    for (var lwi = 0; lwi < waterSpots.length; lwi++){
+      var lwp = waterSpots[lwi].pond;
+      anchors.push({ x: lwp.cx - lwp.r - 30, y: lwp.cy });
+      anchors.push({ x: lwp.cx + lwp.r + 30, y: lwp.cy });
+    }
+    if (riverEnd){
+      anchors.push({ x: riverEnd.cx - riverEnd.r - 30, y: riverEnd.cy });
+      anchors.push({ x: riverEnd.cx + riverEnd.r + 30, y: riverEnd.cy });
+    }
+    for (var lci = 0; lci < courtSpots.length; lci++) anchors.push({ x: courtSpots[lci].x, y: courtSpots[lci].y });
+    if (medianSphinx){
+      anchors.push({ x: medianSphinx.cx - 96, y: medianSphinx.cy });
+      anchors.push({ x: medianSphinx.cx + 96, y: medianSphinx.cy + 24 });
+    }
+    for (var lki = 0; lki < 8; lki++){
+      var lkx = streetCoord(Math.random()*WORLD), lky = streetCoord(Math.random()*WORLD);
+      anchors.push({ x: lkx + (Math.random() < 0.5 ? -70 : 70), y: lky + (Math.random() < 0.5 ? -70 : 70) });
+    }
+    for (var lt = 0; lt < 12; lt++){
+      var an3 = anchors[(Math.random()*anchors.length)|0];
+      if (!an3) return;
+      var pd3 = Math.hypot(an3.x - player.x, an3.y - player.y);
+      if (pd3 < 280 || pd3 > 820) continue; // across town, but within a run — not beside you, not at the far rim
+      var clear3 = true;
+      for (var lti = 0; lti < tribes.length; lti++){
+        if (Math.hypot(an3.x - tribes[lti].x, an3.y - tribes[lti].y) < 170){ clear3 = false; break; }
+      }
+      if (!clear3) continue;
+      var placed3 = 0;
+      for (var ls = 0; ls < size; ls++){
+        var lx2 = an3.x + (Math.random()-0.5)*150, ly2 = an3.y + (Math.random()-0.5)*150;
+        if (!inTown(lx2, ly2, 40) || houseAt(lx2, ly2, 14)) continue;
+        var cw3 = makeWanderer(null, null, 'cluster');
+        cw3.x = lx2; cw3.y = ly2; cw3.ax = an3.x; cw3.ay = an3.y;
+        wanderers.push(cw3);
+        placed3++;
+      }
+      if (placed3 >= 2) return;
+    }
+  }
+
   function resetGame(){
     var m = MODES[modeKey];
     WORLD = m.world;
-    WORLD_SCALE = WORLD / 1640; // the Long Count's 1640 is full size now — the biggest map; shorter modes run a proportionally tighter town
+    WORLD_SCALE = Math.min(WORLD / 1640, 1.25); // layout scale CAPS at the old Long Count's 1.25 (this pass): the Long Count map itself grew ~20% (2040 → 2450), and capping the layout scale means the bigger map carries MORE streets and blocks at the familiar size instead of the same town stretched over emptier ground
     STREET_PITCH = Math.round(470 * WORLD_SCALE); // streets scale with the town — pitch tightened from 580 so the same-sized town carries more streets and smaller blocks, with far less open ground between them
     computeViewScale(); // no map exceeds 2080 any more, so this rests at 1
     runSeconds = m.seconds; // every demo run is timed — there is no free-roam / no-timer run in the demo
@@ -2946,9 +3143,9 @@
     straightRunT = 0; momentumF = 0; boostT = 0; // every run starts at the slow base pace — momentum is earned fresh, never carried in, and no bought surge carries over either
     wanderers = buildWanderers(m.people);
     buildTribes();
-    allTribesCleared = false;
+    clusterT = 6; // the first late-run cluster waits a while even in a short run (see the late-cluster pass in step())
     buildSuns();
-    dynBack = 70 * viewScale; dynH = 48 * viewScale; // start close, looking down at the crowd — the detail lives where you're looking, not spread over the whole map
+    dynBack = 77 * viewScale; dynH = 53 * viewScale; // start at the small-crowd view (ZOOM_BACK_SMALL / ZOOM_H_SMALL above) — a touch further back, so the road ahead reads from the first step
     camX = player.x; camY = player.y;
     camSmoothX = player.x; camSmoothY = player.y;
     camAngle = faceC; // start already behind you, facing the wheel's heart
@@ -3035,23 +3232,16 @@
 
   var sunToastEl = document.getElementById('sunToast');
   var sunToastTimer = null;
-  function showPrizeToast(){
-    if (!sunToastEl) return;
-    sunToastEl.textContent = '👑 Every tribe gathered! Prize: the Sun Crown — it’s on your head!';
-    sunToastEl.classList.remove('hidden');
-    if (sunToastTimer) clearTimeout(sunToastTimer);
-    sunToastTimer = setTimeout(function(){ sunToastEl.classList.add('hidden'); }, 2600);
-  }
   function showTribeBonusToast(tribeName){
     if (!sunToastEl) return;
-    sunToastEl.textContent = '♌ Tribe of ' + tribeName + ' is yours! +5 people';
+    sunToastEl.textContent = '♌ Tribe of ' + tribeName + ' is yours! +5 stars';
     sunToastEl.classList.remove('hidden');
     if (sunToastTimer) clearTimeout(sunToastTimer);
     sunToastTimer = setTimeout(function(){ sunToastEl.classList.add('hidden'); }, 1900);
   }
   function showBoostToast(ok){
     if (!sunToastEl) return;
-    sunToastEl.textContent = ok ? '⚡ Boost! −3 people' : 'Boost costs 3 people — gather a few more first';
+    sunToastEl.textContent = ok ? '⚡ Boost! −3 stars' : 'Boost costs 3 stars — gather a few more first';
     sunToastEl.classList.remove('hidden');
     if (sunToastTimer) clearTimeout(sunToastTimer);
     sunToastTimer = setTimeout(function(){ sunToastEl.classList.add('hidden'); }, 1500);
@@ -3082,7 +3272,7 @@
   function showSunToast(){
     if (!sunToastEl) return;
     sunToastEl.textContent = sunsFound >= 3
-      ? '☀ Sun found! +11 seconds — that’s all three!'
+      ? '☀ All 3 suns! +11 seconds · +5 stars'
       : '☀ Sun found! +11 seconds (' + sunsFound + ' of 3)';
     sunToastEl.classList.remove('hidden');
     if (sunToastTimer) clearTimeout(sunToastTimer);
@@ -3453,7 +3643,7 @@
     // of the scene beyond it needs drawing and the crowd's size is
     // what fills the frame. The tilt breathes the whole way; it
     // never jumps.
-    var targetPitch = CAM_PITCH - 0.028 * (1 - crowdT) + bigT * 0.13;
+    var targetPitch = CAM_PITCH - 0.058 * (1 - crowdT) + bigT * 0.13; // the small-crowd dip is a little deeper this pass (−0.058, was −0.028): while you're small the view angles a touch more toward the road ahead, so you can see what's coming — easing back to the locked pitch as you grow, exactly as before
     camPitchCur += (targetPitch - camPitchCur) * zoomK;
 
     // Followers: a scarf, not a formation and not a blob. Nobody holds
@@ -3744,6 +3934,23 @@
       for (var rfi = 0; rfi < refillN; rfi++){
         var rw = spawnSparseWanderer();
         if (rw) wanderers.push(rw);
+      }
+    }
+    // LATE CLUSTERS (Jackie's ruling, this pass): past 55% of
+    // the clock, a fresh cluster of people appears somewhere
+    // across town every few seconds — so the end of a run still
+    // has groups worth running for, not just strays. The bigger
+    // levels get the bigger clusters: 4–6 people in the Great
+    // Year and the Long Count, 3–5 in the Day and Year. The
+    // town's total stays bounded — clusters only appear while
+    // the free pool is under ~125% of the starting count.
+    clusterT -= dt;
+    var lateProg = runSeconds > 0 ? Math.min(1, Math.max(0, 1 - timeLeft / runSeconds)) : 0;
+    if (state === 'playing' && lateProg > 0.55 && clusterT <= 0){
+      clusterT = 5.5 + Math.random() * 2.5;
+      if (wanderers.length < m.people * 1.25){
+        var lateSize = (modeKey === 'great' || modeKey === 'long') ? 4 + ((Math.random()*3)|0) : 3 + ((Math.random()*3)|0);
+        spawnLateCluster(lateSize);
       }
     }
     // Wanderers live by their pattern (see makeWanderer):
@@ -4187,16 +4394,11 @@
                 refreshTribeCounter();
                 tribes.splice(ti, 1);
                 playerSize = 1 + followers.length;
-                // THE PRIZE: that was the LAST tribe standing. Gather
-                // every tribe before the age turns and you win the
-                // Sun Crown — a hat, worn from this moment on: it
-                // goes straight on your head for the rest of the run.
-                if (tribes.length === 0 && state === 'playing' && !allTribesCleared){
-                  allTribesCleared = true;
-                  unlockHat('sunhat');
-                  wornHat = 'sunhat';
-                  showPrizeToast();
-                }
+                // That was the LAST tribe standing — every tribe
+                // gathered before the age turned. Nothing is awarded
+                // for a sweep right now (Jackie's ruling, this pass):
+                // the reward line and its trigger are removed until
+                // she decides what you get for it.
                 continue;
               }
               playerSize = 1 + followers.length;
@@ -4326,9 +4528,31 @@
           sn.taken = true;
           sunsFound++;
           if (runSeconds > 0){ timeLeft += 11; runSeconds += 11; }
+          // ALL 3 SUNS = +5 STARS (Jackie's ruling, this pass):
+          // finding every hidden sun pays out five bonus stars,
+          // added to your crowd right where you stand — this
+          // replaces the Sun Crown the suns used to award (the hat
+          // system is removed; see the note at the top of the run
+          // state).
+          if (sunsFound === 3){
+            for (var sunB = 0; sunB < 5; sunB++) addFollower(player.x + (Math.random()-0.5)*36, player.y + (Math.random()-0.5)*36);
+          }
           showSunToast();
           updateHUD();
         }
+      }
+    }
+
+    // LEADERBOARD PEAKS (this pass): remember the biggest crowd
+    // each of the 12 tribes has held so far this run — you and
+    // every tribe still standing. A tribe that later gets taken
+    // keeps its peak: the end card's leaderboard reads these.
+    if (state === 'playing'){
+      var pkSelf = 1 + followers.length;
+      if (pkSelf > (peakCounts.player || 0)) peakCounts.player = pkSelf;
+      for (var pki2 = 0; pki2 < tribes.length; pki2++){
+        var pkT = 1 + tribes[pki2].followers.length;
+        if (pkT > (peakCounts[tribes[pki2].defIdx] || 0)) peakCounts[tribes[pki2].defIdx] = pkT;
       }
     }
 
@@ -4754,6 +4978,11 @@
   }
 
   function drawHat(x, y, R, hat){
+    // Only ONE thing is ever drawn here now: the biggest-crowd
+    // crown (hat === 'crown'), the indicator that marks whoever
+    // currently has the most people. Every wearable hat — the Sun
+    // Crown, the quiz caps — is removed (see the hat-system note
+    // at the top of the run state).
     ctx.save();
     ctx.translate(x, y);
     if (hat === 'crown'){
@@ -4763,62 +4992,6 @@
       ctx.closePath();
       ctx.fillStyle = '#ffd23e'; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#7a5200'; ctx.stroke();
-    } else if (hat === 'star'){
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 0.52, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = '#3f7fbf'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#231a05'; ctx.stroke();
-      ctx.fillRect(-R * 0.52, -R * 0.04, R * 1.25, R * 0.13);
-      // star
-      ctx.beginPath();
-      var sr = R * 0.30;
-      for (var i = 0; i < 10; i++){
-        var a = -Math.PI/2 + i * Math.PI/5;
-        var rr = (i % 2 === 0) ? sr : sr * 0.45;
-        var sx = Math.cos(a) * rr, sy = -R * 0.30 + Math.sin(a) * rr;
-        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-      }
-      ctx.closePath();
-      ctx.fillStyle = '#ffd23e'; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = '#7a5200'; ctx.stroke();
-    } else if (hat === 'comet'){
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 0.52, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = '#7a4fd0'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#231a05'; ctx.stroke();
-      ctx.fillRect(-R * 0.52, -R * 0.04, R * 1.25, R * 0.13);
-      // comet tail streaming behind the cap
-      ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-      for (var t = -1; t <= 1; t++){
-        ctx.beginPath();
-        ctx.moveTo(-R * 0.45, -R * 0.18 + t * R * 0.14);
-        ctx.lineTo(-R * (0.95 + (t === 0 ? 0.25 : 0)), -R * 0.30 + t * R * 0.20);
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(R * 0.1, -R * 0.28, R * 0.16, 0, Math.PI*2);
-      ctx.fillStyle = '#ffe9a8'; ctx.fill();
-    } else if (hat === 'sunhat'){
-      // THE SUN CROWN — the prize for gathering every tribe before
-      // the age turns: a gold circlet with sun rays standing up all
-      // around it, so the whole town can see what you did.
-      ctx.beginPath();
-      ctx.moveTo(-R*0.58, R*0.16);
-      for (var ri2 = 0; ri2 <= 6; ri2++){
-        var rx3 = -R*0.58 + ri2 * (R*1.16/6);
-        ctx.lineTo(rx3, R*0.16);
-        if (ri2 < 6) ctx.lineTo(rx3 + R*0.10, -R*0.42 - (ri2 === 2 || ri2 === 3 ? R*0.14 : 0));
-      }
-      ctx.lineTo(R*0.58, R*0.30); ctx.lineTo(-R*0.58, R*0.30);
-      ctx.closePath();
-      ctx.fillStyle = '#ffd23e'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#7a5200'; ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, R*0.10, R*0.13, 0, Math.PI*2);
-      ctx.fillStyle = '#fff3b0'; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = '#7a5200'; ctx.stroke();
     }
     ctx.restore();
   }
@@ -5627,14 +5800,15 @@
     // it reads flowing across them; flat ground paint, decoration
     // only — it never blocks or slows anyone.
     if (cityRiver && cityRiver.length > 1){
+      var riverW = (modeKey === 'long') ? 1.35 : 1; // the Long Count's river runs WIDER — more water on the bigger map (this pass)
       for (var cvi = 0; cvi < cityRiver.length - 1; cvi++){
         var ca2 = cityRiver[cvi], cb2 = cityRiver[cvi + 1];
         var cdx = cb2.x - ca2.x, cdy = cb2.y - ca2.y;
         var clen = Math.hypot(cdx, cdy) || 1;
         var cnx = -cdy / clen, cny = cdx / clen;
-        quad3(ca2.x + cnx * 15, ca2.y + cny * 15, 0, cb2.x + cnx * 15, cb2.y + cny * 15, 0, cb2.x - cnx * 15, cb2.y - cny * 15, 0, ca2.x - cnx * 15, ca2.y - cny * 15, 0, '#a98a52');
-        quad3(ca2.x + cnx * 11, ca2.y + cny * 11, 0, cb2.x + cnx * 11, cb2.y + cny * 11, 0, cb2.x - cnx * 11, cb2.y - cny * 11, 0, ca2.x - cnx * 11, ca2.y - cny * 11, 0, '#3d6fb4');
-        quad3(ca2.x + cnx * 4, ca2.y + cny * 4, 0, cb2.x + cnx * 4, cb2.y + cny * 4, 0, cb2.x - cnx * 4, cb2.y - cny * 4, 0, ca2.x - cnx * 4, ca2.y - cny * 4, 0, '#6ea3dd');
+        quad3(ca2.x + cnx * 15 * riverW, ca2.y + cny * 15 * riverW, 0, cb2.x + cnx * 15 * riverW, cb2.y + cny * 15 * riverW, 0, cb2.x - cnx * 15 * riverW, cb2.y - cny * 15 * riverW, 0, ca2.x - cnx * 15 * riverW, ca2.y - cny * 15 * riverW, 0, '#a98a52');
+        quad3(ca2.x + cnx * 11 * riverW, ca2.y + cny * 11 * riverW, 0, cb2.x + cnx * 11 * riverW, cb2.y + cny * 11 * riverW, 0, cb2.x - cnx * 11 * riverW, cb2.y - cny * 11 * riverW, 0, ca2.x - cnx * 11 * riverW, ca2.y - cny * 11 * riverW, 0, '#3d6fb4');
+        quad3(ca2.x + cnx * 4 * riverW, ca2.y + cny * 4 * riverW, 0, cb2.x + cnx * 4 * riverW, cb2.y + cny * 4 * riverW, 0, cb2.x - cnx * 4 * riverW, cb2.y - cny * 4 * riverW, 0, ca2.x - cnx * 4 * riverW, ca2.y - cny * 4 * riverW, 0, '#6ea3dd');
       }
     }
 
@@ -5759,7 +5933,7 @@
       for (var cto = 0; cto < tribes.length; cto++){ if (tribes[cto] !== tr && (1 + tribes[cto].followers.length) >= sz) return false; }
       return true;
     }
-    var playerHatNow = playerIsBiggest ? 'crown' : wornHat;
+    var playerHatNow = playerIsBiggest ? 'crown' : 'none'; // biggest-crowd crown only — no wearable hat any more (hat system removed)
 
     for (i = 0; i < items.length; i++){
       var it = items[i];
@@ -5810,7 +5984,15 @@
       else if (it.kind === 'follower') drawPerson(it.pt.x, it.pt.y, it.o.r * f / it.d, it.o.tint || GOLD, GOLD_DARK, it.o.bob, it.o.moving, 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : player.face, true);
       else if (it.kind === 'tribeMember') drawPerson(it.pt.x, it.pt.y, it.o.r * tribeVisualScale(it.tribe) * f / it.d, it.tribe.fill, it.tribe.dark, it.o.bob, it.o.moving, 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : it.tribe.face, false);
       else if (it.kind === 'tribeLeader') drawPerson(it.pt.x, it.pt.y, it.o.r * tribeVisualScale(it.tribe) * 1.12 * f / it.d, it.o.fill, it.o.dark, it.o.bob || 0, it.o.moving, tribeIsBiggest(it.o) ? 'crown' : 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : it.o.face, false);
-      else if (it.kind === 'player') drawPerson(it.pt.x, it.pt.y, player.r * f / it.d, GOLD, '#7a5200', player.bob || 0, player.moving, playerHatNow, player.lean, player.face, true);
+      else if (it.kind === 'player'){
+        // No glow, no size-up: those were the Sun Crown hat's
+        // effects, and the hat system is removed (see the note at
+        // the top of the run state). You draw at your true size;
+        // the biggest-crowd crown above your head is the only
+        // thing that can sit there.
+        var pR = player.r * f / it.d;
+        drawPerson(it.pt.x, it.pt.y, pR, GOLD, '#7a5200', player.bob || 0, player.moving, playerHatNow, player.lean, player.face, true);
+      }
       if (faded) ctx.restore();
     }
 
@@ -5820,6 +6002,16 @@
     // whole circle, not as badges floating around the rim.
 
     // Count bubbles over each tribe leader — red when they're bigger than you
+    // NEVER UNDER THE TOP BAR (Jackie's ruling, this pass): a tribe
+    // coming at you from up the road projects near the top of the
+    // screen, and its bubble used to slide straight under the HUD
+    // bar — the count you most needed was the one you couldn't
+    // see. Every tribe bubble is now clamped to ride just BELOW
+    // the bar, measured from the bar itself, the same protection
+    // your own bubble has — a little detached from a far-off head,
+    // but always readable, and nearer to you.
+    var hudElB = document.getElementById('hud');
+    var hudBottomB = hudElB ? (hudElB.offsetTop + hudElB.offsetHeight) : 120;
     for (var tbi = 0; tbi < tribes.length; tbi++){
       var tb = tribes[tbi];
       var tp = project3(tb.x, tb.y, 39 * tribeVisualScale(tb));
@@ -5831,6 +6023,8 @@
       ctx.font = '800 12px system-ui, sans-serif';
       var ttw = ctx.measureText(tLabel).width;
       var tbx = tp.x - ttw/2 - 8, tby = tp.y - 27;
+      if (tby < hudBottomB + 6) tby = hudBottomB + 6; // never under the top bar — ever (this pass)
+      if (tby > H - 44) tby = H - 44;
       ctx.fillStyle = tDanger ? '#b42318' : tb.dark;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(tbx, tby, ttw + 16, 21, 10); else ctx.rect(tbx, tby, ttw + 16, 21);
@@ -5879,7 +6073,9 @@
       if (elen < 1) continue;
       esx /= elen; esy /= elen;
       var ecx = W / 2, ecy = H * 0.55;
-      var eL = 58, eR = W - 58, eT = 108, eB = H - 52; // the inset frame the markers ride — below the HUD bar, above the hint
+      var hudElE2 = document.getElementById('hud');
+      var eT = (hudElE2 ? (hudElE2.offsetTop + hudElE2.offsetHeight) : 108) + 14; // the top edge sits just UNDER the top bar now (this pass) — measured from the bar itself, so on a phone, where the bar wraps taller, the markers still clear it and stay close to you
+      var eL = 58, eR = W - 58, eB = H - 52; // the inset frame the markers ride — below the HUD bar, above the hint
       var et = 1e9;
       if (esx > 0.01) et = Math.min(et, (eR - ecx) / esx); else if (esx < -0.01) et = Math.min(et, (eL - ecx) / esx);
       if (esy > 0.01) et = Math.min(et, (eB - ecy) / esy); else if (esy < -0.01) et = Math.min(et, (eT - ecy) / esy);
@@ -6114,10 +6310,28 @@
     // run does or doesn't count toward, no progress lecture, no
     // extra notes. (The win counting itself still happens
     // silently above, and the start-screen chips carry the
-    // counters. A silent bonus unlock stays silent too.)
-    if (modeKey === 'melch' && won && elapsed <= m.bonusAt) unlockHat('crown');
+    // counters.)
     endTitleEl.textContent = 'The age is changing…';
     endLeadEl.innerHTML = 'Your score for ' + signName + ':';
+    // LEADERBOARD (Jackie's ruling, this pass): under the score,
+    // all 12 tribes and how many stars each one held — the biggest
+    // crowd each tribe reached this run (peakCounts, tracked in
+    // step) — biggest first, your Leo row in gold.
+    var lbEl = document.getElementById('leaderBoard');
+    if (lbEl){
+      var lbRows = [{ sym:'♌', name:'Leo (you)', count: peakCounts.player || n, fill: GOLD, me:true }];
+      for (var lbi = 0; lbi < TRIBE_DEFS.length; lbi++){
+        lbRows.push({ sym: TRIBE_DEFS[lbi].sym, name: TRIBE_DEFS[lbi].name, count: peakCounts[lbi] || 1, fill: TRIBE_DEFS[lbi].fill, me:false });
+      }
+      lbRows.sort(function(a, b){ return (b.count - a.count) || (a.me === b.me ? 0 : (a.me ? -1 : 1)); });
+      var lbHtml = '<div class="lb-title">The 12 tribes — biggest crowds</div><div class="lb-grid">';
+      for (var lri = 0; lri < lbRows.length; lri++){
+        var lr = lbRows[lri];
+        lbHtml += '<div class="lb-row' + (lr.me ? ' me' : '') + '"><span class="lb-dot" style="background:' + lr.fill + '"></span><span class="lb-name">' + lr.sym + ' ' + lr.name + '</span><span class="lb-count">' + lr.count + ' ★</span></div>';
+      }
+      lbHtml += '</div>';
+      lbEl.innerHTML = lbHtml;
+    }
     endScreen.classList.remove('hidden');
   }
   startBtn.addEventListener('click', requestStart);
@@ -6332,19 +6546,11 @@
     document.getElementById('quizResult').classList.remove('hidden');
     document.getElementById('quizScore').textContent = quizRight + '/' + quizQs.length;
     document.getElementById('quizTimeLine').textContent = 'Finished in ' + secs.toFixed(1) + ' seconds';
-    var notes = [];
-    if (quizRight >= 4){
-      if (unlockHat('star')) notes.push('⭐ Star Cap unlocked!');
-      if (secs <= 25 && unlockHat('comet')) notes.push('☄️ Comet Cap unlocked — that was fast!');
-      if (quizRight === 5 && secs <= 15 && unlockHat('crown')) notes.push('👑 Crown unlocked — perfect and quick!');
-    }
     document.getElementById('quizResultTitle').textContent =
       quizRight === 5 ? 'Flawless. The road is yours.' :
       quizRight >= 4 ? 'The next sign opens.' :
       quizRight >= 2 ? 'The road is still teaching.' : 'Every age starts with one voice.';
-    document.getElementById('quizUnlockNote').textContent =
-      notes.length ? notes.join(' ') + ' Wear them from the start screen — they work in every level.' :
-      (quizRight >= 4 ? 'Your hats are already waiting on the start screen.' : 'Get 4 or more right to unlock the ⭐ Star Cap — finish in 25 seconds for the ☄️ Comet Cap.');
+    document.getElementById('quizUnlockNote').textContent = ''; // the quiz used to unlock hats here — the hat system is removed in every mode
   }
   var godBtnEl = document.getElementById('godBtn');
   if (godBtnEl) godBtnEl.addEventListener('click', showQuizIntro);
@@ -6361,7 +6567,6 @@
   document.getElementById('quizDoneBtn').addEventListener('click', closeQuiz);
 
   resetGame();
-  refreshHats();
   // START CARD REVEAL (see the boot note in the styles): every
   // refresh has run and the town behind the card is built — now,
   // and only now, the beginning card appears, as its one clean
