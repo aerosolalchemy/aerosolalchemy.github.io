@@ -1236,8 +1236,7 @@
   var playPath = 'dive'; // dive | road — there is NO free path in the demo (see the no-free-roam note at top)
   var currentSignIdx = 4; // Leo
   var beaten = { day:false, year:false, great:false };
-  // Long Count unlock (Jackie's ruling, this pass; this session, in
-  // memory only): beat the Day 3 times, beat the Year 3 times and
+  // Long Count unlock (Jackie's ruling): beat the Day 3 times, beat the Year 3 times and
   // beat the Great Year 3 times. NO score ladder any more: no
   // 100/200/300, no in-a-row, nothing resets. When all three counts
   // reach 3, the Long Count unlocks.
@@ -1254,6 +1253,49 @@
   var sessionBest = 0;
   var longRunUnlocked = false;
   function longUnlockCheck(){ return winCounts.day >= 3 && winCounts.year >= 3 && winCounts.great >= 3; }
+  // SAVED ON EACH DEVICE (Jackie's ruling, this pass): the win
+  // counters, the beaten flags and the best crowd are kept in this
+  // browser's own storage, so closing the page no longer wipes
+  // them — and each device keeps its own progress (Hunter's tablet
+  // his, Jeff's phone his). The Long Count unlock is worked out
+  // from the saved counters on open, so it comes back too. If a
+  // browser blocks storage (private mode, a locked-down frame),
+  // both calls quietly do nothing and the game plays exactly as
+  // before, in memory for that visit — saving can never break a run.
+  var SAVE_KEY = 'temple-of-promise-progress-v1';
+  function cleanCount(v){
+    v = Math.floor(Number(v));
+    return isFinite(v) && v > 0 ? Math.min(v, 100000) : 0;
+  }
+  function loadProgress(){
+    try {
+      var raw = window.localStorage.getItem(SAVE_KEY);
+      if (raw){
+        var saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object'){
+          var keys = ['day', 'year', 'great'];
+          for (var ki = 0; ki < keys.length; ki++){
+            var k = keys[ki];
+            winCounts[k] = cleanCount(saved.winCounts && saved.winCounts[k]);
+            beaten[k] = !!(saved.beaten && saved.beaten[k]) || winCounts[k] > 0;
+          }
+          sessionBest = cleanCount(saved.sessionBest);
+        }
+      }
+    } catch (e) { /* storage unavailable — start fresh this visit */ }
+    longRunUnlocked = longUnlockCheck();
+  }
+  function saveProgress(){
+    try {
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify({
+        v: 1,
+        winCounts: winCounts,
+        beaten: beaten,
+        sessionBest: sessionBest
+      }));
+    } catch (e) { /* storage unavailable — progress lives in memory this visit */ }
+  }
+  loadProgress();
   var runSeconds = MODES.day.seconds; // effective length of the current run — always the mode's timed length; the demo has no no-timer mode
   function signNeighbors(){
     var dir = MODES[modeKey].dir;
@@ -6302,6 +6344,7 @@
     // no progress or unlock text is built for the end card at all.
     if (n > sessionBest) sessionBest = n;
     longRunUnlocked = longUnlockCheck();
+    saveProgress(); // banked on this device before the end card shows — closing the page now keeps the counters and the unlock
     refreshLevelChips();
     var signName = SIGNS[currentSignIdx].name;
     finalCountEl.textContent = String(n);
