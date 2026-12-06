@@ -201,6 +201,10 @@
   #infoList li{ margin:3px 0; }
   #infoList li::marker{ color:var(--gold-deep); }
   #infoList li.info-first-small{ font-size:11.5px; }
+  /* A little diamond beside a NEW explanation (Jackie's ruling,
+     this pass) — small and quiet, just enough to say "look here,
+     this line is new". A diamond, not a round dot. */
+  #infoList .new-mark{ color:var(--gold-deep); font-size:8px; vertical-align:2px; margin-right:5px; }
   #infoList ul.info-sub{ margin:2px 0 0; padding-left:34px; list-style:none; }
   #infoList ul.info-sub li{ margin:1px 0; }
   #factBox{ margin-top:10px; padding:7px 12px 8px; min-height:0; }
@@ -1293,6 +1297,63 @@
   //   first, your Leo row in gold. Nothing about the ratio of
   //   people, timing, motion, control or the camera moved.
 
+  // • GREAT YEAR GLITCH HUNT + ARCH BRIDGES EVERYWHERE + BLACK
+  //   HOLES IN YEAR/GREAT YEAR + JEWEL TEMPLES (Jackie's ruling,
+  //   this pass — the Long Count stays locked; this round is
+  //   the regular levels): (1) GLITCH — profiled at 100–300
+  //   people near the bridge: the regular levels were missing
+  //   the Long Count's early-skip discipline. Every wanderer
+  //   was scanned against every follower each frame (your
+  //   gathering and all eleven tribes'), crowd contact did
+  //   member-against-member square roots, bridge-height math
+  //   ran for every person in town, and body-turn atan2 ran
+  //   per person per frame. All of those now use the Long
+  //   Count's skips/squared distances/staggering; step time at
+  //   100–300 in the Great Year roughly halved in the harness.
+  //   Water was not the cause — water checks are not per-frame.
+  //   (2) BRIDGES — the Great Year bridge is built exactly
+  //   like the Long Count's: level river, rounded arch deck
+  //   (32 crest, 150 ramps), stay-on-deck latch, camera rises
+  //   by your arch height. The old sunken dip is gone.
+  //   Gardens keep clear of its ramp the same way. (3) DAY —
+  //   rival competitiveness eased further, Day only (gather
+  //   beat +22%, pace −6%, sight/pull/re-aim eased); Year and
+  //   Great Year keep the previous eased level. (4) BLACK
+  //   HOLES — five in the Year, six in the Great Year, none in
+  //   the Day, same system as the Long Count (glittery,
+  //   re-dealt every run, lose a third as wanderers, warp
+  //   together, rivals alike, clock stopped, same message),
+  //   with Jackie's exact Long Count bullet added to the Year
+  //   and Great Year cards. (5) CORNER BLOCK — the raised
+  //   grass stadium slab is gone from the regular levels;
+  //   three jewel temples and two or three lion statues stand
+  //   on that reserved corner block instead, dealt into
+  //   slightly different spots every run, inside the block
+  //   with lanes between them, clear of walkways, gates,
+  //   water and spawn. Crowd formation untouched.
+
+  // • CLEAN JOIN + CORNER LIONS/TEMPLES + NEW-LINE DIAMOND
+  //   (Jackie's ruling, this pass): (1) JOINING — people turning
+  //   from white to gold flashed fast and fought for spots,
+  //   worst at the start. Causes: the colour jumped a third
+  //   gold in one frame at the pull's edge and decayed back
+  //   out of it, the ring/sparkle popped on and off, the
+  //   magnet slammed every joiner onto the nearest member's
+  //   exact spot where spacing shoved them back out, and a
+  //   fresh follower snap-stopped, popped full gold and got
+  //   shoved by spacing. Now the colour eases in at a steady
+  //   rate and is held while the pull holds, the first crowd
+  //   to grab someone keeps the colour, the pull stops a
+  //   body's width short so a queue rings the crowd, velocity
+  //   carries over, the gold finishes easing in after the
+  //   join, and spacing is gentle with fresh joiners. The
+  //   locked crowd formation itself is untouched. (2) CORNER
+  //   — exactly three lions in the jewel-temple corner, never
+  //   doubled in a line; the extra lion stands toward the
+  //   opposite corner instead. The jewel temples step up in
+  //   height toward the wall, frontmost lowest. (3) A little
+  //   diamond marks the new black-hole line on the Year and
+  //   Great Year cards — small, not obnoxious.
   // ---------- Levels ----------
   var SIGNS = [
     { name:'Aries', sym:'♈' }, { name:'Taurus', sym:'♉' }, { name:'Gemini', sym:'♊' },
@@ -1523,7 +1584,7 @@
   var suns = []; // the hidden Leo suns — 3 in town (+11 seconds each); TWELVE on the Long Count, each +5 stars and no extra time (Jackie's ruling, this pass)
   var sunsFound = 0;
   var sunTotal = 3; // how many suns this run hides — set by buildSuns (12 on the Long Count, 3 everywhere else)
-  var hazards = []; // Long Count only: eight BLACK HOLES (Jackie's ruling, this pass — they replace the shadow spots). Crossing one slashes a third of the crowd and wormhole-tosses you and your crowd somewhere new. No number is written on the spot — the star count dropping is the signal.
+  var hazards = []; // BLACK HOLES (Jackie's ruling, this pass): eight on the Long Count, six in the Great Year, five in the Year, NONE in the Day. Crossing one slashes a third of the crowd and wormhole-tosses you and your crowd somewhere new. No number is written on the spot — the star count dropping is the signal.
   var wormhole = null; // the black-hole transition: { phase:'out'|'in', t, dur, dest } — gentle fade, timer stopped while it runs
   var glitter = []; // little glitter stars that settle at the wormhole landing spot
   var bridges = []; // concrete drainage channels + bridges (Great Year one, Long Count two) — built in buildTown, drawn in draw(); empty on every other level
@@ -1618,8 +1679,8 @@
         bridges.push({
           x: bridgeX, y: chanY,
           deckHalfW: Math.round(streetHalfFor(bridgeX, true) + 48), // a WIDER deck area (Jackie's ruling, this pass) — much wider than the street it carries, roomy to cross with a crowd, railing along both edges
-          bedHalf: 56, chanHalf: 96, depth: 30, // wider channel too: water runs along the bed under the deck, grassy sloped banks up to street level, bed 30 below the deck (Great Year exactly as before)
-          arch: modeKey === 'long', archH: modeKey === 'long' ? 32 : 0, archHalf: modeKey === 'long' ? 150 : 96 // LONG COUNT ONLY (Jackie's ruling, this pass): the river sits level with the ground and the bridge itself rises in a slight rounded arch — ramps reaching 150 each way, cresting 32 over the water, freeway-bridge style underneath. The Great Year keeps its sunken channel untouched.
+          bedHalf: 56, chanHalf: 96, depth: 30, // wider channel too: water runs along the bed under the deck at ground level, grassy banks either side (depth is kept only for the old channel record — nothing dips any more)
+          arch: true, archH: 32, archHalf: 150 // EVERY bridge is built the Long Count way (Jackie's ruling, this pass): the river sits level with the ground and the bridge itself rises in a slight rounded arch — ramps reaching 150 each way, cresting 32 over the water, freeway-bridge style underneath. The Great Year's old sunken dip is gone — it read weird and glitchy, worst with a big crowd strung through it.
         });
       }
     }
@@ -1699,7 +1760,7 @@
       // Pyramid heights were scaled down by the same step in pyrRoll,
       // the rim wall and the stadium at their call sites.
       if (kind === 'house' && liftMedium && ht > 0 && ht < 300) ht = 300 + (ht % 130); // YEAR & GREAT YEAR: a low house lifts into the medium band (300–430 before the shrink below) — the taller towers stay tall, so those towns read medium-and-tall instead of low-and-tall
-      if (kind === 'house') ht = Math.round(ht * 0.30); // shortened again — everything was still too big/tall for the small people
+      if (kind === 'house' || kind === 'jewelTemple') ht = Math.round(ht * 0.30); // shortened again — everything was still too big/tall for the small people (jewel temples shrink the same way)
       // EDGE BUILDINGS STAY SHORT (Jackie's ruling, this pass): near
       // the rim wall, tall buildings were the glitch — the low camera
       // slid into them, they ghosted away to "show" you, and then you
@@ -1708,7 +1769,7 @@
       // building): you can see around and over it, it never needs to
       // disappear, and the wall behind it stays readable. The middle
       // of town keeps its taller buildings exactly as they were.
-      if (kind === 'house'){
+      if (kind === 'house' || kind === 'jewelTemple'){
         var ecX = x + w/2, ecY = y + h/2;
         var edgeGap = worldRadius() - Math.max(Math.abs(ecX - worldCenter()), Math.abs(ecY - worldCenter()));
         if (edgeGap < 360 * WORLD_SCALE) ht = Math.min(ht, 62);
@@ -1731,13 +1792,13 @@
       }
       // The Sphinx boulevard is a double-width street — no house or
       // pyramid is ever built standing in its roadway.
-      if ((kind === 'house' || kind === 'pyramid') && medianStreetX > 0 &&
+      if ((kind === 'house' || kind === 'pyramid' || kind === 'jewelTemple' || kind === 'lionStatue') && medianStreetX > 0 &&
           x < medianStreetX + 190 * WORLD_SCALE && x + w > medianStreetX - 190 * WORLD_SCALE) return null;
       // The drainage channel stays clear (this pass): no house,
       // pyramid or T-pillar stands in the concrete bed or on its
       // sloped sides — buildings line the banks, the channel runs
       // open under its bridge.
-      if (kind === 'house' || kind === 'pyramid' || kind === 'tpillar'){
+      if (kind === 'house' || kind === 'pyramid' || kind === 'tpillar' || kind === 'jewelTemple' || kind === 'lionStatue'){
         for (var bri = 0; bri < bridges.length; bri++){
           var brg = bridges[bri];
           if (y < brg.y + brg.chanHalf + 8 && y + h > brg.y - brg.chanHalf - 8) return null;
@@ -1748,7 +1809,7 @@
               y < brg.y + brg.archHalf + 8 && y + h > brg.y - brg.archHalf - 8) return null;
         }
       }
-      if (kind === 'house' || kind === 'pyramid'){
+      if (kind === 'house' || kind === 'pyramid' || kind === 'jewelTemple' || kind === 'lionStatue'){
         // NEVER in a street: a house or pyramid whose footprint so
         // much as touches a road band (either direction, boulevard
         // included) is not built at all. Streets stay streets.
@@ -1767,7 +1828,7 @@
         // beside them. So a new building now needs a clear GAP of
         // breathing room on every side: a footprint that comes
         // within the gap of any solid already standing is not built.
-        var B_GAP = 16;
+        var B_GAP = kind === 'lionStatue' ? 6 : 16; // a lion statue is a small prop guarding a temple, not a building — it may stand close, just never overlapping
         for (var oi = 0; oi < houses.length; oi++){
           var oh2 = houses[oi];
           if (oh2.solid === false) continue;
@@ -1806,11 +1867,13 @@
     // hedge — it's open. Like every river in town it is flat ground
     // decoration: never solid, never blocking, and people gather on
     // its shores (see buildWanderers).
-    // LONG COUNT ONLY: a garden/water block must keep a real gap
-    // from every bridge — its fence may never cross the river
-    // strip, and must stand well clear of an arch ramp, so a
-    // fence and a bridge can never combine to seal a passage.
-    // There is always a way through between them.
+    // EVERY bridge level: a garden/water block must keep a
+    // real gap from every bridge — its fence may never cross
+    // the river strip, and must stand well clear of an arch
+    // ramp, so a fence and a bridge can never combine to seal
+    // a passage. There is always a way through between them.
+    // (The Great Year bridge is the same arch now, so it gets
+    // the same protection the Long Count always had.)
     function blockClearOfBridges(b){
       var rx0 = b.x + 26, ry0 = b.y + 26, rx1 = b.x + b.w - 26, ry1 = b.y + b.h - 26;
       for (var i = 0; i < bridges.length; i++){
@@ -1824,8 +1887,23 @@
       }
       return true;
     }
+    // Reserve the corner block for the jewel temples and lion
+    // statues FIRST on the regular levels (see the corner
+    // block below): gardens keeping clear of the Great Year
+    // bridge deal their blocks differently now, and without
+    // the reservation the desert quarter could cascade into
+    // the corner and leave the temples nowhere to stand. The
+    // Long Count reserves nothing — its corner deal is locked
+    // exactly as approved.
+    var jewelBlock = null;
+    if (modeKey !== 'long'){
+      jewelBlock = pickBlock(WORLD*0.16, WORLD*0.84, 650, 290, bridges.length ? blockClearOfBridges : null) ||
+                   pickBlock(WORLD*0.84, WORLD*0.84, 650, 290, bridges.length ? blockClearOfBridges : null) ||
+                   pickBlock(WORLD*0.16, WORLD*0.16, 650, 290, bridges.length ? blockClearOfBridges : null) ||
+                   pickBlock(WORLD*0.84, WORLD*0.16, 650, 290, bridges.length ? blockClearOfBridges : null);
+    }
     function buildWaterSpot(tx, ty){
-      var wb = pickBlock(tx, ty, 0, 300, modeKey === 'long' ? blockClearOfBridges : null);
+      var wb = pickBlock(tx, ty, 0, 300, bridges.length ? blockClearOfBridges : null);
       if (!wb) return;
       var ws = { x: wb.x + 26, y: wb.y + 26, w: wb.w - 52, h: wb.h - 52, cx: wb.cx, cy: wb.cy,
         benches: [], rocks: [], pads: [] };
@@ -1886,7 +1964,7 @@
         if (wantWater && pki === gardenCount) buildWaterSpot(parkSpots[pki].x, parkSpots[pki].y);
         continue;
       }
-      var pb = pickBlock(parkSpots[pki].x, parkSpots[pki].y, 0, 300, modeKey === 'long' ? blockClearOfBridges : null); // Long Count: gardens keep clear of the bridges (see blockClearOfBridges)
+      var pb = pickBlock(parkSpots[pki].x, parkSpots[pki].y, 0, 300, bridges.length ? blockClearOfBridges : null); // gardens keep clear of the bridges (see blockClearOfBridges)
       if (!pb) continue;
       var pk = { x: pb.x + 30, y: pb.y + 30, w: pb.w - 60, h: pb.h - 60, cx: pb.cx, cy: pb.cy,
         benches: [], signs: [] };
@@ -2106,8 +2184,8 @@
     }
     // Deliberately NO fallback Sphinx: exactly one Sphinx exists —
     // the median Sphinx on the boulevard. Nothing else creates one.
-    // The stadium — one block given over to sport, out in a corner of town
-    var stb = pickBlock(WORLD*0.16, WORLD*0.84, 650, 290);
+    // The corner block — one block out in a corner of town.
+    var stb = jewelBlock || pickBlock(WORLD*0.16, WORLD*0.84, 650, 290);
     if (stb && modeKey === 'long'){
       // LONG COUNT ONLY: no giant block building on the corner —
       // that block is broken up into smaller pyramids with open
@@ -2117,7 +2195,160 @@
       addStruct('pyramid', stb.cx - 58, stb.cy - 18, 118, 118, 82);
       addStruct('pyramid', stb.cx - 156, stb.cy + 58, 96, 96, 64);
       addStruct('pyramid', stb.cx + 56, stb.cy + 52, 104, 104, 72);
-    } else if (stb) addStruct('stadium', stb.cx - 180, stb.cy - 135, 360, 270, 50);
+    } else if (stb){
+      // NO MORE RAISED GRASS BLOCK (Jackie's ruling, this
+      // pass): the old stadium — one giant 360×270 raised
+      // green slab sprawling past its block into the streets
+      // around it — was odd, ugly and glitchy, so it is gone
+      // from Day, Year and Great Year. In its place, on that
+      // same corner block, stand a few TEMPLES WITH JEWELS
+      // and LION STATUES, dealt into slightly different cool
+      // spots every run (jittered slots, sizes and heights
+      // re-rolled). Everything sits INSIDE the block with
+      // real lanes between the pieces, and addStruct's own
+      // checks keep every piece out of the streets, off the
+      // boulevard and clear of any bridge — so nothing here
+      // interferes with walkways, gates, water or spawn; the
+      // block was already a reserved special block away from
+      // the gardens and the pond, and it stays that way.
+      var jtSlots = [
+        { fx: 0.31, fy: 0.27 }, { fx: 0.77, fy: 0.27 }, { fx: 0.58, fy: 0.74 }
+      ];
+      // Sometimes the third temple takes a corner instead and
+      // a lion holds the middle — same block, different deal.
+      var jtAlt = Math.random() < 0.4;
+      if (jtAlt) jtSlots[2] = { fx: Math.random() < 0.5 ? 0.31 : 0.77, fy: 0.74 };
+      // PROGRESSIVE TEMPLE HEIGHTS (Jackie's ruling, this pass):
+      // the frontmost jewel temple — the one NOT against the
+      // wall — stands a little lower, and each temple behind it
+      // stands taller, the tallest against the wall. The three
+      // spots are dealt first, then ranked by how close each
+      // centre sits to the nearest rim wall, and the heights
+      // step up in that order (addStruct shrinks them ×0.30 and
+      // caps edge buildings at 62, so the dealt heights land
+      // about 42 / 56 / 62–74 — a clear step each time, never
+      // one super-tall front temple hiding the rest).
+      var jtSpots = [];
+      for (var jti = 0; jti < jtSlots.length; jti++){
+        var jtW = stb.w * (0.255 + Math.random() * 0.035);
+        var jtH = stb.h * (0.255 + Math.random() * 0.035);
+        var jtX = stb.x + stb.w * jtSlots[jti].fx - jtW / 2 + (Math.random() - 0.5) * stb.w * 0.07;
+        var jtY = stb.y + stb.h * jtSlots[jti].fy - jtH / 2 + (Math.random() - 0.5) * stb.h * 0.07;
+        // Keep the whole temple inside its block, lanes and
+        // all — and clear of the rim wall's inner face (the
+        // wall stands at 70..114 on each edge; a corner temple
+        // must never intersect it).
+        jtX = Math.max(stb.x + 14, 122, Math.min(stb.x + stb.w - jtW - 14, WORLD - 122 - jtW, jtX));
+        jtY = Math.max(stb.y + 14, 122, Math.min(stb.y + stb.h - jtH - 14, WORLD - 122 - jtH, jtY));
+        var jtCx = jtX + jtW / 2, jtCy = jtY + jtH / 2;
+        jtSpots.push({ x: jtX, y: jtY, w: jtW, h: jtH,
+          wallDist: Math.min(jtCx, WORLD - jtCx, jtCy, WORLD - jtCy) });
+      }
+      var jtOrder = jtSpots.slice().sort(function(a, b){ return b.wallDist - a.wallDist; }); // furthest from the wall first — that one is lowest
+      var jtHeights = [140, 185, 245];
+      for (var jhi = 0; jhi < jtOrder.length; jhi++) jtOrder[jhi].ht = jtHeights[Math.min(jhi, jtHeights.length - 1)];
+      for (var jpi = 0; jpi < jtSpots.length; jpi++){
+        var jtS = jtSpots[jpi];
+        var jtPlaced = addStruct('jewelTemple', jtS.x, jtS.y, jtS.w, jtS.h, jtS.ht);
+        if (!jtPlaced){ // a neighbour was too close — the same temple, a little smaller, in the same spot, at its stepped height
+          addStruct('jewelTemple', jtS.x + jtS.w * 0.09, jtS.y + jtS.h * 0.09, jtS.w * 0.82, jtS.h * 0.82, jtS.ht);
+        }
+      }
+      // THREE LIONS IN THE CORNER, NONE DOUBLED (Jackie's
+      // ruling, this pass): exactly three lion statues guard
+      // this corner, spread around the block — never two in a
+      // line, one directly in front of the other, the way the
+      // old dealt slots could land them. A candidate spot is
+      // refused if it sits too close to a lion already standing
+      // or lines up with one (nearly the same x, or nearly the
+      // same y); addStruct's own gap rule still keeps every
+      // lion out of the streets and off the temples.
+      var cornerLions = [];
+      function lionSpotOK(cx, cy, minDist, alignX, alignY){
+        for (var lki = 0; lki < cornerLions.length; lki++){
+          var ldx = Math.abs(cx - cornerLions[lki].x), ldy = Math.abs(cy - cornerLions[lki].y);
+          if (Math.hypot(ldx, ldy) < minDist) return false;
+          if (ldx < alignX || ldy < alignY) return false; // in line behind / beside another lion — no
+        }
+        return true;
+      }
+      function tryCornerLion(cx, cy, minDist, alignX, alignY){
+        alignX = alignX || 42; alignY = alignY || 30;
+        if (cornerLions.length >= 3 || !lionSpotOK(cx, cy, minDist, alignX, alignY)) return false;
+        var lw = 24 + Math.random() * 4, lh = 34 + Math.random() * 5; // a touch smaller in the corner, so three lions and three temples all fit without doubling up
+        var lx = Math.max(stb.x + 10, 120, Math.min(stb.x + stb.w - lw - 10, WORLD - 120 - lw, cx - lw / 2));
+        var ly = Math.max(stb.y + 10, 120, Math.min(stb.y + stb.h - lh - 10, WORLD - 120 - lh, cy - lh / 2));
+        if (!lionSpotOK(lx + lw / 2, ly + lh / 2, minDist, alignX, alignY)) return false;
+        if (!addStruct('lionStatue', lx, ly, lw, lh, 52)) return false;
+        cornerLions.push({ x: lx + lw / 2, y: ly + lh / 2 });
+        return true;
+      }
+      var lionSlots = [
+        { fx: 0.13, fy: 0.46 }, { fx: 0.88, fy: 0.66 }, { fx: 0.46, fy: 0.90 },
+        { fx: 0.88, fy: 0.40 }, { fx: 0.13, fy: 0.78 }, { fx: 0.54, fy: 0.52 },
+        { fx: 0.13, fy: 0.62 }, { fx: 0.70, fy: 0.90 }, { fx: 0.30, fy: 0.90 }
+      ];
+      for (var lsi = 0; lsi < lionSlots.length && cornerLions.length < 3; lsi++){
+        tryCornerLion(stb.x + stb.w * lionSlots[lsi].fx + (Math.random() - 0.5) * stb.w * 0.05,
+                      stb.y + stb.h * lionSlots[lsi].fy + (Math.random() - 0.5) * stb.h * 0.05,
+                      stb.w * 0.34);
+      }
+      // Fallback scans, easing the spread only as far as needed,
+      // so three lions always stand in the corner — still never
+      // lined up one behind another.
+      // On the tightest Day block the temples leave little room,
+      // so the last passes ease the spread and the line-up
+      // margins too — but never to nothing: a lion still never
+      // stands directly in front of or behind another.
+      var lionPasses = [
+        { d: 0.34, ax: 42, ay: 30 }, { d: 0.26, ax: 42, ay: 30 },
+        { d: 0.20, ax: 34, ay: 24 }, { d: 0.16, ax: 26, ay: 18 },
+        { d: 0.12, ax: 20, ay: 14 }, { d: 0.10, ax: 20, ay: 14 }
+      ];
+      for (var lpass = 0; lpass < lionPasses.length && cornerLions.length < 3; lpass++){
+        var lMin = stb.w * lionPasses[lpass].d;
+        for (var lgy = stb.y + 34; lgy <= stb.y + stb.h - 24 && cornerLions.length < 3; lgy += 8){
+          for (var lgx = stb.x + 26; lgx <= stb.x + stb.w - 16 && cornerLions.length < 3; lgx += 8){
+            tryCornerLion(lgx, lgy, lMin, lionPasses[lpass].ax, lionPasses[lpass].ay);
+          }
+        }
+      }
+      // THE EXTRA LION, ELSEWHERE (Jackie's ruling, this pass):
+      // the lion that used to double up in this corner now
+      // stands somewhere else cool on the map — toward the
+      // opposite corner, on open block ground the ordinary
+      // town then builds around (addStruct keeps it out of
+      // streets, off the boulevard and clear of bridges; the
+      // checks here keep it out of gardens, water and the
+      // spawn's ground, and well away from this corner).
+      var extraLionDone = false;
+      var lionBlocks = blocks.filter(function(b){ return !b.used && Math.hypot(b.cx - stb.cx, b.cy - stb.cy) > WORLD * 0.38; })
+        .sort(function(a, b){
+          var ax = WORLD - stb.cx, ay = WORLD - stb.cy;
+          return Math.hypot(a.cx - ax, a.cy - ay) - Math.hypot(b.cx - ax, b.cy - ay);
+        });
+      var lionSpawn = houseSpawn(currentSignIdx);
+      for (var lbi = 0; lbi < lionBlocks.length && !extraLionDone; lbi++){
+        var lb = lionBlocks[lbi];
+        for (var loy = 0.30; loy <= 0.72 && !extraLionDone; loy += 0.14){
+          for (var lox = 0.30; lox <= 0.72 && !extraLionDone; lox += 0.14){
+            var ecx = lb.x + lb.w * lox, ecy = lb.y + lb.h * loy;
+            if (Math.hypot(ecx - lionSpawn.x, ecy - lionSpawn.y) < 280) continue;
+            var inGreen = false;
+            for (var lgi = 0; lgi < parks.length && !inGreen; lgi++){
+              var lpk = parks[lgi];
+              if (ecx > lpk.x - 40 && ecx < lpk.x + lpk.w + 40 && ecy > lpk.y - 40 && ecy < lpk.y + lpk.h + 40) inGreen = true;
+            }
+            for (var lwi = 0; lwi < waterSpots.length && !inGreen; lwi++){
+              var lwt = waterSpots[lwi];
+              if (ecx > lwt.x - 40 && ecx < lwt.x + lwt.w + 40 && ecy > lwt.y - 40 && ecy < lwt.y + lwt.h + 40) inGreen = true;
+            }
+            if (inGreen) continue;
+            if (addStruct('lionStatue', ecx - 15, ecy - 22, 30, 44, 52)) extraLionDone = true;
+          }
+        }
+      }
+    }
     // Everywhere else: a mix — a village of small houses on some blocks,
     // tall city towers on others, so the town has neighborhoods
     for (var bi = 0; bi < blocks.length; bi++){
@@ -2904,7 +3135,7 @@
             var ux, uy;
             if (sd > 0.01){ ux = sx / sd; uy = sy / sd; }
             else { var sa = a * 2.39996 + b * 1.7; ux = Math.cos(sa); uy = Math.sin(sa); sd = 0; }
-            var push = (minDist - sd) / 2 * strength;
+            var push = (minDist - sd) / 2 * strength * ((fa.joinT > 0 || fb.joinT > 0) ? 0.35 : 1);
             var nax = fa.x - ux * push, nay = fa.y - uy * push;
             var nbx = fb.x + ux * push, nby = fb.y + uy * push;
             if (!keepOutOfBuildings || !houseAt(nax, nay, 2)){ fa.x = nax; fa.y = nay; }
@@ -3071,8 +3302,9 @@
   // everybody hard to one side the whole time they ran, which read
   // as silly — a constant sideways slant on every single person.
   function trackLean(o, dxm, dym, dt){
-    var spd = Math.hypot(dxm, dym) / Math.max(dt, 0.001);
-    if (spd > 30){
+    var move2 = dxm*dxm + dym*dym, spdGate = 30 * Math.max(dt, 0.001);
+    if (move2 > spdGate * spdGate){
+      var spd = Math.sqrt(move2) / Math.max(dt, 0.001);
       var nf = Math.atan2(dym, dxm);
       if (o.faceA === null || o.faceA === undefined) o.faceA = nf;
       var tn = nf - o.faceA;
@@ -3092,7 +3324,7 @@
   // direction reads on the body as a turn: side profile mid-turn,
   // front coming toward you, back running away.
   function easeVisA(o, dxm, dym, dt, rate){
-    if (Math.hypot(dxm, dym) < 0.05) return;
+    if (dxm*dxm + dym*dym < 0.0025) return;
     var target = Math.atan2(dym, dxm);
     if (o.visA === undefined || o.visA === null){ o.visA = target; return; }
     var d = target - o.visA;
@@ -3198,6 +3430,23 @@
         newTribe.rtBase *= 1.10;
         newTribe.rtVar *= 1.10;
         newTribe.pullR *= 0.97;
+        if (modeKey === 'day'){
+          // DAY ONLY, eased further (Jackie's ruling, this
+          // pass): the Day was still too aggressive even after
+          // the general ease above — 44 seconds is no time to
+          // be chased by a rival gathering at full tilt. So
+          // Day tribes gather noticeably slower, amble a
+          // touch slower, notice people a little later and
+          // reach a little less far. Year and Great Year keep
+          // the eased level above exactly; the Long Count is
+          // untouched.
+          newTribe.speed *= 0.94;
+          newTribe.gatherBeat *= 1.22;
+          newTribe.sightBase *= 0.92;
+          newTribe.rtBase *= 1.18;
+          newTribe.rtVar *= 1.18;
+          newTribe.pullR *= 0.94;
+        }
       }
       tribes.push(newTribe);
     }
@@ -3255,27 +3504,30 @@
     }
   }
 
-  // ---------- Long Count black holes (endurance) ----------
-  // Exactly EIGHT black holes, dealt fresh at random every
-  // Long Count run like the suns — never the same spots twice
-  // running by design. These glittering holes are the ONLY
-  // hazards there: no dead shadow holes, and none ever sits
-  // dim or spent. Each one stays on open, visible ground —
-  // never in water, never in a river strip or under a bridge
-  // where it could hide. Cross one with your leader and it
-  // slashes a THIRD of your crowd — the people nearest the
-  // spot scatter as white wanderers — AND wormhole-tosses you
-  // and the rest of your crowd together to a random open spot,
+  // ---------- Black holes ----------
+  // Dealt fresh at random every run like the suns — never the
+  // same spots twice running by design. EIGHT on the Long
+  // Count, SIX in the Great Year, FIVE in the Year (scaled to
+  // the smaller maps), and NONE in the Day (Jackie's ruling,
+  // this pass — the shorter levels were ending with too many
+  // people gathered, so the holes came there too). These
+  // glittering holes are the only hazards: none ever sits dim
+  // or spent. Each one stays on open, visible ground — never
+  // in water, never in a river strip or under a bridge where
+  // it could hide. Cross one with your leader and it slashes
+  // a THIRD of your crowd — the people nearest the spot
+  // scatter as white wanderers — AND wormhole-tosses you and
+  // the rest of your crowd together to a random open spot,
   // never on top of or right next to another tribe, with a
   // gentle fade and the clock stopped. A tribe leader who
   // blunders across one is affected the same way: a third
-  // scatters and the rest of that tribe warps together. A leader
-  // standing in one is only taken from on entering it, so
-  // nobody gets shaved twice without leaving and coming back.
-  // No other level has these.
+  // scatters and the rest of that tribe warps together. A
+  // leader standing in one is only taken from on entering it,
+  // so nobody gets shaved twice without leaving and coming back.
   function buildHazards(){
     hazards = [];
-    if (modeKey !== 'long') return;
+    var hazardCount = modeKey === 'long' ? 8 : modeKey === 'great' ? 6 : modeKey === 'year' ? 5 : 0;
+    if (!hazardCount) return; // the Day gets none
     function hazardSpotOk(hx, hy, spread, sunClear, tribeClear){
       if (!inTown(hx, hy, 100) || houseAt(hx, hy, 48)) return false; // open ground — you can see it coming and steer around it
       if (inWaterAt(hx, hy, false)) return false; // never hidden in the water
@@ -3306,7 +3558,7 @@
       return true;
     }
     function dealHazards(tries, spread, sunClear, tribeClear){
-      for (var t = 0; t < tries && hazards.length < 8; t++){
+      for (var t = 0; t < tries && hazards.length < hazardCount; t++){
         var ha = Math.random()*Math.PI*2;
         var hr = worldRadius() * (0.18 + Math.random()*0.68);
         var hx = worldCenter() + Math.cos(ha)*hr, hy = worldCenter() + Math.sin(ha)*hr;
@@ -3314,12 +3566,16 @@
         hazards.push({ x: hx, y: hy, r: 40, phase: Math.random()*Math.PI*2, playerIn: false, tribesIn: {} });
       }
     }
-    dealHazards(2600, 430, 200, 240);
-    // The count is always eight: if the strict deal ever came
+    // Spread scales with the map: the Long Count's 430 on its
+    // 2450 town, a little tighter on the smaller Year/Great
+    // Year towns so the same share of ground is covered.
+    var hazardSpread = modeKey === 'long' ? 430 : modeKey === 'great' ? 390 : 360;
+    dealHazards(2600, hazardSpread, 200, 240);
+    // The count is always full: if the strict deal ever came
     // up short, re-deal the rest at random with the spacing
     // eased — still open, visible ground every time.
-    if (hazards.length < 8) dealHazards(2600, 300, 120, 150);
-    if (hazards.length < 8) dealHazards(4000, 180, 0, 90);
+    if (hazards.length < hazardCount) dealHazards(2600, Math.round(hazardSpread * 0.7), 120, 150);
+    if (hazards.length < hazardCount) dealHazards(4000, 180, 0, 90);
   }
   // BENCH SANITY (Jackie's ruling — first the Long Count, now
   // every level): benches were landing in black holes, in water, and in front
@@ -3503,7 +3759,7 @@
       wanderers.push({ x: wx, y: wy, vx: Math.cos(sa)*6, vy: Math.sin(sa)*6,
         turn: 1 + Math.random()*2.5, r: 3.1, bob: person.bob || 0,
         strideMul: person.strideMul || 1, home: null, pulled: false, moving: false,
-        pullK: 0, pullCol: null, mode: 'stray', ax: wx, ay: wy,
+        pullK: 0, pullCol: null, pullHoldT: 0, mode: 'stray', ax: wx, ay: wy,
         dirx: Math.cos(sa), diry: Math.sin(sa), lineLeft: 180 + Math.random()*220,
         role: 'normal', visA: (person.visA !== undefined && person.visA !== null) ? person.visA : sa });
     }
@@ -3646,7 +3902,7 @@
     }
   }
   function stepHazards(dt){
-    if (modeKey !== 'long' || state !== 'playing' || wormhole) return;
+    if (!hazards.length || state !== 'playing' || wormhole) return; // the Day deals none, so nothing runs there
     for (var i = 0; i < hazards.length; i++){
       var hz = hazards[i];
       // Every hole is always live and glittering. A leader is
@@ -3710,6 +3966,24 @@
   }
   function updateBridgeZ(o, dt){
     if (!bridges.length){ o.bz = 0; return; }
+    // Fast path: someone on ordinary ground, nowhere near any
+    // bridge, needs no deck math at all — their height is 0
+    // and stays 0. This used to run the full latch/height
+    // work for EVERY person in town every frame (you, your
+    // crowd, all wanderers, all eleven tribes) on the bridge
+    // levels; now only people actually at a bridge pay for
+    // it. bPrev still tracks, so entering a bridge reads the
+    // same movement direction as before.
+    if (!o.bTop && (o.bBridge === undefined || o.bBridge === null) &&
+        (!o.bz || Math.abs(o.bz) < 0.01)){
+      var nearBridge = false;
+      for (var fbi = 0; fbi < bridges.length; fbi++){
+        var fb = bridges[fbi];
+        if (Math.abs(o.x - fb.x) <= fb.deckHalfW + 40 &&
+            Math.abs(o.y - fb.y) <= fb.archHalf + 40){ nearBridge = true; break; }
+      }
+      if (!nearBridge){ o.bz = 0; o.bPrevX = o.x; o.bPrevY = o.y; return; }
+    }
     var wasTop = !!o.bTop;
     {
       // Every bridge level (Great Year included — Jackie's
@@ -3776,7 +4050,7 @@
       o.bPrevX = o.x; o.bPrevY = o.y;
     }
     var target = bridgeHeightAt(o.x, o.y, o.bTop);
-    if (modeKey === 'long' && o.bTop){
+    if (o.bTop){ // every bridge is an arch now — the Long Count deck-surface rule runs on the Great Year too
       // Feet exactly on the drawn deck surface (deck top is
       // archZ + 0.6). In the latch shoulder past the deck's side
       // edge the height tapers to the ground over 34 units, and
@@ -3790,25 +4064,13 @@
         target = bridgeArchZ(tb, o.y) * sideT;
       }
       target += 0.6 * Math.min(1, target / 6 + 0.25);
-    } else if (o.bTop){
-      // Great Year deck (street level, channel below): on the
-      // deck you stand at street level; in the latch shoulder
-      // past its side edge your height tapers down toward the
-      // channel over 34 units, so stepping off the side is a
-      // slope down the bank, never a sink through the deck.
-      var gb = (o.bBridge !== undefined && o.bBridge !== null) ? bridges[o.bBridge] : null;
-      if (gb){
-        var gdx = Math.abs(o.x - gb.x);
-        var gSideT = gdx <= gb.deckHalfW ? 1 : Math.max(0, 1 - (gdx - gb.deckHalfW) / 34);
-        target = bridgeHeightAt(o.x, o.y, false) * (1 - gSideT);
-      }
     }
     var deckB = (o.bBridge !== undefined && o.bBridge !== null) ? bridges[o.bBridge] : null;
     if (o.bTop && deckB && o.bz !== undefined && o.bz !== null && o.bz < target &&
         Math.abs(o.x - deckB.x) <= deckB.deckHalfW &&
         Math.abs(o.y - deckB.y) <= (deckB.arch ? deckB.archHalf : deckB.chanHalf)) o.bz = target; // on the deck itself feet sit exactly on its surface, never below it
     if (o.bz === undefined || o.bz === null) o.bz = target;
-    else if (!wasTop && o.bTop && (modeKey !== 'long' || target > 4)) o.bz = target; // stepped onto a deck: feet land on the surface at once, never rising through it from the channel
+    else if (!wasTop && o.bTop && target > 4) o.bz = target; // stepped onto a deck: feet land on the surface at once, never rising through it from underneath
     else o.bz += (target - o.bz) * Math.min(1, dt * 16); // height tracks the deck/arch closely, so feet never sink into it climbing
   }
   function stepBridges(dt){
@@ -3931,7 +4193,7 @@
     var remaining = distBehind;
     for (var i = trail.length - 1; i > 0; i--){
       var a = trail[i], b = trail[i-1];
-      var segL = Math.hypot(a.x - b.x, a.y - b.y);
+      var segL = (a.segL !== undefined) ? a.segL : Math.hypot(a.x - b.x, a.y - b.y); // cached when the breadcrumb was laid — this scan runs once per follower per frame
       if (segL < 0.001) continue;
       if (remaining <= segL){
         var t = remaining / segL;
@@ -3956,14 +4218,15 @@
     // start had its "trail" lying in front of it.
     var backA = (player && typeof player.face === 'number') ? player.face : -Math.PI / 2;
     var tbX = -Math.cos(backA), tbY = -Math.sin(backA);
-    for (var d = 900; d >= 0; d -= 18) trail.push({ x: x + tbX * d, y: y + tbY * d });
+    for (var d = 900; d >= 0; d -= 18) trail.push({ x: x + tbX * d, y: y + tbY * d, segL: 18 });
     dust = [];
   }
   function pushTrail(){
     if (!trail.length){ resetTrail(player.x, player.y); return; }
     var last = trail[trail.length - 1];
-    if (Math.hypot(player.x - last.x, player.y - last.y) > 6){ // fresher breadcrumbs (was 10): the scarf measures its spots back from the newest trail point, so a stale last point was silently adding up to 10 units of extra trail-behind — part of why the crowd rode so far back
-      trail.push({ x: player.x, y: player.y });
+    var lastGap = Math.hypot(player.x - last.x, player.y - last.y);
+    if (lastGap > 6){ // fresher breadcrumbs (was 10): the scarf measures its spots back from the newest trail point, so a stale last point was silently adding up to 10 units of extra trail-behind — part of why the crowd rode so far back
+      trail.push({ x: player.x, y: player.y, segL: lastGap });
       while (trail.length > 4 && trailTotalLength() > 2800) trail.shift();
     }
   }
@@ -4062,7 +4325,7 @@
     } while ((houseAt(x, y, 16) || !inTown(x, y, 40)) && tries < 20);
     var dirSgn = Math.random() < 0.5 ? -1 : 1;
     var w = { x:x, y:y, vx:0, vy:0, turn: 1 + Math.random()*2.5, r: 3.1, bob: Math.random()*Math.PI*2, strideMul: 0.86 + Math.random()*0.28, home: null, pulled:false, moving:false,
-      pullK: 0, pullCol: null, // the colour change in progress: while a crowd's pull holds this person, pullCol is the colour they're JOINING and pullK (0..1) is how far their white has turned toward it — see the gather passes in step() and the wanderer draw
+      pullK: 0, pullCol: null, pullHoldT: 0, // the colour change in progress: while a crowd's pull holds this person, pullCol is the colour they're JOINING and pullK (0..1) is how far their white has turned toward it — see the gather passes in step() and the wanderer draw
       mode: mode, ax: x, ay: y, dirx: vertical ? 0 : dirSgn, diry: vertical ? dirSgn : 0, lineLeft: 180 + Math.random()*220 };
     // PEOPLE ARE SIMPLE AGAIN (Jackie's ruling): no priest, warrior
     // or playing costumes/roles for now — everyone is just a plain
@@ -4242,7 +4505,8 @@
       if (player && Math.hypot(cand.x - player.x, cand.y - player.y) < 240) continue;
       var clear = true;
       for (var wi2 = 0; wi2 < wanderers.length; wi2++){
-        if (Math.hypot(cand.x - wanderers[wi2].x, cand.y - wanderers[wi2].y) < 85){ clear = false; break; }
+        var cdx4 = cand.x - wanderers[wi2].x, cdy4 = cand.y - wanderers[wi2].y;
+        if (cdx4*cdx4 + cdy4*cdy4 < 7225){ clear = false; break; }
       }
       if (!clear) continue;
       for (var ti2 = 0; ti2 < tribes.length; ti2++){
@@ -4366,7 +4630,7 @@
     buildTribes();
     clusterT = 6; // the first late-run cluster waits a while even in a short run (see the late-cluster pass in step())
     buildSuns();
-    buildHazards(); // Long Count only — every other level deals no black holes
+    buildHazards(); // eight Long Count, six Great Year, five Year, none in the Day
     tidyBenches(); // every level — benches out of holes/water/gates (see tidyBenches)
     tidyShrubs(); // every level — shrubs out of walking spaces and river middles (see tidyShrubs)
     wormhole = null; glitter = []; // no transition or glitter carries into a fresh run
@@ -4540,11 +4804,19 @@
     followers.push({ x:x, y:y, r:3.1, bob: (keep && keep.bob !== undefined) ? keep.bob : Math.random()*Math.PI*2, moving:false, lean: (keep && keep.lean) ? keep.lean : 0, faceA: (keep && keep.faceA !== undefined) ? keep.faceA : null, visA: (keep && keep.visA !== undefined && keep.visA !== null) ? keep.visA : (player ? player.face : 0),
       hx: Math.cos(ang)*dist, hy: Math.sin(ang)*dist,
       paradeBack: paradeBack, paradeSide: paradeSide, packJitB: packJitB, packJitS: packJitS, slot: slot, stuckT: 0, detourT: 0, detourX: 0, detourY: 0,
-      // Velocity carries over on conversion (Long Count): a star
-      // who was walking when they turned gold keeps walking into
-      // their place instead of snap-stopping, then sprinting.
-      vx: (modeKey === 'long' && keep && keep.vx !== undefined) ? keep.vx : 0,
-      vy: (modeKey === 'long' && keep && keep.vy !== undefined) ? keep.vy : 0,
+      // Velocity carries over on conversion (every level now):
+      // a star who was walking when they turned gold keeps
+      // walking into their place instead of snap-stopping,
+      // then sprinting after it.
+      vx: (keep && keep.vx !== undefined) ? keep.vx : 0,
+      vy: (keep && keep.vy !== undefined) ? keep.vy : 0,
+      // The colour finishes turning after the join (joinK eases
+      // from wherever the pull had reached to full gold) and
+      // the spacing pass pushes a fresh joiner gently for a
+      // moment (joinT), so nobody pops gold in one frame or
+      // gets shoved out of the place they just took.
+      joinK: keep ? ((keep.pullK !== undefined) ? Math.min(1, Math.max(0.25, keep.pullK)) : 0.55) : 1,
+      joinT: keep ? 0.9 : 0,
       speedMul: 0.90 + Math.random()*0.28,
       react: 5.6 + Math.random()*4.4, feedMul: 0.6 + Math.random()*0.8,
       strideMul: (keep && keep.strideMul) ? keep.strideMul : 0.86 + Math.random()*0.28,
@@ -4757,7 +5029,7 @@
         wanderers.push({ x: spot.x, y: spot.y, vx: svx, vy: svy,
           turn: 1.4, r: 3.1, bob: slf.bob || 0,
           strideMul: slf.strideMul || 1, home: null, pulled: false, moving: true,
-          pullK: 0, pullCol: null, mode: 'stray', ax: spot.x, ay: spot.y,
+          pullK: 0, pullCol: null, pullHoldT: 0, mode: 'stray', ax: spot.x, ay: spot.y,
           dirx: stepL > 0.01 ? stepX / stepL : 0, diry: stepL > 0.01 ? stepY / stepL : 0,
           lineLeft: 180 + Math.random() * 220, role: 'normal',
           visA: (slf.visA !== undefined && slf.visA !== null) ? slf.visA : player.face,
@@ -5153,13 +5425,14 @@
     // before takes over. Every other level reads its true size.
     if (endurance && crowdN < 45) crowdN = 45;
     var crowdT = Math.min(1, crowdN / 42);
-    // CAMERA OVER THE ARCH (Jackie's ruling, this pass): on the
-    // Long Count the camera rises by your own bridge height as
-    // you cross, going up and over with you instead of staying
-    // at ground height while the deck rises into it — that was
-    // the see-through/clipping at the bridge. It eases back down
-    // as you clear the far side. Other levels never lift.
-    var liftTarget = endurance ? (player.bz || 0) : (player.bTop ? 14 : 0); // Great Year too: the camera rises up and over the deck with you, then eases back down
+    // CAMERA OVER THE ARCH (Jackie's ruling, this pass): the
+    // camera rises by your own bridge height as you cross,
+    // going up and over with you instead of staying at ground
+    // height while the deck rises into it — that was the
+    // see-through/clipping at the bridge. It eases back down
+    // as you clear the far side. Same on the Great Year now
+    // that its bridge is the same arch.
+    var liftTarget = player.bz || 0; // every bridge level: the camera rises by your own arch height, up and over with you, then eases back down
     camLift += (liftTarget - camLift) * (1 - Math.exp(-7 * dt));
     if (Math.abs(camLift - liftTarget) < 0.05) camLift = liftTarget;
     // WIDENING STARTS AT ~20 NOW (Jackie's ruling, this pass):
@@ -5262,6 +5535,8 @@
     }
     for (var i = 0; i < followers.length; i++){
       var f = followers[i];
+      if (f.joinK !== undefined && f.joinK < 1) f.joinK = Math.min(1, f.joinK + dt * 2.8);
+      if (f.joinT > 0) f.joinT -= dt;
       var myRow = scarfRow;
       var inCore = coreFlow && i >= coreStart && i < coreEnd;
       if (endurance && f.slot >= 0){
@@ -5486,12 +5761,17 @@
         f.stepAcc = (f.stepAcc || 0) + fDist;
         if (f.stepAcc > 10){ f.stepAcc = 0; if (!inCore) spawnDust(f.x, f.y, f.bz || 0); } // core flow: the sheet's feet still step (bob above), only its dust puffs are skipped
       }
-      if (!inCore || (i + stepFrame) % 3 === 0){
-        // Core bodies turn on a staggered third of frames, each
-        // update covering three frames of travel — the turn still
-        // reads smooth, the sheet just stops paying for it 590
-        // times a frame.
-        var turnDt = inCore ? dt * 3 : dt, turnMul = inCore ? 3 : 1;
+      var staggerTurn = inCore || followers.length > 90;
+      if (!staggerTurn || (i + stepFrame) % 3 === 0){
+        // Big-crowd bodies turn on a staggered third of frames,
+        // each update covering three frames of travel — the
+        // turn still reads smooth, the crowd just stops paying
+        // for two atan2 per person per frame. This was Long
+        // Count core-flow discipline; regular levels past ~90
+        // people get it too, where the glitch lived. Places,
+        // shape and flow are untouched — only the body-turn
+        // easing is staggered, exactly as in the core.
+        var turnDt = staggerTurn ? dt * 3 : dt, turnMul = staggerTurn ? 3 : 1;
         trackLean(f, (f.x - fpx) * turnMul, (f.y - fpy) * turnMul, turnDt);
         easeVisA(f, (f.x - fpx) * turnMul, (f.y - fpy) * turnMul, turnDt, f.detourT > 0 ? 11 : 6.2); // detouring: the body turns briskly INTO the run around the obstacle — facing where the feet are going is what stops it reading as ice skating
       }
@@ -5538,7 +5818,7 @@
             // pile only needs nudging apart, and full-strength
             // shoves were half of the fighting-for-position shimmer
             // — pushed out hard, stepped back in, pushed out again.
-            var push = (8.4 - sd) / 2 * (player.moving ? 1 : 0.45);
+            var push = (8.4 - sd) / 2 * (player.moving ? 1 : 0.45) * ((fa.joinT > 0 || fb.joinT > 0) ? 0.35 : 1); // a fresh joiner is eased into their place, not shoved out of it
             fa.x -= ux*push; fa.y -= uy*push;
             fb.x += ux*push; fb.y += uy*push;
           }
@@ -5657,10 +5937,17 @@
     for (var k = 0; k < wanderers.length; k++){
       var w = wanderers[k];
       w.pulled = false; // the gathering pass below re-marks anyone in pull range
-      // The colour change fades back if the pull lets go: a person a
-      // crowd grabbed at and then ran away from eases back to white
-      // over about half a second instead of snapping.
-      if (w.pullK > 0){ w.pullK = Math.max(0, w.pullK - dt * 2.2); if (w.pullK <= 0) w.pullCol = null; }
+      // The colour change fades back only once the pull has truly
+      // let go (Jackie's ruling, this pass): while a crowd is
+      // holding this person, pullHoldT keeps being refreshed by
+      // the gathering passes, so the colour never saws down a
+      // frame and back up the next — that sawtooth, at the edge
+      // of the pull where people crossed in and out, was half
+      // the fast flashing she saw as they turned from white.
+      // Released for real, they ease back to white over about
+      // half a second instead of snapping.
+      if (w.pullHoldT > 0) w.pullHoldT -= dt;
+      else if (w.pullK > 0){ w.pullK = Math.max(0, w.pullK - dt * 2.2); if (w.pullK <= 0) w.pullCol = null; }
       var wx0 = w.x, wy0 = w.y;
       if (w.boostChaseT > 0 && state === 'playing'){
         // BOOST-SPENT STARS WALK ALONG (Jackie's ruling, this
@@ -5767,9 +6054,13 @@
       // person standing at their spot is drawn standing, stock still.
       // (Threshold eased down with the town's slower walk, so a slow
       // stroll still steps instead of gliding.)
-      w.moving = Math.hypot(w.x - wx0, w.y - wy0) / Math.max(dt, 0.001) > 4;
-      w.bob += Math.hypot(w.x - wx0, w.y - wy0) * 0.28 * (w.strideMul || 1); // stride from ground covered at the real-steps rate, at their own rate — no two people's feet move together, and nobody floats
-      easeVisA(w, w.x - wx0, w.y - wy0, dt);
+      var wMove = Math.hypot(w.x - wx0, w.y - wy0);
+      w.moving = wMove / Math.max(dt, 0.001) > 4;
+      w.bob += wMove * 0.28 * (w.strideMul || 1); // stride from ground covered at the real-steps rate, at their own rate — no two people's feet move together, and nobody floats
+      // Heading ease staggered in thirds (three frames of
+      // travel per update, same total ease) — ~385 wanderers
+      // paying an atan2 every frame was pure overhead.
+      if ((k + stepFrame) % 3 === 0) easeVisA(w, (w.x - wx0) * 3, (w.y - wy0) * 3, dt * 3);
       w.x = Math.max(56, Math.min(WORLD-56, w.x));
       w.y = Math.max(56, Math.min(WORLD-56, w.y));
       clampToTown(w, 52);
@@ -5874,10 +6165,11 @@
         tribe.chaseT = Math.max(0, (tribe.chaseT || 0) - dt * 2);
         if (tribe.retarget <= 0){
           tribe.retarget = firedUp ? 0.55 + Math.random()*0.35 : (tribe.rtBase || 1.5) + Math.random() * (tribe.rtVar || 0.9); // the tier's re-aim pace — the rival re-aims about twice as often as a baseline tribe
-          var best = null, bestD = sightR;
+          var best = null, bestD2 = sightR * sightR;
           for (var wi = 0; wi < wanderers.length; wi++){
-            var dw = Math.hypot(wanderers[wi].x - tribe.x, wanderers[wi].y - tribe.y);
-            if (dw < bestD){ bestD = dw; best = wanderers[wi]; }
+            var dwx = wanderers[wi].x - tribe.x, dwy = wanderers[wi].y - tribe.y;
+            var dw2 = dwx*dwx + dwy*dwy;
+            if (dw2 < bestD2){ bestD2 = dw2; best = wanderers[wi]; }
           }
           if (best){ tribe.tx = best.x; tribe.ty = best.y; }
           else {
@@ -5906,10 +6198,11 @@
         // Next target is the NEAREST person within a few streets — not
         // the farthest person across town, which had them zooming the
         // whole map. Nobody near? A moderate amble a street or two over.
-        var farBest = null, farD = sightR;
+        var farBest = null, farD2 = sightR * sightR;
         for (var fwi = 0; fwi < wanderers.length; fwi++){
-          var fdw = Math.hypot(wanderers[fwi].x - tribe.x, wanderers[fwi].y - tribe.y);
-          if (fdw < farD){ farD = fdw; farBest = wanderers[fwi]; }
+          var fwx = wanderers[fwi].x - tribe.x, fwy = wanderers[fwi].y - tribe.y;
+          var fdw2 = fwx*fwx + fwy*fwy;
+          if (fdw2 < farD2){ farD2 = fdw2; farBest = wanderers[fwi]; }
         }
         if (farBest){ tribe.tx = farBest.x; tribe.ty = farBest.y; }
         else {
@@ -6107,18 +6400,19 @@
       // run — they just can't vacuum the town dry doing it.
       if (state === 'playing' && tribeGrace <= 0 && tribe.gatherT <= 0){
         var tPullR = tribe.pullR || 20; // the tier's pull reach — the rival reaches a little further (23), the baseline tribes keep the old 20
-        // Long Count: a wanderer further from the leader than the
-        // tribe's whole spread plus pull reach cannot be touching
-        // anyone in it, so they are passed over with one cheap
-        // squared-distance check instead of a scan of every member
-        // — eleven tribes × every wanderer × every member was a
-        // big share of the freeze. Near checks use squared
-        // distances too, one square root at the end.
+        // EVERY level: a wanderer further from the leader than
+        // the tribe's whole spread plus pull reach cannot be
+        // touching anyone in it, so they are passed over with
+        // one cheap squared-distance check instead of a scan of
+        // every member — eleven tribes × every wanderer × every
+        // member was a big share of the freeze, and this skip
+        // used to run only on the Long Count. Near checks use
+        // squared distances too, one square root at the end.
         var tReach = 52 + Math.sqrt(tribe.followers.length) * 7.5 + tPullR;
         for (var wq = wanderers.length - 1; wq >= 0; wq--){
           var wp = wanderers[wq];
           var twdx = wp.x - tribe.x, twdy = wp.y - tribe.y;
-          if (endurance && twdx*twdx + twdy*twdy > tReach*tReach) continue;
+          if (twdx*twdx + twdy*twdy > tReach*tReach) continue;
           var tNearX = tribe.x, tNearY = tribe.y, tNearD2 = twdx*twdx + twdy*twdy;
           for (var trm = 0; trm < tribe.followers.length; trm++){
             var tfdx = wp.x - tribe.followers[trm].x, tfdy = wp.y - tribe.followers[trm].y;
@@ -6131,9 +6425,24 @@
             // a person this tribe is pulling in starts turning the
             // tribe's colour as they close in, instead of sitting
             // white until the instant they flip.
-            wp.pullCol = tribe.fill;
-            wp.pullK = Math.max(wp.pullK, 0.3 + (1 - tNearD / tPullR) * 0.7);
-            var tPull = Math.min(tNearD, (10 + (1 - tNearD / tPullR) * 16) * dt); // a shorter, gentler pull-in, scaled down by roughly another quarter with the town's slower walk — a tribe has to pass genuinely close to draw someone in; nobody drifts over from across the street
+            // It EASES in now (Jackie's ruling, this pass): no
+            // one-frame jump to a third coloured at the pull's
+            // edge, and the first crowd to grab someone keeps
+            // the colour until it lets go, so two crowds can
+            // never flip a person between colours frame by frame.
+            if (!wp.pullCol || wp.pullCol === tribe.fill || wp.pullK < 0.15) wp.pullCol = tribe.fill;
+            if (wp.pullCol === tribe.fill && wp.pullEaseF !== stepFrame){
+              wp.pullEaseF = stepFrame; // one colour ease per person per frame, however many crowds are pulling
+              var tPullTarget = 0.25 + (1 - tNearD / tPullR) * 0.65;
+              wp.pullK += Math.max(-dt * 2.2, Math.min(dt * 3.2, tPullTarget - wp.pullK));
+            }
+            wp.pullHoldT = 0.15;
+            wp.pulled = true;
+            // The pull stops at a body's width from the nearest
+            // member instead of dragging the person onto their
+            // exact spot: a queue of joiners rings the crowd
+            // instead of all fighting for one point in it.
+            var tPull = Math.min(Math.max(0, tNearD - 8.8), (10 + (1 - tNearD / tPullR) * 16) * dt); // a shorter, gentler pull-in, scaled down by roughly another quarter with the town's slower walk — a tribe has to pass genuinely close to draw someone in; nobody drifts over from across the street
             var tPX = wp.x + (tNearX - wp.x) / tNearD * tPull;
             var tPY = wp.y + (tNearY - wp.y) / tNearD * tPull;
             if (!houseAt(tPX, tPY, 8)){ wp.x = tPX; wp.y = tPY; }
@@ -6187,9 +6496,15 @@
         var inContact = distP < contactDist;
         // Also contact if any members overlap (only when the crowds are near each other)
         if (!inContact && distP < contactDist + 160 && followers.length && tribe.followers.length){
+          // Squared distances only — this member-against-member
+          // scan runs every frame the crowds are near, and at
+          // 100+ people the square roots alone were a visible
+          // slice of the glitch, worst where crowds funnel
+          // together at a bridge.
           outer: for (var ci = 0; ci < followers.length; ci++){
             for (var cj = 0; cj < tribe.followers.length; cj++){
-              if (Math.hypot(followers[ci].x - tribe.followers[cj].x, followers[ci].y - tribe.followers[cj].y) < 18){ inContact = true; break outer; }
+              var cdx3 = followers[ci].x - tribe.followers[cj].x, cdy3 = followers[ci].y - tribe.followers[cj].y;
+              if (cdx3*cdx3 + cdy3*cdy3 < 324){ inContact = true; break outer; }
             }
           }
         }
@@ -6213,12 +6528,14 @@
           if (playerSize < tribeSize && distP < crowdRadius(tribeSize) * 0.62) engulfed = true;
           if (!engulfed && followers.length && tribe.followers.length){
             var overlapCount = 0;
-            for (var oc = 0; oc < tribe.followers.length; oc++){
+            var overlapNeed = Math.max(1, Math.ceil(tribe.followers.length * 0.5));
+            for (var oc = 0; oc < tribe.followers.length && overlapCount < overlapNeed; oc++){
               for (var od = 0; od < followers.length; od++){
-                if (Math.hypot(tribe.followers[oc].x - followers[od].x, tribe.followers[oc].y - followers[od].y) < 19){ overlapCount++; break; }
+                var odx = tribe.followers[oc].x - followers[od].x, ody = tribe.followers[oc].y - followers[od].y;
+                if (odx*odx + ody*ody < 361){ overlapCount++; break; }
               }
             }
-            if (overlapCount >= Math.max(1, Math.ceil(tribe.followers.length * 0.5))) engulfed = true;
+            if (overlapCount >= overlapNeed) engulfed = true;
           }
           // SNOWBALL: the longer one press lasts, the faster it goes.
           // The first person off a tribe is the old gradual beat, but
@@ -6356,7 +6673,8 @@
           if (!ttIn && ttDist < ttContactDist + 160 && ttA.followers.length && ttB.followers.length){
             ttOuter: for (var ttci = 0; ttci < ttA.followers.length; ttci++){
               for (var ttcj = 0; ttcj < ttB.followers.length; ttcj++){
-                if (Math.hypot(ttA.followers[ttci].x - ttB.followers[ttcj].x, ttA.followers[ttci].y - ttB.followers[ttcj].y) < 18){ ttIn = true; break ttOuter; }
+                var ttdx = ttA.followers[ttci].x - ttB.followers[ttcj].x, ttdy = ttA.followers[ttci].y - ttB.followers[ttcj].y;
+                if (ttdx*ttdx + ttdy*ttdy < 324){ ttIn = true; break ttOuter; }
               }
             }
           }
@@ -6397,10 +6715,11 @@
       }
     }
 
-    // Black holes (Long Count endurance): a leader crossing one
-    // loses a third of their crowd to it — you and every tribe
-    // alike. Runs before gathering, so the scattered people are
-    // right there to start gathering back.
+    // Black holes: a leader crossing one loses a third of
+    // their crowd to it — you and every tribe alike, on every
+    // level that has them (Year, Great Year, Long Count; the
+    // Day has none). Runs before gathering, so the scattered
+    // people are right there to start gathering back.
     stepHazards(dt);
 
     // Sun pickups — you or anyone in your crowd passing over a
@@ -6416,7 +6735,8 @@
         if (sunD > 44){
           sunD = 1e9;
           for (var sunf = 0; sunf < followers.length; sunf++){
-            if (Math.hypot(sn.x - followers[sunf].x, sn.y - followers[sunf].y) < 40){ sunD = 0; break; }
+            var sdx = sn.x - followers[sunf].x, sdy = sn.y - followers[sunf].y;
+            if (sdx*sdx + sdy*sdy < 1600){ sunD = 0; break; }
           }
         }
         if (sunD <= 44){
@@ -6477,12 +6797,16 @@
     // coverage is its own reward; it doesn't also get a bigger bubble.
     var MAGNET_R = 14 + Math.min(3.5, Math.sqrt(followers.length) * 0.6) - Math.min(4, Math.max(0, followers.length - 60) / 60);
     if (state === 'playing'){
-      // Long Count: wanderers further away than your whole scarf
-      // could reach (its back-and-side extent, plus slack for
-      // anyone lagging) are passed over with one squared-distance
-      // check instead of a scan of all ~590 followers each — that
-      // scan, times every wanderer in town, was a big share of
-      // the freeze. Near checks run on squared distances too.
+      // EVERY level: wanderers further away than your whole
+      // scarf could reach (its back-and-side extent, plus slack
+      // for anyone lagging) are passed over with one
+      // squared-distance check instead of a scan of every
+      // follower each. This skip used to run only on the Long
+      // Count — on Day/Year/Great Year every wanderer in town
+      // (~300–385) was scanned against every follower (~100+)
+      // every frame, which is exactly where those levels got
+      // glitchy around 100 people. Near checks run on squared
+      // distances too.
       var scarfRows = Math.ceil((Math.sqrt(8 * followers.length + 1) - 1) / 2);
       // Long Count diamond extent (see longSlotPlace): length
       // grows as ~sqrt(count / 0.42) rows of 7.6, widest side
@@ -6494,7 +6818,7 @@
       for (var q = wanderers.length - 1; q >= 0; q--){
         var p = wanderers[q];
         var pdx0 = p.x - player.x, pdy0 = p.y - player.y;
-        if (endurance && pdx0*pdx0 + pdy0*pdy0 > crowdReach*crowdReach){ p.pulled = false; continue; }
+        if (pdx0*pdx0 + pdy0*pdy0 > crowdReach*crowdReach){ p.pulled = false; continue; }
         // Nearest member of your crowd to this wanderer
         var nearX = player.x, nearY = player.y, nearD2 = pdx0*pdx0 + pdy0*pdy0;
         var nearPlayerD = Math.sqrt(nearD2), nearFollowerD2 = Infinity, nearFollowerR = 3.1;
@@ -6523,10 +6847,33 @@
           // hold, this person's white starts turning GOLD, deeper
           // the closer they get — nobody sits pure white at your
           // crowd's edge flashing, with barely a hint of yellow.
-          p.pullCol = GOLD;
-          p.pullK = Math.max(p.pullK, 0.3 + pullT * 0.7);
+          // ...but it EASES in (Jackie's ruling, this pass): the
+          // old instant jump to a third gold the frame someone
+          // crossed the pull's edge, then decaying back out of
+          // it, read as fast flashing, worst at the start when
+          // a whole cluster crosses at once. The colour now
+          // moves at a steady rate toward its target and is
+          // held while the pull holds (pullHoldT), so a person
+          // turns gold once, smoothly. The first crowd to grab
+          // someone also keeps the colour until it lets go.
+          if (!p.pullCol || p.pullCol === GOLD || p.pullK < 0.15) p.pullCol = GOLD;
+          if (p.pullCol === GOLD && p.pullEaseF !== stepFrame){
+            p.pullEaseF = stepFrame;
+            var pullTarget = 0.22 + pullT * 0.68;
+            p.pullK += Math.max(-dt * 2.2, Math.min(dt * 3.2, pullTarget - p.pullK));
+          }
+          p.pullHoldT = 0.15;
           var pullSpd = 26 + pullT * pullT * 72 + pullT * 34; // scaled down by roughly another quarter with the whole town's slower walk (was 35 + t²·96 + t·45)
-          var pullStep = Math.min(nearD, pullSpd * dt);
+          // The pull stops a body's width short of the nearest
+          // member (8.8, just outside your own personal space)
+          // instead of slamming every joiner onto that member's
+          // exact spot, where the spacing pass shoved them back
+          // out and the magnet slammed them in again, frame by
+          // frame: the spot-fighting shimmer. A waiting queue
+          // now rings the crowd, each person in their own place.
+          var pullStep = Math.min(Math.max(0, nearD - 8.8), pullSpd * dt);
+          p.vx = (nearX - p.x) / nearD * (dt > 0 ? pullStep / dt : 0);
+          p.vy = (nearY - p.y) / nearD * (dt > 0 ? pullStep / dt : 0);
           var pullNX = p.x + (nearX - p.x) / nearD * pullStep;
           var pullNY = p.y + (nearY - p.y) / nearD * pullStep;
           if (!houseAt(pullNX, pullNY, 8)){ p.x = pullNX; p.y = pullNY; }
@@ -6539,7 +6886,20 @@
         // scanning the whole crowd a second time to ask again.
         var joinR = nearFollowerR + p.r + 5;
         var joined = nearPlayerD < player.r + p.r + 6 || nearFollowerD2 < joinR * joinR;
-        if (joined){ p.pullCol = GOLD; p.pullK = Math.max(p.pullK, 0.92); } // touching you and waiting their gather beat: already nearly gold, never a long white wait
+        if (joined){
+          // Touching you and waiting their gather beat: the gold
+          // finishes easing in while they wait, held steady, so
+          // the flip itself is the last small step of a smooth
+          // change, never a flash. Joining you outright settles
+          // the colour as yours either way.
+          if (p.pullCol && p.pullCol !== GOLD) p.pullK = Math.min(p.pullK, 0.45); // taken from another crowd's pull: the gold eases back up instead of flipping hue at full strength
+          p.pullCol = GOLD;
+          if (p.pullEaseF !== stepFrame){
+            p.pullEaseF = stepFrame;
+            p.pullK += Math.min(dt * 3.2, Math.max(0, 0.96 - p.pullK));
+          }
+          p.pullHoldT = 0.15;
+        }
         // GENUINELY GRADUAL (Jackie's ruling, this pass — and her
         // playtest correction on top of it): white wanderers used to
         // join the very frame they touched you, and even a first,
@@ -7070,6 +7430,24 @@
       for (var gi = 0; gi < 3; gi++){
         var gu = 0.22 + gi * 0.28;
         fq(gu - 0.035, ht - 27, gu + 0.035, ht - 15, gems[gi]);
+      }
+      if (h.kind === 'jewelTemple'){
+        // JEWEL TEMPLES (the corner-block temples): a second,
+        // bigger row of jewels in more colours, a jewel over
+        // the door, and gold studs down the pillars — these
+        // are the decorated ones, readable as such from the
+        // street.
+        var bigGems = ['#7a2fd0', '#d21f3c', '#0ca678', '#2456c8', '#e67700'];
+        for (var bgi = 0; bgi < bigGems.length; bgi++){
+          var bgu = 0.12 + bgi * 0.19;
+          fq(bgu - 0.045, ht - 48, bgu + 0.045, ht - 31, bigGems[bgi]);
+          fq(bgu - 0.02, ht - 44, bgu + 0.02, ht - 35, 'rgba(255,255,255,.75)'); // a glint on each jewel
+        }
+        fq(0.455, 60, 0.545, 76, porchCol); // the big jewel over the door, in the porch colour
+        fq(0.48, 64, 0.52, 72, 'rgba(255,255,255,.8)');
+        for (var jpi = 0; jpi < pillarUs.length; jpi++){
+          fq(pillarUs[jpi] + 0.015, 24, pillarUs[jpi] + 0.055, 34, bigGems[jpi % bigGems.length]);
+        }
       }
     }
   }
@@ -7690,7 +8068,7 @@
     }
   }
 
-  // A BLACK HOLE (Long Count only): a dark swirling disc lying
+  // A BLACK HOLE (Year, Great Year, Long Count): a dark swirling disc lying
   // flat on the ground with a slow-turning broken ring and
   // glitter being pulled around it. NO number and no label is
   // written on the spot (Jackie's ruling) — crossing it slashes
@@ -8309,7 +8687,7 @@
       var drawA = 1;
       var faded = drawA < 0.995;
       if (faded){ ctx.save(); ctx.globalAlpha = drawA; }
-      if (it.kind === 'house') drawHouse(it.o);
+      if (it.kind === 'house' || it.kind === 'jewelTemple') drawHouse(it.o); // jewel temples draw as temples, with the extra jewel work below
       else if (it.kind === 'temple') drawTemple(it.o);
       else if (it.kind === 'templeColumn') drawBox(it.o.x, it.o.y, it.o.w, it.o.h, 0, 102, '#f4e6ba', '#f8efc8');
       else if (it.kind === 'lionStatue') drawLionStatue(it.o);
@@ -8338,16 +8716,26 @@
         // themselves is already turning that colour (pullK below) —
         // no long white flash with barely a hint of yellow any more.
         var wFill = (it.o.pullK > 0.02 && it.o.pullCol) ? mixHex('#ffffff', it.o.pullCol, Math.min(1, it.o.pullK)) : '#ffffff';
-        if (it.o.pulled || it.o.pullK > 0.05){
+        if (it.o.pullK > 0.08){
+          // The ring and sparkle fade in WITH the colour change
+          // (Jackie's ruling, this pass) instead of popping on
+          // and off at the pull's edge.
           var wR = it.o.r * f / it.d;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (it.o.pullK - 0.08) / 0.45) * 0.9;
           ctx.beginPath();
           ctx.ellipse(it.pt.x, it.pt.y, wR * 1.25, wR * 0.5, 0, 0, Math.PI*2);
           ctx.strokeStyle = it.o.pullCol || 'rgba(245,185,33,.95)'; ctx.lineWidth = 2.5; ctx.stroke();
           drawEightStar(it.pt.x, it.pt.y - wR * 3.15, wR * 0.42, wR * 0.18, it.o.pullCol || '#ffffff', '#5a5348'); // the JOINING colour now — gold when they're becoming yours — so the change reads in colour, not in white
+          ctx.restore();
         }
         drawPerson(it.pt.x, it.pt.y, it.o.r * f / it.d, wFill, '#8a8378', it.o.bob, !!it.o.moving, 'none', 0, it.o.visA, false, it.o.role);
       }
-      else if (it.kind === 'follower') drawPerson(it.pt.x, it.pt.y, it.o.r * f / it.d, it.o.tint || GOLD, GOLD_DARK, it.o.bob, it.o.moving, 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : player.face, true);
+      else if (it.kind === 'follower'){
+        var fJoinK = (it.o.joinK === undefined) ? 1 : it.o.joinK;
+        var fFill = fJoinK >= 1 ? (it.o.tint || GOLD) : mixHex('#ffffff', GOLD, fJoinK);
+        drawPerson(it.pt.x, it.pt.y, it.o.r * f / it.d, fFill, GOLD_DARK, it.o.bob, it.o.moving, 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : player.face, fJoinK >= 0.85);
+      }
       else if (it.kind === 'tribeMember') drawPerson(it.pt.x, it.pt.y, it.o.r * tribeVisualScale(it.tribe) * f / it.d, it.tribe.fill, it.tribe.dark, it.o.bob, it.o.moving, 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : it.tribe.face, false);
       else if (it.kind === 'tribeLeader') drawPerson(it.pt.x, it.pt.y, it.o.r * tribeVisualScale(it.tribe) * 1.12 * f / it.d, it.o.fill, it.o.dark, it.o.bob || 0, it.o.moving, tribeIsBiggest(it.o) ? 'crown' : 'none', it.o.lean, (it.o.visA !== undefined && it.o.visA !== null) ? it.o.visA : it.o.face, false);
       else if (it.kind === 'player'){
@@ -8794,10 +9182,19 @@
     'Black holes take a 3rd of your tribe and warp you to another spot on the map',
     'Chill out - the biggest tribe takes only 3 stars - this cycle is more about gathering wandering stars, keeping them safe and exploring the world along the way.'
   ];
+  // Year and Great Year carry the same five bullets plus one
+  // more — Jackie's exact Long Count black-hole wording,
+  // because those levels have the holes now too. The Day has
+  // no black holes and no such bullet.
+  var blackHoleWelcome = standardWelcome.concat([
+    { text: 'Black holes take a 3rd of your tribe and warp you to another spot on the map', star: true }
+  ]);
   function renderInfoList(){
     var el = document.getElementById('infoList');
     if (!el) return;
-    var items = modeKey === 'long' ? longWelcome : standardWelcome;
+    var items = modeKey === 'long' ? longWelcome
+      : (modeKey === 'year' || modeKey === 'great') ? blackHoleWelcome
+      : standardWelcome;
     el.innerHTML = '';
     for (var ii = 0; ii < items.length; ii++){
       var li = document.createElement('li');
@@ -8808,13 +9205,24 @@
       if (typeof item === 'string'){
         li.textContent = item;
       } else {
-        li.textContent = item.text;
-        var subUl = document.createElement('ul');
-        subUl.className = 'info-sub';
-        var subLi = document.createElement('li');
-        subLi.textContent = item.sub;
-        subUl.appendChild(subLi);
-        li.appendChild(subUl);
+        // Year / Great Year only: a little diamond beside the new
+        // black-hole explanation, so it catches the eye as new.
+        if (item.star){
+          var mark = document.createElement('span');
+          mark.className = 'new-mark';
+          mark.textContent = '◆';
+          mark.setAttribute('aria-label', 'new');
+          li.appendChild(mark);
+        }
+        li.appendChild(document.createTextNode(item.text));
+        if (item.sub){
+          var subUl = document.createElement('ul');
+          subUl.className = 'info-sub';
+          var subLi = document.createElement('li');
+          subLi.textContent = item.sub;
+          subUl.appendChild(subLi);
+          li.appendChild(subUl);
+        }
       }
       el.appendChild(li);
     }
