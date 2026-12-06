@@ -204,7 +204,8 @@
   /* A little diamond beside a NEW explanation (Jackie's ruling,
      this pass) — small and quiet, just enough to say "look here,
      this line is new". A diamond, not a round dot. */
-  #infoList .new-mark{ color:var(--gold-deep); font-size:8px; vertical-align:2px; margin-right:5px; }
+  #infoList li.info-diamond{ list-style:none; } /* the diamond IS the marker — no bullet dot beside it (Jackie's ruling) */
+  #infoList .new-mark{ color:var(--gold-deep); font-size:8px; vertical-align:2px; margin-left:-16px; margin-right:8px; }
   #infoList ul.info-sub{ margin:2px 0 0; padding-left:34px; list-style:none; }
   #infoList ul.info-sub li{ margin:1px 0; }
   #factBox{ margin-top:10px; padding:7px 12px 8px; min-height:0; }
@@ -740,6 +741,23 @@
   //   start card). The save key below keeps its old name on
   //   purpose, so progress already saved on each device carries
   //   over under the new name.
+  // • VISUAL TEST LOOK (Jackie's ruling, Dec 6): original
+  //   stylised drawings in the spirit of her reference pictures —
+  //   curvy segmented palms with big drooping fronds, turquoise
+  //   sparkle water with a light caustic web, mixed sand and
+  //   grass (green follows the water), warm GOLD stone everywhere
+  //   (no grey stone), elaborate and casual pyramids, sandstone
+  //   flat-roof huts, regal tawny lions (seated and laying),
+  //   simplified golden jewel temples with one dome or spire,
+  //   and wooden plank bridges with rope rails on the same arch.
+  //   Day's river bends clear of the Sphinx; Day/Year/Great Year
+  //   edges gain a few small fill pieces. Gameplay unchanged.
+  //   Approved by Jackie and put into the regular demo for
+  //   upload, with the Sphinx redrawn smooth sand-gold in the
+  //   lying pose on its base, benches in the golden Egyptian
+  //   style (lion-head and stone bench-row kinds), and a wall
+  //   clearance guarantee: no building or edge dressing overlaps
+  //   or clips into the rim wall on any generated town.
   // • LONG COUNT = ENDURANCE (Jackie's ruling, this pass): this
   //   level will officially be Melchizedek (or some form of it),
   //   but for testing it keeps the Long Count name. Nobody takes
@@ -1581,6 +1599,8 @@
   var foliage = []; // palms and bushes — Leo's green edges (decoration only, never solid)
   var fountains = []; // fountains removed for now (Jackie's ruling) — stays empty, nothing is built from it
   var sandPatches = []; // pale sandy spots scattered on the open ground (decoration only, never solid)
+  var grassPatches = []; // lush grass following the water (visual test) — flat ground paint, never solid
+  var stonePatches = []; // gold-stone tiles set into the grass near water — flat ground paint, never solid
   var suns = []; // the hidden Leo suns — 3 in town (+11 seconds each); TWELVE on the Long Count, each +5 stars and no extra time (Jackie's ruling, this pass)
   var sunsFound = 0;
   var sunTotal = 3; // how many suns this run hides — set by buildSuns (12 on the Long Count, 3 everywhere else)
@@ -1651,6 +1671,8 @@
     foliage = [];
     fountains = [];
     sandPatches = [];
+    grassPatches = [];
+    stonePatches = [];
     gatePos = gateForLevel();
     medianStreetX = streetCoord(worldCenter());
     // THE CONCRETE CHANNEL BRIDGE (Jackie's ruling, this pass) —
@@ -1695,7 +1717,7 @@
     // Leo's buildings are SANDY AND GOLD — the temples that are not
     // pyramids wear sand-and-gold walls with gold-and-jewel roofs.
     var wallPalette = ['#d9a441','#c97b2d','#e0b84f','#b85c28','#d98e3a','#a67c2e','#e6c15a','#9c5a24','#cf8f3a','#8f6b1f']; // DEEPER, MORE SATURATED gold-browns (Jackie's ruling, this pass): the old pale creams sat within a shade of the pale sand ground, so a tall building could read as flat ground. These sit clearly darker and warmer than the ground everywhere.
-    var roofPalette = ['#c98a1e','#b96a1b','#d9a62e','#a85a12','#8a4a1f','#2f6f6a','#2456c8','#8a2f5a','#1faa59','#7a3b2e'];
+    var roofPalette = ['#c98a1e','#b96a1b','#d9a62e','#a85a12','#8a4a1f','#caa25e','#e0b84f','#9c5a24','#b98a4a','#d9a441']; // warm gold/sand roofs only — no grey, no jewel-colour roofs on the huts
     var blocks = [];
     for (var bx = off; bx < WORLD - 300; bx += STREET_PITCH){
       for (var by = off; by < WORLD - 300; by += STREET_PITCH){
@@ -1789,6 +1811,31 @@
         x += (w - pd2.w) / 2; y += (h - pd2.w) / 2; w = pd2.w; h = pd2.w; ht = pd2.ht;
         kind = 'pyramid';
         pyrClsNow = pd2.cls;
+      }
+      // WALL CLEARANCE (Jackie's ruling, this pass): the rim wall
+      // is built LAST, so buildings used to be dealt without ever
+      // being checked against it — and at the edges the wall
+      // sometimes cut through a building. The wall band's inner
+      // face sits 114 in from every edge (70 of rim + 44 of wall)
+      // on every level. Now every building is pulled inside a
+      // clear margin of that face before any other check runs —
+      // 24 of breathing room, enough for the sandy apron, roof
+      // rocks and platform steps drawn around a footprint — so
+      // no building can overlap or clip into the wall on any
+      // generated town. The street / boulevard / overlap checks
+      // below still have the final say on the pulled-in spot.
+      // T-pillars and garden fences are not pulled (shifting one
+      // could land it inside something else); one that would
+      // touch the wall band simply is not built.
+      var WALL_IN = 114;
+      if (kind === 'house' || kind === 'pyramid' || kind === 'jewelTemple' || kind === 'lionStatue' || kind === 'medianSphinx'){
+        var WALL_CLEAR = 24;
+        x = Math.max(WALL_IN + WALL_CLEAR, Math.min(x, WORLD - WALL_IN - WALL_CLEAR - w));
+        y = Math.max(WALL_IN + WALL_CLEAR, Math.min(y, WORLD - WALL_IN - WALL_CLEAR - h));
+      } else if (kind === 'tpillar' || kind === 'fence'){
+        var thinClear = kind === 'tpillar' ? 13 : 8; // covers the T head / fence finials drawn past the footprint
+        if (x < WALL_IN + thinClear || y < WALL_IN + thinClear ||
+            x + w > WORLD - WALL_IN - thinClear || y + h > WORLD - WALL_IN - thinClear) return null;
       }
       // The Sphinx boulevard is a double-width street — no house or
       // pyramid is ever built standing in its roadway.
@@ -1914,7 +1961,7 @@
         var lpa = Math.random()*Math.PI*2, lpd = pr * (0.45 + Math.random()*0.45);
         ws.pads.push({ x: ws.pond.cx + Math.cos(lpa)*lpd, y: ws.pond.cy + Math.sin(lpa)*lpd, r: 9 + Math.random()*8, seed: Math.random()*Math.PI*2 });
       }
-      // Rocks on the shore — a few grey stones at the water's edge
+      // Rocks on the shore — warm gold stones at the water's edge
       for (var rki = 0; rki < 5; rki++){
         var rka = Math.random()*Math.PI*2;
         ws.rocks.push({ x: ws.pond.cx + Math.cos(rka)*(pr + 13 + Math.random()*10), y: ws.pond.cy + Math.sin(rka)*(pr + 13 + Math.random()*10), s: 0.7 + Math.random()*0.7 });
@@ -2032,6 +2079,29 @@
           y: 46 + (WORLD - 92) * crt
         });
       }
+      // DAY RIVER CLEARS THE SPHINX (Jackie's ruling, this
+      // pass): on the Day map the river's S-curve could run
+      // straight through the median Sphinx, interrupting the
+      // water. The Day river now bends around it — every point
+      // near the Sphinx's stretch is pushed to one side with a
+      // smooth bump, so the whole segment clears the footprint
+      // with room to spare. Other levels already avoid it and
+      // are untouched.
+      if (modeKey === 'day'){
+        var msYr = WORLD * 0.42, nearPt = pts[0], nearD = 1e12;
+        for (var npi = 0; npi < pts.length; npi++){
+          var npd = Math.abs(pts[npi].y - msYr);
+          if (npd < nearD){ nearD = npd; nearPt = pts[npi]; }
+        }
+        var riverSide = nearPt.x >= medianStreetX ? 1 : -1;
+        for (var rbi = 0; rbi < pts.length; rbi++){
+          var bt = Math.max(0, 1 - Math.abs(pts[rbi].y - msYr) / 300);
+          var bump = bt * bt * (3 - 2 * bt);
+          var minDx = 122 * bump;
+          if (riverSide * (pts[rbi].x - medianStreetX) < minDx)
+            pts[rbi].x = medianStreetX + riverSide * minDx;
+        }
+      }
       cityRiver = pts;
     })();
     // THE WATER CIRCLE AT THE RIVER'S END (Jackie's ruling, this
@@ -2061,6 +2131,88 @@
       for (var rei = 0; rei < (modeKey === 'long' ? 14 : 10); rei++){
         var rra2 = rei / 10 * Math.PI * 2 + Math.random()*0.3;
         foliage.push({ kind:'reed', x: ccx2 + Math.cos(rra2)*(rr2 + 6 + Math.random()*7), y: ccy2 + Math.sin(rra2)*(rr2 + 6 + Math.random()*7), s: 0.8 + Math.random()*0.5 });
+      }
+    })();
+    // MIXED GROUND (Jackie's ruling, this pass): green follows
+    // the water. Lush grass patches gather along the city
+    // river, around the pond and the river-end circle, spilling
+    // a little beyond the garden fences and along the bridge
+    // banks; gold-stone tile patches sit in that grass. Away
+    // from water the sand stays sand — pyramids get their own
+    // sandy aprons when drawn. All flat paint, never solid;
+    // streets are drawn over it, so a patch can never cover a
+    // walkway.
+    (function(){
+      function addGrass(x, y, r){
+        if (x < 70 || y < 70 || x > WORLD - 70 || y > WORLD - 70) return;
+        grassPatches.push({ x: x, y: y, r: r, seed: Math.random() * Math.PI * 2 });
+        if (Math.random() < 0.38){
+          // a little cluster of gold-stone tiles in the grass
+          var tx0 = x + (Math.random() - 0.5) * r * 0.7, ty0 = y + (Math.random() - 0.5) * r * 0.7;
+          var tile = 20 + Math.random() * 9;
+          for (var txi = 0; txi < 3; txi++) for (var tyi = 0; tyi < 2; tyi++){
+            if (Math.random() < 0.18) continue; // a missing tile — grass grows through
+            stonePatches.push({ x: tx0 + (txi - 1) * (tile + 5) + (Math.random() - 0.5) * 4,
+                                y: ty0 + (tyi - 0.5) * (tile + 5) + (Math.random() - 0.5) * 4,
+                                w: tile, seed: Math.random() });
+          }
+        }
+      }
+      if (cityRiver){
+        for (var gri = 0; gri < cityRiver.length; gri++){
+          var gp0 = cityRiver[gri];
+          addGrass(gp0.x - 58 - Math.random() * 75, gp0.y + (Math.random() - 0.5) * 70, 62 + Math.random() * 58);
+          addGrass(gp0.x + 58 + Math.random() * 75, gp0.y + (Math.random() - 0.5) * 70, 62 + Math.random() * 58);
+        }
+      }
+      for (var gwi = 0; gwi < waterSpots.length; gwi++){
+        var gw = waterSpots[gwi];
+        for (var gwa = 0; gwa < 10; gwa++){
+          var gang = gwa / 10 * Math.PI * 2 + Math.random() * 0.4;
+          addGrass(gw.pond.cx + Math.cos(gang) * (gw.pond.r + 52 + Math.random() * 34),
+                   gw.pond.cy + Math.sin(gang) * (gw.pond.r + 52 + Math.random() * 34), 54 + Math.random() * 42);
+        }
+      }
+      if (riverEnd){
+        for (var gea = 0; gea < 8; gea++){
+          var geang = gea / 8 * Math.PI * 2 + Math.random() * 0.4;
+          addGrass(riverEnd.cx + Math.cos(geang) * (riverEnd.r + 48 + Math.random() * 30),
+                   riverEnd.cy + Math.sin(geang) * (riverEnd.r + 48 + Math.random() * 30), 52 + Math.random() * 40);
+        }
+      }
+      for (var gpi = 0; gpi < parks.length; gpi++){
+        var gpk = parks[gpi];
+        // foliage spilling a little beyond the fence
+        for (var gps = 0; gps < 10; gps++){
+          var gside = gps % 4, galong = Math.random();
+          var gpx = gside === 0 ? gpk.x + galong * gpk.w : gside === 1 ? gpk.x + galong * gpk.w : gside === 2 ? gpk.x - 34 - Math.random() * 30 : gpk.x + gpk.w + 34 + Math.random() * 30;
+          var gpy = gside === 0 ? gpk.y - 34 - Math.random() * 30 : gside === 1 ? gpk.y + gpk.h + 34 + Math.random() * 30 : gpk.y + galong * gpk.h;
+          addGrass(gpx, gpy, 44 + Math.random() * 36);
+        }
+        // stone patches in the garden quadrants, off the walkways
+        var quads = [[-0.27, -0.27], [0.27, -0.27], [-0.27, 0.27], [0.27, 0.27]];
+        for (var gqi = 0; gqi < quads.length; gqi++){
+          if (Math.random() < 0.25) continue;
+          var qx = gpk.cx + quads[gqi][0] * gpk.w, qy = gpk.cy + quads[gqi][1] * gpk.h, qtile = 22 + Math.random() * 8;
+          for (var qxi = 0; qxi < 3; qxi++) for (var qyi = 0; qyi < 3; qyi++){
+            if (Math.random() < 0.15) continue;
+            stonePatches.push({ x: qx + (qxi - 1) * (qtile + 5), y: qy + (qyi - 1) * (qtile + 5), w: qtile, seed: Math.random() });
+          }
+        }
+        if (gpk.river){
+          for (var grv = 0; grv < gpk.river.length; grv += 2){
+            addGrass(gpk.river[grv].x + (Math.random() - 0.5) * 30, gpk.river[grv].y - 38 - Math.random() * 22, 40 + Math.random() * 30);
+            addGrass(gpk.river[grv].x + (Math.random() - 0.5) * 30, gpk.river[grv].y + 38 + Math.random() * 22, 40 + Math.random() * 30);
+          }
+        }
+      }
+      for (var gbi = 0; gbi < bridges.length; gbi++){
+        var gbr = bridges[gbi];
+        for (var gbx = 170; gbx < WORLD - 170; gbx += 190){
+          if (Math.abs(gbx - gbr.x) < gbr.deckHalfW + 70) continue;
+          addGrass(gbx + (Math.random() - 0.5) * 50, gbr.y - gbr.chanHalf - 52 - Math.random() * 26, 56 + Math.random() * 40);
+          addGrass(gbx + (Math.random() - 0.5) * 50, gbr.y + gbr.chanHalf + 52 + Math.random() * 26, 56 + Math.random() * 40);
+        }
       }
     })();
     // Park HEDGES — the grass stops being a shortcut. A park used to
@@ -2852,6 +3004,90 @@
         if (addStruct('tpillar', tx3 - 9, ty3 - 9, 18, 18, 60)) placedT++;
       }
     })();
+    // EDGE FILL (Jackie's ruling, this pass): the Long Count's
+    // edges feel perfectly filled; Day, Year and Great Year get
+    // a few small things around theirs too — grass-with-foliage
+    // patches, a pillar or two, a small building or two — so
+    // the ground near the wall is covered the same way. Same
+    // placement sanity as everything else: never on a walkway
+    // or street, never in water or a garden, never near the
+    // spawn, the Sphinx or the gate, and addStruct still has
+    // the final say on anything solid.
+    if (modeKey !== 'long'){
+      var spE = houseSpawn(currentSignIdx);
+      function edgeSpotClear(cx, cy, roadPad, housePad){
+        if (!inTown(cx, cy, 128)) return false;
+        if (isOnRoad(cx, cy, roadPad)) return false;
+        if (houseAt(cx, cy, housePad)) return false;
+        if (inWaterAt(cx, cy, false)) return false;
+        if (riverEnd && Math.hypot(cx - riverEnd.cx, cy - riverEnd.cy) < riverEnd.r + 64) return false;
+        if (Math.hypot(cx - spE.x, cy - spE.y) < 260) return false;
+        if (medianSphinx && Math.hypot(cx - medianSphinx.cx, cy - medianSphinx.cy) < 240) return false;
+        if (gatePos && Math.hypot(cx - gatePos.x, cy - gatePos.y) < 190) return false;
+        for (var epi = 0; epi < parks.length; epi++){
+          var epk = parks[epi];
+          if (cx > epk.x - 54 && cx < epk.x + epk.w + 54 && cy > epk.y - 54 && cy < epk.y + epk.h + 54) return false;
+        }
+        for (var ewi = 0; ewi < waterSpots.length; ewi++){
+          var ewt = waterSpots[ewi];
+          if (cx > ewt.x - 54 && cx < ewt.x + ewt.w + 54 && cy > ewt.y - 54 && cy < ewt.y + ewt.h + 54) return false;
+        }
+        for (var eci = 0; eci < courtSpots.length; eci++){
+          if (Math.hypot(cx - courtSpots[eci].x, cy - courtSpots[eci].y) < 104) return false;
+        }
+        for (var ebri = 0; ebri < bridges.length; ebri++){
+          var ebr = bridges[ebri];
+          if (Math.abs(cy - ebr.y) < ebr.chanHalf + 64) return false;
+          if (Math.abs(cx - ebr.x) < ebr.deckHalfW + 54 && Math.abs(cy - ebr.y) < ebr.archHalf + 54) return false;
+        }
+        return true;
+      }
+      function edgeCandidate(){
+        var side = (Math.random() * 4) | 0;
+        var along = 190 + Math.random() * (WORLD - 380);
+        var inset = 148 + Math.random() * 112;
+        if (side === 0) return { x: along, y: inset };
+        if (side === 1) return { x: along, y: WORLD - inset };
+        if (side === 2) return { x: inset, y: along };
+        return { x: WORLD - inset, y: along };
+      }
+      var edgeGrass = 0, edgePillars = 0, edgeHouses = 0;
+      for (var etry = 0; etry < 900 && (edgeGrass < 9 || edgePillars < 4 || edgeHouses < 3); etry++){
+        var ec = edgeCandidate();
+        if (edgeHouses < 3 && etry % 3 === 0){
+          if (!edgeSpotClear(ec.x, ec.y, 58, 66)) continue;
+          var ew2 = 60 + Math.random() * 16, eh2 = 54 + Math.random() * 14;
+          if (addStruct(Math.random() < 0.4 ? 'pyramid' : 'house', ec.x - ew2/2, ec.y - eh2/2, ew2, eh2, 190 + Math.random() * 90)) edgeHouses++;
+        } else if (edgePillars < 4 && etry % 3 === 1){
+          if (!edgeSpotClear(ec.x, ec.y, 34, 40)) continue;
+          if (addStruct('tpillar', ec.x - 9, ec.y - 9, 18, 18, 60)) edgePillars++;
+        } else if (edgeGrass < 9){
+          if (!edgeSpotClear(ec.x, ec.y, 30, 34)) continue;
+          grassPatches.push({ x: ec.x, y: ec.y, r: 52 + Math.random() * 38, seed: Math.random() * Math.PI * 2 });
+          var eplanted = 0;
+          for (var epl = 0; epl < 4; epl++){
+            var epx = ec.x + (Math.random() - 0.5) * 76, epy = ec.y + (Math.random() - 0.5) * 76;
+            if (houseAt(epx, epy, 10) || isOnRoad(epx, epy, 20) || inWaterAt(epx, epy, false)) continue;
+            foliage.push({ kind: Math.random() < 0.45 ? 'palm' : 'bush', x: epx, y: epy, s: 0.75 + Math.random() * 0.4 });
+            eplanted++;
+          }
+          if (eplanted) edgeGrass++;
+        }
+      }
+      // Garden foliage spilling just beyond the fence, planted
+      // now the town stands so nothing grows inside a building.
+      for (var spi2 = 0; spi2 < parks.length; spi2++){
+        var spk2 = parks[spi2];
+        for (var sptry = 0; sptry < 26; sptry++){
+          var sside = (Math.random() * 4) | 0, salong = Math.random();
+          var spx2 = sside === 0 ? spk2.x + salong * spk2.w : sside === 1 ? spk2.x + salong * spk2.w : sside === 2 ? spk2.x - 30 - Math.random() * 34 : spk2.x + spk2.w + 30 + Math.random() * 34;
+          var spy2 = sside === 0 ? spk2.y - 30 - Math.random() * 34 : sside === 1 ? spk2.y + spk2.h + 30 + Math.random() * 34 : spk2.y + salong * spk2.h;
+          if (houseAt(spx2, spy2, 12) || isOnRoad(spx2, spy2, 22) || inWaterAt(spx2, spy2, false)) continue;
+          foliage.push({ kind: Math.random() < 0.5 ? 'palm' : 'bush', x: spx2, y: spy2, s: 0.8 + Math.random() * 0.4 });
+          if (sptry > 12) break;
+        }
+      }
+    }
     // The rim wall — the town is SEALED on all four sides. There is no
     // open gap anywhere: the square closes with a continuous stone rim
     // you can see and bump into, running straight along every edge and
@@ -2967,11 +3203,20 @@
     // town read as sandy ground the way the desert quarter does.
     // Some of the trees above end up standing on or beside one.
     var sandTries = 0;
-    while (sandPatches.length < (modeKey === 'long' ? 9 : 7) && sandTries < 140){
+    while (sandPatches.length < (modeKey === 'long' ? 12 : 11) && sandTries < 320){
       sandTries++;
       var spx = 130 + Math.random()*(WORLD-260), spy = 130 + Math.random()*(WORLD-260);
       if (!inTown(spx, spy, 130) || houseAt(spx, spy, 34) || isOnRoad(spx, spy, 34)) continue;
-      sandPatches.push({ x: spx, y: spy, r: 55 + Math.random()*55, seed: Math.random()*Math.PI*2 });
+      // Sand lives AWAY from the water — green follows the
+      // river and ponds, sand takes the dry ground.
+      var nearWater = false;
+      if (cityRiver) for (var swi = 0; swi < cityRiver.length; swi++)
+        if (Math.hypot(spx - cityRiver[swi].x, spy - cityRiver[swi].y) < 240) nearWater = true;
+      for (var sww = 0; sww < waterSpots.length; sww++)
+        if (Math.hypot(spx - waterSpots[sww].pond.cx, spy - waterSpots[sww].pond.cy) < waterSpots[sww].pond.r + 170) nearWater = true;
+      if (riverEnd && Math.hypot(spx - riverEnd.cx, spy - riverEnd.cy) < riverEnd.r + 170) nearWater = true;
+      if (nearWater) continue;
+      sandPatches.push({ x: spx, y: spy, r: 60 + Math.random()*65, seed: Math.random()*Math.PI*2 });
     }
     // Pretty banks (Jackie's ruling): water runs under the
     // bridges now, with foliage all around it — reeds at the
@@ -3037,6 +3282,45 @@
                                                   : Math.round(74 + Math.random() * 42)); // taller temples on the three shorter levels break up the sight-lines
       }
     }
+    // WALL CLEARANCE, EDGE DRESSING (Jackie's ruling, this
+    // pass): buildings are kept clear of the rim wall in
+    // addStruct; this final sweep does the same for everything
+    // decorative planted around the edges — foliage, benches,
+    // signs, shore rocks and the flat ground patches — however
+    // it was placed, so nothing stands in or clips into the
+    // wall band (inner face 114 in from every edge) on any
+    // generated town. Flat patches are shrunk to fit rather
+    // than dropped, so the edge ground stays covered.
+    (function(){
+      var WI = 114;
+      function ptClear(px, py, pad){
+        return px >= WI + pad && py >= WI + pad && px <= WORLD - WI - pad && py <= WORLD - WI - pad;
+      }
+      foliage = foliage.filter(function(f){ return ptClear(f.x, f.y, 16); });
+      streetFurniture = streetFurniture.filter(function(f){ return ptClear(f.x, f.y, 20); });
+      for (var wpi = 0; wpi < parks.length; wpi++){
+        parks[wpi].benches = parks[wpi].benches.filter(function(b){ return ptClear(b.x + 11, b.y + 11, 28); });
+        parks[wpi].signs = parks[wpi].signs.filter(function(sg){ return ptClear(sg.x, sg.y, 20); });
+      }
+      for (var wwi = 0; wwi < waterSpots.length; wwi++){
+        waterSpots[wwi].benches = waterSpots[wwi].benches.filter(function(b){ return ptClear(b.x + 11, b.y + 11, 28); });
+        waterSpots[wwi].rocks = waterSpots[wwi].rocks.filter(function(rk){ return ptClear(rk.x, rk.y, 16); });
+      }
+      function shrinkPatches(list){
+        var out = [];
+        for (var pi = 0; pi < list.length; pi++){
+          var p = list[pi];
+          var room = Math.min(p.x - WI, WORLD - WI - p.x, p.y - WI, WORLD - WI - p.y) - 2;
+          if (room < 16) continue;
+          if (p.r > room) p.r = room;
+          out.push(p);
+        }
+        return out;
+      }
+      grassPatches = shrinkPatches(grassPatches);
+      sandPatches = shrinkPatches(sandPatches);
+      stonePatches = stonePatches.filter(function(t){ return ptClear(t.x, t.y, (t.w || 24) / 2 + 2); });
+    })();
     townBuilding = false;
   }
   // Building lookup by neighbourhood grid: houseAt used to scan
@@ -3589,6 +3873,7 @@
   function tidyBenches(){
     function benchSpotOk(x, y, home){
       if (x < home.x + 22 || x > home.x + home.w - 22 || y < home.y + 22 || y > home.y + home.h - 22) return false;
+      if (x < 152 || y < 152 || x > WORLD - 152 || y > WORLD - 152) return false; // wall clearance: never in or against the rim wall band
       if (houseAt(x, y, 14)) return false;
       for (var hi = 0; hi < hazards.length; hi++)
         if (Math.hypot(x - hazards[hi].x, y - hazards[hi].y) < hazards[hi].r + 36) return false;
@@ -3678,7 +3963,7 @@
     function shrubSpotOk(x, y, s){
       var r = 15 * (s || 1); // half the drawn bush's width
       var bankClear = Math.max(4, r - 6); // centre this far onto the bank; foliage overlaps the edge by about 6 at most
-      if (!inTown(x, y, 44 + r)) return false; // clear of the edge wall itself
+      if (!inTown(x, y, 60 + r)) return false; // wall clearance: the whole bush clear of the rim wall band, with margin
       if (houseAt(x, y, Math.max(10, r - 2))) return false;
       if (isOnRoad(x, y, r + 2)) return false; // streets and sidewalks are walking space
       for (var pi = 0; pi < parks.length; pi++){
@@ -7320,13 +7605,119 @@
     return 'rgb(' + (r|0) + ',' + (g|0) + ',' + (bl|0) + ')';
   }
 
+
+  // Deterministic hash for scenery detail — same marks every
+  // frame, dealt from a seed, never Math.random in draw().
+  function hash01(n){
+    var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function drawSparkleMark(cx, cy, R, alpha){
+    if (R < 1.2) return;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx + R * 0.22, cy - R * 0.22);
+    ctx.lineTo(cx + R, cy); ctx.lineTo(cx + R * 0.22, cy + R * 0.22);
+    ctx.lineTo(cx, cy + R); ctx.lineTo(cx - R * 0.22, cy + R * 0.22);
+    ctx.lineTo(cx - R, cy); ctx.lineTo(cx - R * 0.22, cy - R * 0.22);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+    ctx.fill();
+  }
+  // SPARKLE WATER detail (Jackie's ruling, this pass): hints of
+  // stones beneath the surface in places (never fully covered),
+  // a light caustic web, and four-point sparkles — original
+  // marks in the spirit of her reference, world-locked so they
+  // lie on the water and move with the town.
+  function drawWaterDetail(cx, cy, r, seed){
+    var c = project3(cx, cy, 0);
+    if (!c || c.d > 1450) return;
+    var scale = focal() / Math.max(60, c.d);
+    if (r * scale < 22) return;
+    var i, a, d, px, py, pt;
+    // submerged stones — soft teal shapes under the surface
+    for (i = 0; i < 5; i++){
+      a = hash01(seed * 13 + i * 7.1) * Math.PI * 2;
+      d = r * (0.18 + hash01(seed * 17 + i * 3.7) * 0.62);
+      px = cx + Math.cos(a) * d; py = cy + Math.sin(a) * d;
+      pt = project3(px, py, 0);
+      if (!pt) continue;
+      var sr = r * (0.13 + hash01(seed * 19 + i * 5.3) * 0.13) * scale;
+      ctx.beginPath();
+      ctx.ellipse(pt.x, pt.y, sr, sr * 0.45, 0, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 ? 'rgba(7,94,110,.34)' : 'rgba(94,214,222,.30)';
+      ctx.fill();
+    }
+    // caustic web — wobbly light rings scattered over the surface
+    ctx.strokeStyle = 'rgba(255,255,255,.52)';
+    ctx.lineWidth = Math.max(1, 1.5 * scale);
+    ctx.lineCap = 'round';
+    for (i = 0; i < 7; i++){
+      a = hash01(seed * 23 + i * 11.3) * Math.PI * 2;
+      d = r * (0.12 + hash01(seed * 29 + i * 4.9) * 0.68);
+      px = cx + Math.cos(a) * d; py = cy + Math.sin(a) * d;
+      var rr = r * (0.13 + hash01(seed * 31 + i * 6.1) * 0.10);
+      ctx.beginPath();
+      var started = false;
+      for (var k = 0; k <= 7; k++){
+        var ka = k / 7 * Math.PI * 2;
+        var kr = rr * (0.78 + hash01(seed * 37 + i * 13 + k * 1.7) * 0.44);
+        pt = project3(px + Math.cos(ka) * kr, py + Math.sin(ka) * kr, 0);
+        if (!pt){ started = false; break; }
+        if (!started){ ctx.moveTo(pt.x, pt.y); started = true; }
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      if (started) ctx.stroke();
+    }
+    // sparkles
+    for (i = 0; i < 6; i++){
+      a = hash01(seed * 41 + i * 9.7) * Math.PI * 2;
+      d = r * (0.15 + hash01(seed * 43 + i * 2.9) * 0.70);
+      pt = project3(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 0);
+      if (!pt) continue;
+      drawSparkleMark(pt.x, pt.y, Math.min(10, Math.max(2, r * 0.055 * scale)), 0.92);
+    }
+  }
+  // The same sparkle-water marks along a river segment.
+  function drawRiverDetail(ax, ay, bx, by, halfW, seed){
+    var mx = (ax + bx) / 2, my = (ay + by) / 2;
+    var c = project3(mx, my, 0);
+    if (!c || c.d > 1300) return;
+    var scale = focal() / Math.max(60, c.d);
+    if (halfW * scale < 3.2) return;
+    var dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = Math.max(1, 1.3 * scale);
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 2; i++){
+      var t = 0.22 + i * 0.48 + hash01(seed + i * 3.1) * 0.14;
+      var off = (hash01(seed + i * 7.7) - 0.5) * halfW * 0.9;
+      var cx2 = ax + dx * t + nx * off, cy2 = ay + dy * t + ny * off;
+      ctx.beginPath();
+      var started = false;
+      for (var k = 0; k <= 6; k++){
+        var ka = k / 6 * Math.PI * 2;
+        var kr = halfW * (0.42 + hash01(seed + i * 17 + k * 1.3) * 0.3);
+        var pt = project3(cx2 + Math.cos(ka) * kr, cy2 + Math.sin(ka) * kr * 0.8, 0);
+        if (!pt){ started = false; break; }
+        if (!started){ ctx.moveTo(pt.x, pt.y); started = true; }
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      if (started) ctx.stroke();
+      var spt = project3(ax + dx * (t + 0.16), ay + dy * (t + 0.16), 0);
+      if (spt) drawSparkleMark(spt.x, spt.y, Math.min(8, Math.max(1.8, halfW * 0.34 * scale)), 0.95);
+    }
+  }
+
   function drawHouse(h){
     var ht = h.ht;
-    // BUILDING OUTLINE ON THE GROUND (Jackie's ruling, this pass):
-    // a dark border drawn flat around the footprint, a few units
-    // wider than the building on every side, so the footprint
-    // itself reads at a glance — building here, ground there —
-    // even before the walls and roof register.
+    var jewel = h.kind === 'jewelTemple';
+    var hcx = h.x + h.w/2, hcy = h.y + h.h/2;
+    var detail = depthOf(hcx, hcy) < 680;
+    // Sandy apron + footprint outline: the hut stands on its
+    // own patch of sand, with the dark ground border that
+    // makes the footprint read at a glance.
+    quad3(h.x - 13, h.y - 13, 0.25, h.x + h.w + 13, h.y - 13, 0.25, h.x + h.w + 13, h.y + h.h + 13, 0.25, h.x - 13, h.y + h.h + 13, 0.25, jewel ? '#e9cf92' : '#ecd096');
     quad3(h.x - 6, h.y - 6, 0.4, h.x + h.w + 6, h.y - 6, 0.4, h.x + h.w + 6, h.y + h.h + 6, 0.4, h.x - 6, h.y + h.h + 6, 0.4, 'rgba(89,54,8,0.5)');
     var bx = [h.x, h.x + h.w, h.x + h.w, h.x];
     var by = [h.y, h.y, h.y + h.h, h.y + h.h];
@@ -7340,53 +7731,83 @@
       faces.push({ i: i, j: j, vis: vis, d: depthOf(fcx, fcy) });
     }
     faces.sort(function(a, b){ return b.d - a.d; });
-    // DOOR STAYS PUT (Jackie's ruling): the door, pillars and windows
-    // belong to ONE fixed wall of this building — its doorFace, chosen
-    // once when the building was built — never to whichever wall
-    // happens to face the camera. Before, the details were drawn on
-    // the wall turned most toward you, so as you got closer or circled
-    // a building the door jumped from one side to the other. Now the
-    // door is on the same side all run; if that wall isn't facing
-    // you, you simply don't see the door, like a real building.
+    // DOOR STAYS PUT: details belong to ONE fixed wall
+    // (doorFace, dealt at build time), never to whichever
+    // wall faces the camera.
     var best = null, fi2, fc;
     var doorFaceIdx = (typeof h.doorFace === 'number') ? h.doorFace : 2;
+    var wallBase = jewel ? '#d9a441' : h.wall;
     for (fi2 = 0; fi2 < faces.length; fi2++){
       fc = faces[fi2];
-      var shadeF = 0.60 + 0.30 * Math.min(1, fc.vis / Math.max(h.w, h.h));
-      quad3(bx[fc.i], by[fc.i], 0, bx[fc.j], by[fc.j], 0, bx[fc.j], by[fc.j], ht, bx[fc.i], by[fc.i], ht, shade(h.wall, Math.min(0.98, shadeF)));
+      var shadeF = 0.62 + 0.32 * Math.min(1, fc.vis / Math.max(h.w, h.h));
+      quad3(bx[fc.i], by[fc.i], 0, bx[fc.j], by[fc.j], 0, bx[fc.j], by[fc.j], ht, bx[fc.i], by[fc.i], ht, shade(wallBase, Math.min(1.0, shadeF)));
+      if (detail){
+        // Stone courses — thin warm bands up the wall, so the
+        // sandstone reads as laid blocks, not a blank slab.
+        var ax0 = bx[fc.i], ay0 = by[fc.i], ax1 = bx[fc.j], ay1 = by[fc.j];
+        for (var cz = 18; cz < ht - 8; cz += 22){
+          quad3(ax0, ay0, cz, ax1, ay1, cz, ax1, ay1, cz + 2.2, ax0, ay0, cz + 2.2, 'rgba(122,82,20,.28)');
+        }
+      }
       if (fc.i === doorFaceIdx) best = fc;
     }
-    // roof — the top face of the box
-    quad3(bx[0], by[0], ht, bx[1], by[1], ht, bx[2], by[2], ht, bx[3], by[3], ht, h.roof);
-    // Every house is DIFFERENT on top — five roof kinds by variant, so
-    // little houses never read as copies of each other:
-    //  0 flat cap · 1 pitched · 2 stepped · 3 domed · 4 parapet
-    if (h.w > 56 && h.h > 56){
-      var v = h.variant || 0;
-      if (v === 1){
-        // Pitched roof — two slopes meeting at a ridge down the middle
-        var ridgeZ = ht + Math.min(34, h.w * 0.28), midY = h.y + h.h/2;
-        quad3(h.x, h.y + h.h, ht, h.x + h.w, h.y + h.h, ht, h.x + h.w, midY, ridgeZ, h.x, midY, ridgeZ, shade(h.roof, 1.12));
-        quad3(h.x + h.w, h.y, ht, h.x, h.y, ht, h.x, midY, ridgeZ, h.x + h.w, midY, ridgeZ, shade(h.roof, 0.86));
-        tri3(h.x, h.y, ht, h.x, h.y + h.h, ht, h.x, midY, ridgeZ, shade(h.wall, 0.92));
-        tri3(h.x + h.w, h.y + h.h, ht, h.x + h.w, h.y, ht, h.x + h.w, midY, ridgeZ, shade(h.wall, 0.92));
-      } else if (v === 2){
-        drawBox(h.x + 11, h.y + 11, h.w - 22, h.h - 22, ht, 11, shade(h.roof, 0.82), shade(h.roof, 1.10));
-        drawBox(h.x + 26, h.y + 26, h.w - 52, h.h - 52, ht + 11, 10, shade(h.roof, 0.92), shade(h.roof, 1.22));
-      } else if (v === 3){
-        drawBox(h.x + 12, h.y + 12, h.w - 24, h.h - 24, ht, 9, shade(h.roof, 0.85), shade(h.roof, 1.08));
-        drawBox(h.x + 24, h.y + 24, h.w - 48, h.h - 48, ht + 9, 9, shade(h.roof, 0.95), shade(h.roof, 1.18));
-        drawBox(h.x + h.w/2 - 9, h.y + h.h/2 - 9, 18, 18, ht + 18, 10, '#d9a62e', '#ffd23e');
-      } else if (v === 4){
-        drawBox(h.x, h.y, h.w, 9, ht, 15, shade(h.roof, 0.88), shade(h.roof, 1.05));
-        drawBox(h.x, h.y + h.h - 9, h.w, 9, ht, 15, shade(h.roof, 0.88), shade(h.roof, 1.05));
-        drawBox(h.x, h.y, 9, h.h, ht, 15, shade(h.roof, 0.82), shade(h.roof, 1.0));
-        drawBox(h.x + h.w - 9, h.y, 9, h.h, ht, 15, shade(h.roof, 0.82), shade(h.roof, 1.0));
+    // Roof — flat, always. Huts wear a parapet and a flat cap
+    // (some with a little roof hut / stair bulkhead); jewel
+    // temples wear stepped gold tiers and ONE small dome or
+    // spire — the golden style, simplified, never filigree.
+    quad3(bx[0], by[0], ht, bx[1], by[1], ht, bx[2], by[2], ht, bx[3], by[3], ht, jewel ? '#e6c15a' : shade(h.roof, 1.05));
+    if (h.w > 50 && h.h > 50){
+      var doorH = Math.max(25, Math.min(48, ht * 0.64));
+      if (jewel){
+        drawBox(h.x + 9, h.y + 9, h.w - 18, h.h - 18, ht, 10, '#c98a1e', '#e6c15a');
+        drawBox(h.x + 20, h.y + 20, h.w - 40, h.h - 40, ht + 10, 9, '#d9a62e', '#f0cd6a');
+        if ((h.seed || 0) < 0.55){
+          // one small dome — stacked gold tiers narrowing up
+          drawBox(hcx - 17, hcy - 17, 34, 34, ht + 19, 9, '#d9a62e', '#f5b921');
+          drawBox(hcx - 12, hcy - 12, 24, 24, ht + 28, 8, '#e6c15a', '#ffd23e');
+          drawBox(hcx - 7, hcy - 7, 14, 14, ht + 36, 7, '#f5b921', '#ffe066');
+          drawBox(hcx - 2.5, hcy - 2.5, 5, 5, ht + 43, 9, '#0e7c86', '#19b8c4'); // teal jewel finial
+        } else {
+          // one small spire
+          drawBox(hcx - 13, hcy - 13, 26, 26, ht + 19, 12, '#d9a62e', '#f5b921');
+          drawBox(hcx - 8, hcy - 8, 16, 16, ht + 31, 12, '#e6c15a', '#ffd23e');
+          drawBox(hcx - 4, hcy - 4, 8, 8, ht + 43, 13, '#f5b921', '#ffe066');
+          drawBox(hcx - 2, hcy - 2, 4, 4, ht + 56, 7, '#0e7c86', '#19b8c4');
+        }
       } else {
-        drawBox(h.x + 13, h.y + 13, h.w - 26, h.h - 26, ht, 10, shade(h.roof, 0.82), shade(h.roof, 1.14));
+        // parapet rim around the flat roof
+        var par = 7, parZ = ht + 8, parCol = shade(h.roof, 1.08);
+        quad3(h.x, h.y, parZ, h.x + h.w, h.y, parZ, h.x + h.w, h.y + par, parZ, h.x, h.y + par, parZ, parCol);
+        quad3(h.x, h.y + h.h - par, parZ, h.x + h.w, h.y + h.h - par, parZ, h.x + h.w, h.y + h.h, parZ, h.x, h.y + h.h, parZ, parCol);
+        quad3(h.x, h.y, parZ, h.x + par, h.y, parZ, h.x + par, h.y + h.h, parZ, h.x, h.y + h.h, parZ, shade(h.roof, 0.98));
+        quad3(h.x + h.w - par, h.y, parZ, h.x + h.w, h.y, parZ, h.x + h.w, h.y + h.h, parZ, h.x + h.w - par, h.y + h.h, parZ, shade(h.roof, 0.98));
+        var v = h.variant || 0;
+        if (v === 1 || v === 3){
+          // little roof hut, off to one corner
+          var rhw = Math.min(34, h.w * 0.34), rhh = Math.min(30, h.h * 0.34);
+          var rhx = v === 1 ? h.x + 12 : h.x + h.w - rhw - 12;
+          var rhy = v === 1 ? h.y + 12 : h.y + h.h - rhh - 12;
+          drawBox(rhx, rhy, rhw, rhh, ht, 15, shade(wallBase, 0.92), shade(h.roof, 1.12));
+        } else if (v === 2){
+          drawBox(h.x + 14, h.y + 14, h.w - 28, h.h - 28, ht, 7, shade(h.roof, 0.9), shade(h.roof, 1.16));
+        } else if (v === 4){
+          // a gold trim cap at the centre
+          drawBox(hcx - 8, hcy - 8, 16, 16, ht, 8, '#d9a62e', '#ffd23e');
+        }
       }
     }
-    // door + windows — only on this building's one fixed door wall
+    // Rocks around the hut — warm gold-brown stones at the
+    // corners, the way the desert houses sit among rocks.
+    if (detail && !jewel && depthOf(hcx, hcy) < 700){
+      var rockSpots = [[h.x - 12, h.y + h.h * 0.25], [h.x + h.w + 3, h.y + h.h * 0.65]];
+      for (var rki = 0; rki < rockSpots.length; rki++){
+        if (hash01((h.seed || 0) * 91 + rki * 7) < 0.22) continue;
+        var rks = 7 + hash01((h.seed || 0) * 57 + rki * 11) * 6;
+        drawBox(rockSpots[rki][0], rockSpots[rki][1], rks * 1.5, rks, 0, rks * 0.62, '#b98a4a', '#d9b878');
+        drawBox(rockSpots[rki][0] + rks * 0.4, rockSpots[rki][1] - rks * 0.3, rks, rks * 0.8, rks * 0.5, rks * 0.45, '#caa25e', '#e6c87e');
+      }
+    }
+    // Door + windows — only on the one fixed door wall
     if (best){
       var A = { x: bx[best.i], y: by[best.i] }, B = { x: bx[best.j], y: by[best.j] };
       function fp(u, z){
@@ -7396,58 +7817,63 @@
         var a = fp(u0, z0), b = fp(u1, z0), c = fp(u1, z1), d = fp(u0, z1);
         quad3(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2], fill);
       }
-      // TEMPLE FRONT (Jackie's ruling): the non-pyramid buildings are
-      // sandy-gold TEMPLES — a row of pale PILLARS down the face, a
-      // GOLD CURTAIN in the doorway, and a JEWEL-COLOUR PORCH canopy
-      // over the door, a different jewel per temple.
-      var pillarUs = [0.05, 0.30, 0.63, 0.88];
-      for (var pli = 0; pli < pillarUs.length; pli++){
-        fq(pillarUs[pli], 0, pillarUs[pli] + 0.07, Math.max(52, ht - 12), 'rgba(250,242,205,.92)');
-        fq(pillarUs[pli] + 0.07, 0, pillarUs[pli] + 0.09, Math.max(52, ht - 12), 'rgba(120,84,20,.45)');
-      }
-      fq(0.44, 0, 0.56, 46, '#8a5f06');                        // doorway
-      fq(0.455, 0, 0.545, 46, '#d9a62e');                      // gold curtain
-      fq(0.485, 0, 0.515, 46, '#f5b921');                      // the curtain's bright middle fold
-      var porchGems = ['#d21f3c', '#1faa59', '#2456c8', '#7a2fd0', '#0ca678'];
-      var porchCol = porchGems[Math.floor((h.seed || 0) * porchGems.length) % porchGems.length];
-      fq(0.35, 47, 0.65, 57, porchCol);                        // jewel porch canopy
-      fq(0.35, 57, 0.65, 60, 'rgba(245,185,33,.95)');          // gold trim under the canopy
-      fq(0.15, ht - 54, 0.29, ht - 32, 'rgba(255,244,200,.8)');
-      fq(0.71, ht - 54, 0.85, ht - 32, 'rgba(255,244,200,.8)');
-      if (ht > 120){
-        fq(0.15, 56, 0.29, 76, 'rgba(255,244,200,.55)');
-        fq(0.71, 56, 0.85, 76, 'rgba(255,244,200,.55)');
-      }
-      // Taller towers get lit windows all the way up, so their height
-      // reads as storeys of a real building, not a blank slab.
-      for (var wz = 118; wz < ht - 70; wz += 52){
-        fq(0.15, wz, 0.29, wz + 20, 'rgba(255,244,200,.5)');
-        fq(0.71, wz, 0.85, wz + 20, 'rgba(255,244,200,.5)');
-      }
-      // Leo's gold and jewels: a gold band under the roof, gem studs below it
-      fq(0.03, ht - 7, 0.97, ht - 2, 'rgba(245,185,33,.95)');
-      var gems = ['#d21f3c', '#1faa59', '#2456c8'];
-      for (var gi = 0; gi < 3; gi++){
-        var gu = 0.22 + gi * 0.28;
-        fq(gu - 0.035, ht - 27, gu + 0.035, ht - 15, gems[gi]);
-      }
-      if (h.kind === 'jewelTemple'){
-        // JEWEL TEMPLES (the corner-block temples): a second,
-        // bigger row of jewels in more colours, a jewel over
-        // the door, and gold studs down the pillars — these
-        // are the decorated ones, readable as such from the
-        // street.
-        var bigGems = ['#7a2fd0', '#d21f3c', '#0ca678', '#2456c8', '#e67700'];
+      if (jewel){
+        // Temple front: pale gold pillars, a jewel over the
+        // door, teal-and-gold accents — simple shapes.
+        var pillarUs = [0.05, 0.30, 0.63, 0.88];
+        for (var pli = 0; pli < pillarUs.length; pli++){
+          fq(pillarUs[pli], 0, pillarUs[pli] + 0.07, Math.max(30, ht - 8), 'rgba(250,238,196,.95)');
+          fq(pillarUs[pli] + 0.07, 0, pillarUs[pli] + 0.09, Math.max(30, ht - 8), 'rgba(120,84,20,.45)');
+          fq(pillarUs[pli] - 0.012, Math.max(30, ht - 8), pillarUs[pli] + 0.082, Math.max(34, ht - 3), '#d9a62e'); // capital
+        }
+        fq(0.435, 0, 0.565, doorH, '#5a3d08');                    // doorway
+        fq(0.455, 0, 0.545, doorH, '#0e7c86');                    // teal curtain
+        fq(0.488, 0, 0.512, doorH, '#19b8c4');
+        fq(0.35, doorH + 1, 0.65, doorH + 8, '#d9a62e');          // gold canopy
+        fq(0.35, doorH + 8, 0.65, doorH + 11, '#0e7c86');         // teal trim
+        // the big jewel over the door — a teal diamond
+        var jewelC = Math.min(ht - 7, doorH + 19);
+        var jd = [fp(0.5, jewelC + 9), fp(0.545, jewelC), fp(0.5, jewelC - 9), fp(0.455, jewelC)];
+        quad3(jd[0][0], jd[0][1], jd[0][2], jd[1][0], jd[1][1], jd[1][2], jd[2][0], jd[2][1], jd[2][2], jd[3][0], jd[3][1], jd[3][2], '#12a5b4');
+        var jg = [fp(0.5, jewelC + 4.5), fp(0.52, jewelC), fp(0.5, jewelC - 4.5), fp(0.48, jewelC)];
+        quad3(jg[0][0], jg[0][1], jg[0][2], jg[1][0], jg[1][1], jg[1][2], jg[2][0], jg[2][1], jg[2][2], jg[3][0], jg[3][1], jg[3][2], 'rgba(255,255,255,.8)');
+        fq(0.03, ht - 7, 0.97, ht - 2, 'rgba(245,185,33,.95)');   // gold band under the roof
+        var bigGems = ['#0e7c86', '#d21f3c', '#12a5b4', '#2456c8', '#0e7c86'];
         for (var bgi = 0; bgi < bigGems.length; bgi++){
           var bgu = 0.12 + bgi * 0.19;
-          fq(bgu - 0.045, ht - 48, bgu + 0.045, ht - 31, bigGems[bgi]);
-          fq(bgu - 0.02, ht - 44, bgu + 0.02, ht - 35, 'rgba(255,255,255,.75)'); // a glint on each jewel
+          if (ht > 74) fq(bgu - 0.04, ht - 30, bgu + 0.04, ht - 14, bigGems[bgi]);
         }
-        fq(0.455, 60, 0.545, 76, porchCol); // the big jewel over the door, in the porch colour
-        fq(0.48, 64, 0.52, 72, 'rgba(255,255,255,.8)');
-        for (var jpi = 0; jpi < pillarUs.length; jpi++){
-          fq(pillarUs[jpi] + 0.015, 24, pillarUs[jpi] + 0.055, 34, bigGems[jpi % bigGems.length]);
+        fq(0.16, Math.max(doorH + 12, ht - 40), 0.28, Math.max(doorH + 24, ht - 24), 'rgba(255,244,200,.85)');
+        fq(0.72, Math.max(doorH + 12, ht - 40), 0.84, Math.max(doorH + 24, ht - 24), 'rgba(255,244,200,.85)');
+      } else {
+        // Hut front: wooden door with planks, a striped awning,
+        // small framed windows, a step.
+        fq(0.43, 0, 0.57, doorH + 2, '#4a2f08');                  // door frame
+        fq(0.45, 0, 0.55, doorH, '#7a4a1e');                      // wooden door
+        fq(0.482, 0, 0.49, doorH, 'rgba(46,28,6,.65)');              // plank seams
+        fq(0.51, 0, 0.518, doorH, 'rgba(46,28,6,.65)');
+        fq(0.45, doorH * 0.68, 0.55, doorH * 0.68 + 3, 'rgba(46,28,6,.5)'); // door brace
+        fq(0.36, doorH + 3, 0.64, doorH + 10, '#b85c28');         // awning
+        fq(0.43, doorH + 3, 0.50, doorH + 10, '#e6c15a');         // awning stripe
+        fq(0.57, doorH + 3, 0.64, doorH + 10, '#e6c15a');
+        fq(0.40, 0, 0.60, 4, 'rgba(122,82,20,.55)');              // step shadow line
+        // windows with gold frames and warm glass
+        var winUs = [0.14, 0.72];
+        for (var wi2 = 0; wi2 < winUs.length; wi2++){
+          var wu = winUs[wi2], wz0 = Math.min(30, Math.max(18, ht - 44)), wz1 = wz0 + 20;
+          fq(wu - 0.015, wz0 - 3, wu + 0.155, wz1 + 3, '#8a5f06');
+          fq(wu, wz0, wu + 0.14, wz1, '#ffe9a8');
+          fq(wu + 0.062, wz0, wu + 0.078, wz1, 'rgba(122,82,20,.7)'); // mullion
         }
+        if (ht > 104){
+          fq(0.14, 62, 0.28, 82, 'rgba(255,233,168,.75)');
+          fq(0.72, 62, 0.86, 82, 'rgba(255,233,168,.75)');
+        }
+        for (var wz = 118; wz < ht - 56; wz += 50){
+          fq(0.14, wz, 0.28, wz + 19, 'rgba(255,233,168,.55)');
+          fq(0.72, wz, 0.86, wz + 19, 'rgba(255,233,168,.55)');
+        }
+        fq(0.03, ht - 6, 0.97, ht - 2, 'rgba(201,138,30,.8)');    // warm trim under the parapet
       }
     }
   }
@@ -7484,98 +7910,184 @@
 
   function drawPyramid(p){
     var cx = p.x + p.w/2, cy = p.y + p.h/2;
+    var cls = p.pyrCls || (p.w <= 112 ? 'small' : (p.w <= 140 ? 'med' : 'large'));
+    var seed = p.seed || 0;
+    // A MIX (Jackie's ruling, this pass): some pyramids are
+    // elaborate — stairs, a temple top, teal jewel accents —
+    // and the rest are casual plain pyramids. Bigger ones lean
+    // elaborate; little house pyramids mostly stay casual.
+    var elaborate = seed < (cls === 'large' ? 0.78 : cls === 'med' ? 0.46 : 0.20);
+    var detail = depthOf(cx, cy) < 760;
+    // Sandy apron + gold-stone platform: pyramids stand in sand.
+    quad3(p.x - 14, p.y - 14, 0.25, p.x + p.w + 14, p.y - 14, 0.25, p.x + p.w + 14, p.y + p.h + 14, 0.25, p.x - 14, p.y + p.h + 14, 0.25, '#ecd096');
+    drawBox(p.x - 6, p.y - 6, p.w + 12, p.h + 12, 0, 5, '#b98a4a', '#d9b878');
     var corners = [[p.x, p.y],[p.x + p.w, p.y],[p.x + p.w, p.y + p.h],[p.x, p.y + p.h]];
+    var doorIdx = (typeof p.doorFace === 'number') ? p.doorFace : 2;
     for (var i = 0; i < 4; i++){
       var j = (i + 1) % 4;
       var A = corners[i], B = corners[j];
-      // outward face normal from the cross product of the two edges
       var e1x = B[0]-A[0], e1y = B[1]-A[1];
       var e2x = cx-A[0], e2y = cy-A[1], e2z = p.ht;
       var nnx = e1y*e2z, nny = -e1x*e2z, nnz = e1x*e2y - e1y*e2x;
       var fcx = (A[0]+B[0]+cx)/3, fcy = (A[1]+B[1]+cy)/3, fcz = p.ht/3;
       var vis = nnx*(CAMF.cx-fcx) + nny*(CAMF.cy-fcy) + nnz*(camH()-fcz);
       if (vis <= 0) continue;
-      var shadeF = 0.72 + 0.38 * Math.min(1, vis / (p.w * p.ht * 1.4));
-      // Dark bronze-brown stone — much darker than the pale sand ground
-      // (#eccf8d) and the desert quarter (#f2dda6), so the pyramids stand
-      // out against the ground instead of blending into it.
-      tri3(A[0], A[1], 0, B[0], B[1], 0, cx, cy, p.ht, shade('#8a6524', Math.min(1.15, shadeF)));
-      // gold capstone — the top slice of the same face; on the small
-      // house pyramids it's a TINY capstone, just a glint at the peak
-      var cls = p.pyrCls || (p.w <= 112 ? 'small' : (p.w <= 140 ? 'med' : 'large'));
-      var u = cls === 'small' ? 0.15 : 0.22, az2 = p.ht * (1 - u);
+      var shadeF = 0.74 + 0.36 * Math.min(1, vis / (p.w * p.ht * 1.4));
+      // Warm sand stone — clearly deeper than the pale ground
+      // so the pyramid stands out, in the ref's sand palette.
+      tri3(A[0], A[1], 0, B[0], B[1], 0, cx, cy, p.ht, shade(elaborate ? '#c99a4e' : '#bd8f42', Math.min(1.12, shadeF)));
+      function fpt(uu, vv){
+        var bx2 = A[0] + (B[0]-A[0]) * uu, by2 = A[1] + (B[1]-A[1]) * uu;
+        return [bx2 + (cx-bx2) * vv, by2 + (cy-by2) * vv, p.ht * vv];
+      }
+      function fqd(u0, v0, u1, v1, fill){
+        var q1 = fpt(u0, v0), q2 = fpt(u1, v0), q3 = fpt(u1, v1), q4 = fpt(u0, v1);
+        quad3(q1[0], q1[1], q1[2], q2[0], q2[1], q2[2], q3[0], q3[1], q3[2], q4[0], q4[1], q4[2], fill);
+      }
+      if (detail){
+        // Stone courses up the slope
+        var courseVs = [0.22, 0.44, 0.66];
+        for (var cvi = 0; cvi < courseVs.length; cvi++){
+          var cv = courseVs[cvi];
+          fqd(0.04, cv, 0.96, cv + 0.035, 'rgba(122,82,20,.30)');
+        }
+      }
+      // Gold capstone — a tiny glint on the casual ones, a
+      // bigger crown on the elaborate ones.
+      var u = elaborate ? 0.24 : (cls === 'small' ? 0.15 : 0.20), az2 = p.ht * (1 - u);
       tri3(cx, cy, p.ht,
         cx + (B[0]-cx)*u, cy + (B[1]-cy)*u, az2,
         cx + (A[0]-cx)*u, cy + (A[1]-cy)*u, az2, '#ffd23e');
-      // HOUSE DETAILS — the small pyramids are little homes: a door
-      // at the foot of the face and cute lit windows either side of
-      // it, mapped onto the slope. Medium pyramids get a door and a
-      // single window; the big ones stay plain stone and capstone.
-      // DOOR STAYS PUT: details only on this pyramid's ONE fixed
-      // doorFace (chosen at build time) — not on every visible face,
-      // which put a door on several sides and made it jump around
-      // as you moved.
-      if (cls !== 'large' && i === ((typeof p.doorFace === 'number') ? p.doorFace : 2)){
-        function fpt(uu, vv){
-          var bx2 = A[0] + (B[0]-A[0]) * uu, by2 = A[1] + (B[1]-A[1]) * uu;
-          return [bx2 + (cx-bx2) * vv, by2 + (cy-by2) * vv, p.ht * vv];
+      if (i !== doorIdx) continue;
+      // DOOR STAYS PUT: all front detail on the one doorFace.
+      if (elaborate){
+        // Central stair ramp climbing the face to the temple top
+        var steps = 6;
+        for (var sti = 0; sti < steps; sti++){
+          var sv0 = 0.02 + sti * 0.115, sv1 = sv0 + 0.085;
+          var sw = 0.16 - sti * 0.012;
+          fqd(0.5 - sw, sv0, 0.5 + sw, sv1, sti % 2 ? '#e6c87e' : '#d9b878');
+          fqd(0.5 - sw, sv1, 0.5 + sw, sv1 + 0.022, 'rgba(122,82,20,.55)');
         }
-        function fqd(u0, v0, u1, v1, fill){
-          var q1 = fpt(u0, v0), q2 = fpt(u1, v0), q3 = fpt(u1, v1), q4 = fpt(u0, v1);
-          quad3(q1[0], q1[1], q1[2], q2[0], q2[1], q2[2], q3[0], q3[1], q3[2], q4[0], q4[1], q4[2], fill);
+        // Teal jewel diamonds flanking the stairs
+        var jewelUs = [0.24, 0.76];
+        for (var jui = 0; jui < jewelUs.length; jui++){
+          var ju = jewelUs[jui];
+          var d1 = fpt(ju, 0.42), d2 = fpt(ju + 0.055, 0.33), d3 = fpt(ju, 0.24), d4 = fpt(ju - 0.055, 0.33);
+          quad3(d1[0], d1[1], d1[2], d2[0], d2[1], d2[2], d3[0], d3[1], d3[2], d4[0], d4[1], d4[2], '#0e7c86');
+          var g1 = fpt(ju, 0.375), g2 = fpt(ju + 0.028, 0.33), g3 = fpt(ju, 0.285), g4 = fpt(ju - 0.028, 0.33);
+          quad3(g1[0], g1[1], g1[2], g2[0], g2[1], g2[2], g3[0], g3[1], g3[2], g4[0], g4[1], g4[2], 'rgba(255,255,255,.75)');
         }
-        fqd(0.435, 0.01, 0.565, 0.30, '#4a2f08');            // door
-        fqd(0.465, 0.03, 0.535, 0.27, 'rgba(245,185,33,.55)'); // gold curtain glow in the doorway
-        fqd(0.19, 0.15, 0.30, 0.30, 'rgba(255,233,168,.92)');  // window, left
-        if (cls === 'small'){
-          fqd(0.70, 0.15, 0.81, 0.30, 'rgba(255,233,168,.92)'); // window, right — small homes get two
-          fqd(0.445, 0.46, 0.555, 0.58, 'rgba(255,233,168,.75)'); // one little window up the slope
-        } else {
-          fqd(0.70, 0.15, 0.81, 0.30, 'rgba(255,233,168,.85)');
-        }
+        fqd(0.435, 0.01, 0.565, 0.16, '#4a2f08');              // doorway at the stair foot
+        fqd(0.465, 0.02, 0.535, 0.14, 'rgba(18,165,180,.75)'); // teal glow inside
+        fqd(0.17, 0.13, 0.27, 0.26, 'rgba(255,233,168,.92)');  // windows
+        fqd(0.73, 0.13, 0.83, 0.26, 'rgba(255,233,168,.92)');
+      } else if (cls !== 'large'){
+        // Casual house pyramid: door, gold curtain, lit windows
+        fqd(0.435, 0.01, 0.565, 0.30, '#4a2f08');
+        fqd(0.465, 0.03, 0.535, 0.27, 'rgba(245,185,33,.55)');
+        fqd(0.19, 0.15, 0.30, 0.30, 'rgba(255,233,168,.92)');
+        fqd(0.70, 0.15, 0.81, 0.30, 'rgba(255,233,168,.92)');
+        if (cls === 'small') fqd(0.445, 0.46, 0.555, 0.58, 'rgba(255,233,168,.75)');
+      } else {
+        fqd(0.45, 0.01, 0.55, 0.22, '#4a2f08');
+        fqd(0.475, 0.03, 0.525, 0.19, 'rgba(245,185,33,.5)');
       }
+    }
+    if (elaborate){
+      // Temple top — a little gold shrine crowning the apex,
+      // with a teal jewel on its south face.
+      var tw2 = Math.max(20, p.w * 0.24);
+      drawBox(cx - tw2/2, cy - tw2/2, tw2, tw2, p.ht * 0.80, p.ht * 0.30, '#c98a1e', '#f5b921');
+      drawBox(cx - tw2 * 0.32, cy - tw2 * 0.32, tw2 * 0.64, tw2 * 0.64, p.ht * 1.10, p.ht * 0.12, '#d9a62e', '#ffd23e');
+      drawBox(cx - 3, cy + tw2/2 - 2, 6, 4, p.ht * 0.90, p.ht * 0.14, '#0e7c86', '#19b8c4');
     }
   }
 
-  function drawSphinx(s){
-    // Turned to FACE THE CAMERA. The camera never turns — it sits south
-    // of you looking north — so the Sphinx faces SOUTH: body trailing
-    // north, head at the south end, paws stretching south toward the
-    // viewer. (It used to face west, so you only ever saw its side.)
-    var cx = s.x + s.w/2;
-    drawBox(cx - 36, s.y + 6, 72, s.h - 72, 0, 46, '#dfc493', '#e8d1a0');   // body, trailing north
-    drawBox(cx - 34, s.y + s.h - 78, 68, 52, 40, 30, '#d9c08a', '#e3cd96'); // headdress, behind the head
-    drawBox(cx - 24, s.y + s.h - 64, 48, 34, 46, 58, '#e8d1a0', '#f0dcae'); // head, at the south end
-    drawBox(cx - 24, s.y + s.h - 64, 48, 34, 104, 8, '#d9a62e', '#f5b921'); // gold band
-    drawBox(cx - 16, s.y + s.h - 33, 8, 5, 76, 9, '#5a3d08', '#5a3d08');    // eye — on the south face
-    drawBox(cx + 8, s.y + s.h - 33, 8, 5, 76, 9, '#5a3d08', '#5a3d08');     // eye — on the south face
-    drawBox(cx - 46, s.y + s.h - 26, 22, 22, 0, 13, '#d9c08a', '#e3cd96');  // front paw, reaching south
-    drawBox(cx + 24, s.y + s.h - 26, 22, 22, 0, 13, '#d9c08a', '#e3cd96');  // front paw, reaching south
+  // THE SPHINX, redrawn in the kind of Jackie's reference
+  // (her ruling, this pass): a smooth, rounded sand-gold
+  // sphinx in the lying pose — human head with nemes
+  // headdress and false beard, lion body, front paws stretched
+  // forward — resting on its rectangular base platform.
+  // Original drawing in that spirit, built from stepped tiers
+  // so the forms read rounded at game scale. It faces SOUTH,
+  // toward the camera that never turns: head raised at the
+  // south end, body trailing north, paws reaching south toward
+  // the viewer. Drawn in an 80×190 design space and scaled to
+  // whatever footprint it stands on, so the median Sphinx and
+  // any other are the same creature.
+  function drawSphinxFigure(s){
+    var u = s.w / 80, v = s.h / 190, zz = (s.ht || 84) / 84;
+    function B(x, y, w, h, z, ht, wall, top){
+      drawBox(s.x + x * u, s.y + y * v, w * u, h * v, z * zz, ht * zz, wall, top);
+    }
+    var stone = '#d9a94f', stoneTop = '#eec987';   // warm sand-gold
+    var deep = '#c9933c', deepTop = '#e0b264';     // shadowed tiers
+    var face = '#e3b45e', faceTop = '#f2d18c';     // the face, a touch paler
+    var dark = '#7a5210';
+    // Rectangular base platform, two stepped tiers
+    B(2, 2, 76, 186, 0, 7, '#a87c26', '#c9a24f');
+    B(6, 6, 68, 178, 7, 5, '#b98a4a', '#dcb968');
+    // Hind paws resting along the flanks
+    B(7, 56, 13, 36, 12, 10, deep, deepTop);
+    B(60, 56, 13, 36, 12, 10, deep, deepTop);
+    // Haunches — broad and rounded, tiered in toward the top
+    B(13, 15, 54, 64, 12, 26, stone, stoneTop);
+    B(17, 19, 46, 56, 38, 10, stone, stoneTop);
+    B(22, 25, 36, 44, 48, 7, deep, stoneTop);
+    // Body, settling lower toward the shoulders
+    B(16, 62, 48, 58, 12, 24, stone, stoneTop);
+    B(20, 66, 40, 50, 36, 8, stone, stoneTop);
+    B(25, 70, 30, 42, 44, 6, deep, stoneTop);
+    // Chest and shoulders, rising to the head
+    B(14, 104, 52, 44, 12, 30, stone, stoneTop);
+    B(18, 108, 44, 38, 42, 9, stone, stoneTop);
+    // Front legs stretched forward, paws toward the viewer
+    B(16, 130, 17, 52, 12, 13, stone, stoneTop);
+    B(47, 130, 17, 52, 12, 13, stone, stoneTop);
+    B(14, 166, 21, 19, 12, 11, stone, stoneTop); // paw L
+    B(45, 166, 21, 19, 12, 11, stone, stoneTop); // paw R
+    // Toe grooves across the paw fronts
+    var toeXs = [19.5, 24.5, 29.5, 50.5, 55.5, 60.5];
+    for (var txi = 0; txi < toeXs.length; txi++)
+      B(toeXs[txi], 176, 1.6, 9, 23, 1.4, dark, dark);
+    // Neck
+    B(26, 114, 28, 32, 40, 22, stone, stoneTop);
+    // Nemes headdress — back panel and rounded cap behind/above
+    // the head, side flaps falling to the shoulders
+    B(13, 106, 54, 36, 44, 30, deep, deepTop);
+    B(16, 108, 48, 38, 74, 6, deep, deepTop);
+    B(22, 112, 36, 32, 80, 4, deep, stoneTop);
+    B(11, 120, 13, 40, 38, 38, deep, deepTop); // flap L
+    B(56, 120, 13, 40, 38, 38, deep, deepTop); // flap R
+    // Headdress stripes across the flap fronts
+    var stripeZs = [46, 56, 66];
+    for (var szi = 0; szi < stripeZs.length; szi++){
+      B(12, 157, 11, 3, stripeZs[szi], 2.2, dark, dark);
+      B(57, 157, 11, 3, stripeZs[szi], 2.2, dark, dark);
+    }
+    // Head — jaw, cheeks, forehead, each a rounded tier
+    B(27, 126, 26, 28, 48, 14, face, faceTop);
+    B(24, 124, 32, 31, 58, 14, face, faceTop);
+    B(25, 122, 30, 31, 70, 10, face, faceTop);
+    B(24, 150, 32, 5, 71, 5, deep, deepTop); // brow band
+    // Face on the south side: almond eyes, nose, mouth
+    B(29, 153, 7, 3, 64, 3.4, dark, dark);
+    B(44, 153, 7, 3, 64, 3.4, dark, dark);
+    B(37.5, 153, 5, 5, 52, 12, face, faceTop); // nose ridge
+    B(34, 153, 12, 3, 49.5, 2, dark, dark);    // mouth
+    // False beard hanging below the chin, grooved across
+    B(34, 148, 12, 9, 30, 20, deep, deepTop);
+    var beardZs = [35, 41, 47];
+    for (var bzi = 0; bzi < beardZs.length; bzi++)
+      B(34.8, 155.5, 10.4, 2, beardZs[bzi], 1.8, dark, dark);
   }
+  function drawSphinx(s){ drawSphinxFigure(s); }
 
-  // The median Sphinx — same creature, standing along the boulevard,
-  // turned to FACE THE CAMERA like the desert one: the camera sits
-  // south looking north and never turns, so the head is raised at the
-  // SOUTH end of the median with a gold band, the body trails north
-  // down the median, and the paws reach south toward the viewer. It
-  // stands IN the street, so the crowd flows around both sides of it
-  // and gathers at its benches.
-  function drawMedianSphinx(s){
-    // Proportioned off the footprint (fractions of s.w / s.h), so the
-    // smaller Sphinx (this pass) is the same creature at a smaller
-    // scale — body, headdress, head, band, eyes and paws all shrink
-    // together instead of only the box under them shrinking.
-    var cx = s.x + s.w/2;
-    drawBox(s.x + 3, s.y + 3, s.w - 6, s.h - 6, 0, 8, '#b08a34', '#c9a24f'); // pedestal
-    drawBox(cx - s.w * 0.27, s.y + s.h * 0.04, s.w * 0.54, s.h * 0.55, 8, 32, '#dfc493', '#e8d1a0'); // body, trailing north
-    drawBox(cx - s.w * 0.31, s.y + s.h * 0.66, s.w * 0.62, s.h * 0.17, 33, 19, '#d9c08a', '#e3cd96'); // headdress, behind the head
-    drawBox(cx - s.w * 0.22, s.y + s.h * 0.72, s.w * 0.44, s.h * 0.14, 38, 38, '#e8d1a0', '#f0dcae'); // head, at the south end
-    drawBox(cx - s.w * 0.22, s.y + s.h * 0.72, s.w * 0.44, s.h * 0.14, 76, 6, '#d9a62e', '#f5b921'); // gold band
-    drawBox(cx - s.w * 0.15, s.y + s.h * 0.85, s.w * 0.08, 4, 58, 7, '#5a3d08', '#5a3d08'); // eye — on the south face
-    drawBox(cx + s.w * 0.07, s.y + s.h * 0.85, s.w * 0.08, 4, 58, 7, '#5a3d08', '#5a3d08'); // eye — on the south face
-    drawBox(cx - s.w * 0.24, s.y + s.h * 0.87, s.w * 0.15, s.h * 0.11, 8, 9, '#d9c08a', '#e3cd96'); // paw, reaching south
-    drawBox(cx + s.w * 0.09, s.y + s.h * 0.87, s.w * 0.15, s.h * 0.11, 8, 9, '#d9c08a', '#e3cd96'); // paw, reaching south
-  }
+  // The median Sphinx — the same creature standing along the
+  // boulevard, in the street itself, so the crowd flows around
+  // both sides of it and gathers at its benches.
+  function drawMedianSphinx(s){ drawSphinxFigure(s); }
 
   function drawStadium(s){
     drawBox(s.x, s.y, s.w, s.h, 0, s.ht, '#d8b25e', '#e9c46a'); // the bowl of the stands
@@ -7792,13 +8304,84 @@
       }
     }
   }
-  // A lion statue on its pedestal, facing out over the court — body,
-  // raised head, and a darker mane, in Leo gold-brown stone.
+  // A regal stone lion on its platform, in LION colours —
+  // tawny stone, darker mane, gold collar bands, simplified
+  // cracked-stone detail. Some sit upright, some lay down
+  // with paws stretched out (dealt by seed). Faces south,
+  // out over the town, like the Sphinx.
   function drawLionStatue(s){
-    drawBox(s.x - 3, s.y + s.h - 10, s.w + 6, 12, 0, 10, '#b08a34', '#c9a24f'); // pedestal
-    drawBox(s.x + 5, s.y + 2, s.w - 10, s.h - 8, 10, 24, '#c9a24f', '#dcb968'); // body
-    drawBox(s.x + 3, s.y + s.h - 18, s.w - 6, 16, 30, 22, '#a87c26', '#bd9136'); // mane
-    drawBox(s.x + 9, s.y + s.h - 15, s.w - 18, 12, 36, 15, '#dcb968', '#e8cc82'); // head
+    var cx = s.x + s.w/2;
+    var laying = (s.seed || 0) >= 0.58;
+    // platform with a step
+    drawBox(s.x - 5, s.y - 3, s.w + 10, s.h + 8, 0, 7, '#a87c26', '#c9a24f');
+    drawBox(s.x - 2, s.y, s.w + 4, s.h + 2, 7, 5, '#b98a4a', '#d9b878');
+    var tawny = '#c79a52', tawnyTop = '#dcb968', mane = '#8a5f24', maneTop = '#a87c26';
+    if (!laying){
+      // SEATED: haunches, upright chest, front legs as columns
+      drawBox(s.x + 2, s.y + 2, s.w - 4, s.h * 0.52, 12, 20, tawny, tawnyTop);            // haunches
+      drawBox(cx - s.w * 0.30, s.y + s.h * 0.34, s.w * 0.60, s.h * 0.42, 12, 30, tawny, tawnyTop); // chest
+      drawBox(cx - s.w * 0.34, s.y + s.h * 0.70, s.w * 0.24, s.h * 0.24, 12, 26, tawny, tawnyTop); // front leg L
+      drawBox(cx + s.w * 0.10, s.y + s.h * 0.70, s.w * 0.24, s.h * 0.24, 12, 26, tawny, tawnyTop); // front leg R
+      drawBox(cx - s.w * 0.36, s.y + s.h * 0.88, s.w * 0.28, s.h * 0.12, 12, 7, tawny, tawnyTop);   // paw L
+      drawBox(cx + s.w * 0.08, s.y + s.h * 0.88, s.w * 0.28, s.h * 0.12, 12, 7, tawny, tawnyTop);   // paw R
+      // gold bands on the front legs
+      drawBox(cx - s.w * 0.34, s.y + s.h * 0.88, s.w * 0.24, 3, 24, 3, '#d9a62e', '#f5b921');
+      drawBox(cx + s.w * 0.10, s.y + s.h * 0.88, s.w * 0.24, 3, 24, 3, '#d9a62e', '#f5b921');
+      // mane — layered, framing the head
+      drawBox(cx - s.w * 0.44, s.y + s.h * 0.52, s.w * 0.88, s.h * 0.34, 30, 22, mane, maneTop);
+      drawBox(cx - s.w * 0.36, s.y + s.h * 0.58, s.w * 0.72, s.h * 0.28, 46, 12, mane, maneTop);
+      // head + muzzle + ears
+      drawBox(cx - s.w * 0.26, s.y + s.h * 0.62, s.w * 0.52, s.h * 0.26, 36, 20, tawny, tawnyTop);
+      drawBox(cx - s.w * 0.17, s.y + s.h * 0.82, s.w * 0.34, s.h * 0.12, 36, 10, '#dcb968', '#e8cc82');
+      drawBox(cx - s.w * 0.34, s.y + s.h * 0.60, s.w * 0.16, s.h * 0.12, 54, 6, mane, maneTop); // ear L
+      drawBox(cx + s.w * 0.18, s.y + s.h * 0.60, s.w * 0.16, s.h * 0.12, 54, 6, mane, maneTop); // ear R
+      // eyes + nose on the south face
+      drawBox(cx - s.w * 0.16, s.y + s.h * 0.86, 3.4, 3, 48, 3.4, '#3a2a02', '#3a2a02');
+      drawBox(cx + s.w * 0.08, s.y + s.h * 0.86, 3.4, 3, 48, 3.4, '#3a2a02', '#3a2a02');
+      drawBox(cx - 2.4, s.y + s.h * 0.93, 4.8, 3, 42, 4, '#5a3d08', '#5a3d08');
+      // gold collar
+      drawBox(cx - s.w * 0.32, s.y + s.h * 0.66, s.w * 0.64, 4, 32, 5, '#d9a62e', '#f5b921');
+    } else {
+      // LAYING: long low body, head raised, paws stretched south
+      drawBox(s.x + 3, s.y + 1, s.w - 6, s.h * 0.72, 12, 17, tawny, tawnyTop);             // body
+      drawBox(s.x + 1, s.y + 2, s.w * 0.34, s.h * 0.34, 12, 15, tawny, tawnyTop);           // hindquarter
+      drawBox(cx - s.w * 0.36, s.y + s.h * 0.68, s.w * 0.26, s.h * 0.30, 12, 8, tawny, tawnyTop); // front paw L
+      drawBox(cx + s.w * 0.10, s.y + s.h * 0.68, s.w * 0.26, s.h * 0.30, 12, 8, tawny, tawnyTop); // front paw R
+      drawBox(cx - s.w * 0.36, s.y + s.h * 0.90, s.w * 0.26, 3, 17, 3, '#d9a62e', '#f5b921');
+      drawBox(cx + s.w * 0.10, s.y + s.h * 0.90, s.w * 0.26, 3, 17, 3, '#d9a62e', '#f5b921');
+      // mane + raised head
+      drawBox(cx - s.w * 0.44, s.y + s.h * 0.50, s.w * 0.88, s.h * 0.32, 24, 24, mane, maneTop);
+      drawBox(cx - s.w * 0.35, s.y + s.h * 0.56, s.w * 0.70, s.h * 0.26, 42, 12, mane, maneTop);
+      drawBox(cx - s.w * 0.25, s.y + s.h * 0.60, s.w * 0.50, s.h * 0.24, 30, 20, tawny, tawnyTop);
+      drawBox(cx - s.w * 0.16, s.y + s.h * 0.80, s.w * 0.32, s.h * 0.11, 30, 10, '#dcb968', '#e8cc82');
+      drawBox(cx - s.w * 0.33, s.y + s.h * 0.58, s.w * 0.15, s.h * 0.11, 48, 6, mane, maneTop);
+      drawBox(cx + s.w * 0.18, s.y + s.h * 0.58, s.w * 0.15, s.h * 0.11, 48, 6, mane, maneTop);
+      drawBox(cx - s.w * 0.15, s.y + s.h * 0.83, 3.4, 3, 43, 3.4, '#3a2a02', '#3a2a02');
+      drawBox(cx + s.w * 0.08, s.y + s.h * 0.83, 3.4, 3, 43, 3.4, '#3a2a02', '#3a2a02');
+      drawBox(cx - 2.4, s.y + s.h * 0.90, 4.8, 3, 37, 4, '#5a3d08', '#5a3d08');
+      drawBox(cx - s.w * 0.31, s.y + s.h * 0.64, s.w * 0.62, 4, 27, 5, '#d9a62e', '#f5b921'); // collar
+      // tail curling around the side
+      var tailBase = project3(s.x + s.w + 2, s.y + s.h * 0.30, 14);
+      if (tailBase && depthOf(cx, s.y + s.h/2) < 900){
+        ctx.strokeStyle = mane;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(1.6, 3.2 * focal() / Math.max(60, tailBase.d));
+        ctx.beginPath();
+        var tp0 = project3(s.x + s.w - 2, s.y + 4, 20);
+        var tp1 = project3(s.x + s.w + 7, s.y + s.h * 0.34, 13);
+        var tp2 = project3(s.x + s.w + 3, s.y + s.h * 0.62, 15);
+        if (tp0 && tp1 && tp2){
+          ctx.moveTo(tp0.x, tp0.y);
+          ctx.quadraticCurveTo(tp1.x, tp1.y, tp2.x, tp2.y);
+          ctx.stroke();
+        }
+      }
+    }
+    // simplified cracked-stone marks on the platform front
+    if (depthOf(cx, s.y + s.h/2) < 800){
+      drawBox(cx - s.w * 0.28, s.y + s.h + 3, 2, 2, 1, 6, 'rgba(90,61,8,.7)', 'rgba(90,61,8,.7)');
+      drawBox(cx + s.w * 0.14, s.y + s.h + 3, 2, 2, 2, 5, 'rgba(90,61,8,.7)', 'rgba(90,61,8,.7)');
+    }
   }
   // The GATE — a gold arch set INTO the rim wall at the boundary of the
   // next age, labelled so you can find it from across the wheel. It marks
@@ -7869,38 +8452,87 @@
     }
   }
 
-  // A bench — seat plus a backrest on the side OPPOSITE the
-  // way it faces. b.face is the way a sitter would look: 'S'
-  // (the old default, backrest along the north edge), 'N',
-  // 'E' or 'W'. Benches are placed facing different ways on
-  // purpose (Jackie's ruling, this pass) — some face the
-  // water, some face the road or the walkway — never all the
-  // same way in a row.
+  // A bench, redrawn in the golden Egyptian style of Jackie's
+  // reference (her ruling, this pass), simplified to game
+  // scale and kept at the same half size and placements as
+  // before. Two kinds, dealt by position so clusters mix them:
+  // the lion-head bench — warm gold frame, lion heads ending
+  // the armrests, paw feet, and a touch of the red/blue stripe
+  // colour on seat and back — and the golden stone bench-row,
+  // seat blocks against a back wall with little pylon towers
+  // at the ends. b.face is the way a sitter would look; the
+  // drawing is built in bench-local coords (u along the bench,
+  // v from back to front) and turned to the facing.
   function drawBench(b){
-    var seat = '#8a5a1e', top = '#a8742c';
-    // BENCHES AT HALF SIZE (Jackie's ruling — first the Long
-    // Count, now every level): the old bench dwarfed the people
-    // beside it. Every dimension halves around the bench's own
-    // centre, so it stays in its sensible spot and keeps its
-    // facing, but reads as a bench next to a person.
-    var bs = 0.5;
-    var bcx = b.x + (b.face === 'E' ? 4 : b.face === 'W' ? 9 : 22);
-    var bcy = b.y + (b.face === 'N' ? 9 : b.face === 'S' ? 4 : 22);
-    function benchBox(x, y, w, h, z0, ht){
-      drawBox(bcx + (x - bcx) * bs, bcy + (y - bcy) * bs, w * bs, h * bs, z0 * bs, ht * bs, seat, top);
+    var cx = b.x + (b.face === 'E' ? 5 : b.face === 'W' ? 8 : 22);
+    var cy = b.y + (b.face === 'S' ? 5 : b.face === 'N' ? 8 : 22);
+    function BB(u, v, lu, lv, z, ht, wall, top){
+      if (b.face === 'N') drawBox(cx + u - lu/2, cy - v - lv/2, lu, lv, z, ht, wall, top);
+      else if (b.face === 'E') drawBox(cx + v - lv/2, cy + u - lu/2, lv, lu, z, ht, wall, top);
+      else if (b.face === 'W') drawBox(cx - v - lv/2, cy + u - lu/2, lv, lu, z, ht, wall, top);
+      else drawBox(cx + u - lu/2, cy + v - lv/2, lu, lv, z, ht, wall, top); // 'S'
     }
-    if (b.face === 'N'){
-      benchBox(b.x, b.y, 44, 13, 0, 7);
-      benchBox(b.x, b.y + 12, 44, 6, 7, 13); // backrest on the south edge — sitter looks north
-    } else if (b.face === 'E'){
-      benchBox(b.x, b.y, 13, 44, 0, 7);
-      benchBox(b.x - 5, b.y, 6, 44, 7, 13); // backrest on the west edge — sitter looks east
-    } else if (b.face === 'W'){
-      benchBox(b.x, b.y, 13, 44, 0, 7);
-      benchBox(b.x + 12, b.y, 6, 44, 7, 13); // backrest on the east edge — sitter looks west
-    } else { // 'S' — the original drawing
-      benchBox(b.x, b.y, 44, 13, 0, 7);
-      benchBox(b.x, b.y - 5, 44, 6, 7, 13);
+    var gold = '#c98a1e', goldTop = '#f0cd6a';
+    var stone = '#d9a441', stoneTop = '#eec987';
+    var blue = '#3a6ea5', blueTop = '#5b8fc4';
+    var red = '#b8402e', cream = '#f2e3c2';
+    // Stepped gold-stone platform both kinds stand on
+    BB(0, 0, 24, 13, 0, 1.6, '#a87c26', '#c9a24f');
+    BB(0, 0, 22, 11, 1.6, 1.4, '#b98a4a', '#dcb968');
+    if (hash01(b.x * 0.371 + b.y * 0.733) < 0.38){
+      // GOLDEN STONE BENCH-ROW: three seat blocks, a back wall
+      // with stripe insets, pylon towers at the ends.
+      var seatUs = [-6.8, 0, 6.8];
+      for (var si = 0; si < seatUs.length; si++)
+        BB(seatUs[si], 0.6, 6.4, 8, 3, 3.4, stone, stoneTop);
+      BB(0, -4, 21, 2.4, 3, 6.2, stone, stoneTop);       // back wall
+      BB(0, -4, 21.6, 3, 9.2, 1.2, gold, goldTop);       // top cap
+      for (var ii = 0; ii < seatUs.length; ii++){
+        BB(seatUs[ii], -2.6, 3.4, 0.8, 6.9, 1.1, blue, blueTop); // blue insets
+        BB(seatUs[ii], -2.6, 3.4, 0.8, 5.9, 0.7, red, red);      // red stripe under
+      }
+      var endUs = [-10.2, 10.2];
+      for (var ei = 0; ei < endUs.length; ei++){
+        // tall back pylon, stepped in as it rises
+        BB(endUs[ei], -3.4, 3.6, 4.6, 3, 7, stone, stoneTop);
+        BB(endUs[ei], -3.4, 3, 3.8, 10, 2, stone, stoneTop);
+        BB(endUs[ei], -3.4, 2.4, 3, 12, 1.6, gold, goldTop);
+        BB(endUs[ei], -1, 2, 0.8, 7.6, 1, blue, blueTop);  // stripe on the pylon face
+        BB(endUs[ei], -1, 2, 0.8, 6.5, 0.7, red, red);
+        // low front pylon
+        BB(endUs[ei], 3.8, 3.2, 3, 3, 4.4, stone, stoneTop);
+        BB(endUs[ei], 3.8, 2.5, 2.4, 7.4, 1.4, gold, goldTop);
+      }
+    } else {
+      // LION-HEAD BENCH: gold frame, striped seat and back,
+      // lion heads ending the armrests, paw feet.
+      var footUs = [-9, 9], footVs = [-3.4, 3.4];
+      for (var fui = 0; fui < footUs.length; fui++)
+        for (var fvi = 0; fvi < footVs.length; fvi++)
+          BB(footUs[fui], footVs[fvi], 3, 2.6, 3, 2, gold, goldTop); // paw feet
+      BB(0, -0.2, 21, 9, 4.8, 1.8, gold, goldTop);            // seat frame
+      BB(0, 0.2, 19, 7.4, 6.6, 1.1, blue, blueTop);           // seat cushion
+      var stripeVs = [-2.2, 0.2, 2.6];
+      for (var svi = 0; svi < stripeVs.length; svi++)
+        BB(0, stripeVs[svi], 19, 1.5, 7.7, 0.5, svi === 1 ? cream : red, svi === 1 ? cream : red);
+      // Backrest: posts, top rail, striped panel between
+      BB(-10, -4.2, 2, 2, 6.6, 6.4, gold, goldTop);
+      BB(10, -4.2, 2, 2, 6.6, 6.4, gold, goldTop);
+      BB(0, -4.4, 22, 1.8, 12.4, 1.6, gold, goldTop);
+      BB(0, -4.3, 19, 1.2, 7.8, 4.6, blue, blueTop);
+      BB(0, -3.6, 19, 0.7, 10.9, 1, red, red);
+      BB(0, -3.6, 19, 0.7, 9.2, 1, cream, cream);
+      // Armrests on front supports, lion heads at their ends
+      var armUs = [-10, 10];
+      for (var ai = 0; ai < armUs.length; ai++){
+        BB(armUs[ai], -0.3, 2.2, 8.6, 9.9, 1.5, gold, goldTop);   // armrest
+        BB(armUs[ai], 3.6, 2.2, 2.2, 6.6, 3.4, gold, goldTop);    // front support
+        BB(armUs[ai], 4.1, 4.4, 1.6, 8.4, 4.4, '#8a5f24', '#a87c26'); // mane
+        BB(armUs[ai], 5, 3.6, 2.6, 8.8, 3.6, '#c79a52', '#dcb968');   // lion head
+        BB(armUs[ai], 6.4, 2.2, 1.2, 9, 2, '#dcb968', '#e8cc82');     // muzzle
+        BB(armUs[ai] - 1.3, 4.6, 1.1, 1.1, 12.4, 1.1, '#8a5f24', '#a87c26'); // ear
+        BB(armUs[ai] + 1.3, 4.6, 1.1, 1.1, 12.4, 1.1, '#8a5f24', '#a87c26'); // ear
+      }
     }
   }
   function drawSignpost(s){
@@ -7908,50 +8540,173 @@
     drawBox(s.x - 13, s.y - 8, 31, 16, 40, 13, '#f5b921', '#ffd23e');
   }
 
-  // A palm tree — a slim trunk and a crown of drooping fronds,
-  // drawn as curved strokes from the trunk top so they arc the way
-  // real palm fronds do.
+  // A palm tree in the spirit of Jackie's reference: a CURVY
+  // SEGMENTED trunk leaning as it climbs, and a crown of big
+  // drooping fronds drawn as filled leaves. Original drawing,
+  // dealt from the tree's own position so every palm leans
+  // and spreads a little differently, the same every frame.
   function drawPalm(o){
     var s = o.s || 1;
-    drawBox(o.x - 3, o.y - 3, 6, 6, 0, 54 * s, '#8a5a1e', '#a8742c');
-    var top = project3(o.x, o.y, 58 * s);
-    if (!top) return;
-    ctx.strokeStyle = '#4e7d32'; ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(2, 3.4 * focal() / Math.max(60, top.d));
-    for (var fi3 = 0; fi3 < 7; fi3++){
-      var fang = fi3 / 7 * Math.PI * 2 + o.x * 0.01;
-      var mid = project3(o.x + Math.cos(fang) * 17 * s, o.y + Math.sin(fang) * 17 * s, 76 * s);
-      var end = project3(o.x + Math.cos(fang) * 31 * s, o.y + Math.sin(fang) * 31 * s, 45 * s);
-      if (!mid || !end) continue;
-      ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.quadraticCurveTo(mid.x, mid.y, end.x, end.y); ctx.stroke();
+    var seed = o.x * 0.371 + o.y * 0.733;
+    var leanA = hash01(seed) * Math.PI * 2;
+    var leanAmt = (9 + hash01(seed + 3.1) * 15) * s;
+    var trunkH = 64 * s;
+    function trunkPt(t){
+      var bend = t * t;
+      return project3(o.x + Math.cos(leanA) * leanAmt * bend,
+                      o.y + Math.sin(leanA) * leanAmt * bend,
+                      trunkH * t);
+    }
+    var base = trunkPt(0);
+    if (!base) return;
+    var scale = focal() / Math.max(60, base.d);
+    // root flare
+    ctx.beginPath();
+    ctx.ellipse(base.x, base.y, Math.max(2, 7 * s * scale), Math.max(1, 3 * s * scale), 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#8a5424'; ctx.fill();
+    // segmented trunk — alternating warm bands, tapering up
+    ctx.lineCap = 'round';
+    var segs = 7, prev = base;
+    for (var ti = 1; ti <= segs; ti++){
+      var tp = trunkPt(ti / segs);
+      if (!tp) return;
+      ctx.strokeStyle = ti % 2 ? '#a66a2c' : '#8a5424';
+      ctx.lineWidth = Math.max(1.6, (7.5 - ti * 0.55) * s * scale);
+      ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(tp.x, tp.y); ctx.stroke();
+      prev = tp;
+    }
+    var top = prev;
+    var crownX = o.x + Math.cos(leanA) * leanAmt;
+    var crownY = o.y + Math.sin(leanA) * leanAmt;
+    // coconuts clustered under the crown
+    if (base.d < 900){
+      for (var ci = 0; ci < 3; ci++){
+        var ca = seed + ci * 2.2;
+        var cp = project3(crownX + Math.cos(ca) * 5 * s, crownY + Math.sin(ca) * 5 * s, trunkH - 4 * s);
+        if (!cp) continue;
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, Math.max(1.4, 3.4 * s * scale), 0, Math.PI * 2);
+        ctx.fillStyle = ci === 1 ? '#6f9a48' : '#8a5a1e'; ctx.fill();
+      }
+    }
+    // fronds — big drooping leaves
+    var fronds = base.d < 560 ? 8 : 7;
+    var greens = ['#3f7d2e', '#4e8f36', '#5da244', '#79b657'];
+    for (var fi3 = 0; fi3 < fronds; fi3++){
+      var fang = fi3 / fronds * Math.PI * 2 + hash01(seed + fi3 * 1.7) * 0.7;
+      var flen = (36 + hash01(seed + fi3 * 2.9) * 13) * s;
+      var spine = [];
+      var steps = 4;
+      for (var k = 0; k <= steps; k++){
+        var ft = k / steps;
+        var fdist = flen * ft;
+        var fz = trunkH + (17 * Math.sin(ft * Math.PI * 0.72) - 15 * ft * ft) * s;
+        var fp = project3(crownX + Math.cos(fang) * fdist, crownY + Math.sin(fang) * fdist, fz);
+        if (!fp){ spine = null; break; }
+        spine.push(fp);
+      }
+      if (!spine) continue;
+      if (base.d >= 560){
+        ctx.strokeStyle = greens[fi3 % greens.length];
+        ctx.lineWidth = Math.max(1.8, 3.6 * s * scale);
+        ctx.beginPath();
+        ctx.moveTo(spine[0].x, spine[0].y);
+        for (var q = 1; q < spine.length; q++) ctx.lineTo(spine[q].x, spine[q].y);
+        ctx.stroke();
+        continue;
+      }
+      // filled leaf: spine widened sideways, tapering to the tip
+      var left = [], right = [];
+      for (var m = 0; m < spine.length; m++){
+        var mt = m / (spine.length - 1);
+        var nxt = spine[Math.min(m + 1, spine.length - 1)];
+        var prv = spine[Math.max(m - 1, 0)];
+        var ddx = nxt.x - prv.x, ddy = nxt.y - prv.y;
+        var dl = Math.hypot(ddx, ddy) || 1;
+        var wid = Math.max(0.8, 6.2 * s * scale * Math.sin(Math.PI * Math.min(1, mt * 1.12)) * (1 - mt * 0.55));
+        left.push([spine[m].x - ddy / dl * wid, spine[m].y + ddx / dl * wid]);
+        right.push([spine[m].x + ddy / dl * wid, spine[m].y - ddx / dl * wid]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(left[0][0], left[0][1]);
+      for (var l2 = 1; l2 < left.length; l2++) ctx.lineTo(left[l2][0], left[l2][1]);
+      for (var r2 = right.length - 1; r2 >= 0; r2--) ctx.lineTo(right[r2][0], right[r2][1]);
+      ctx.closePath();
+      ctx.fillStyle = greens[fi3 % greens.length];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(38,84,28,.55)';
+      ctx.lineWidth = Math.max(0.8, 1.1 * s * scale);
+      ctx.beginPath();
+      ctx.moveTo(spine[0].x, spine[0].y);
+      for (var q2 = 1; q2 < spine.length; q2++) ctx.lineTo(spine[q2].x, spine[q2].y);
+      ctx.stroke();
     }
   }
-  // A leafy bush — two stacked green boxes, dark under, light on top
+  // A leafy bush — layered leaf clusters in the same stylised
+  // spirit as the palms, with the odd flower dot.
   function drawBush(o){
     var s = o.s || 1;
-    drawBox(o.x - 15*s, o.y - 11*s, 30*s, 22*s, 0, 15*s, '#5d8a3c', '#79a854');
-    drawBox(o.x - 9*s, o.y - 6*s, 18*s, 13*s, 15*s, 9*s, '#6f9a48', '#8cb763');
+    var seed = o.x * 0.53 + o.y * 0.91;
+    var base = project3(o.x, o.y, 0);
+    if (!base) return;
+    var scale = focal() / Math.max(60, base.d);
+    ctx.beginPath();
+    ctx.ellipse(base.x, base.y, Math.max(3, 17 * s * scale), Math.max(1.6, 6 * s * scale), 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56,96,38,.55)'; ctx.fill();
+    var clusters = base.d < 780 ? 6 : 3;
+    var greens = ['#4e7d32', '#5d8a3c', '#6f9a48', '#79a854', '#8cb763'];
+    for (var i = 0; i < clusters; i++){
+      var a = hash01(seed + i * 3.3) * Math.PI * 2;
+      var rr = (i === 0 ? 0 : 9 + hash01(seed + i * 5.1) * 8) * s;
+      var cz = (i === 0 ? 15 : 8 + hash01(seed + i * 7.7) * 9) * s;
+      var cp = project3(o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr, cz);
+      if (!cp) continue;
+      var cr = (i === 0 ? 13 : 8.5 + hash01(seed + i * 9.3) * 4.5) * s * scale;
+      ctx.beginPath();
+      ctx.ellipse(cp.x, cp.y, Math.max(2, cr), Math.max(1.4, cr * 0.72), 0, 0, Math.PI * 2);
+      ctx.fillStyle = greens[i % greens.length];
+      ctx.fill();
+    }
+    if (base.d < 680 && hash01(seed + 21) < 0.6){
+      for (var f = 0; f < 4; f++){
+        var fa = hash01(seed + f * 13.7) * Math.PI * 2;
+        var fp = project3(o.x + Math.cos(fa) * 11 * s, o.y + Math.sin(fa) * 11 * s, (13 + hash01(seed + f * 3) * 8) * s);
+        if (!fp) continue;
+        ctx.beginPath();
+        ctx.arc(fp.x, fp.y, Math.max(1, 1.5 * s * scale), 0, Math.PI * 2);
+        ctx.fillStyle = f % 2 ? '#f2a7c3' : '#ffd23e';
+        ctx.fill();
+      }
+    }
   }
 
-  // Reeds at the water's edge — a little tuft of thin green blades,
-  // each leaning a touch differently, the way reeds stand in water
+  // Reeds at the water's edge — a tuft of leaning blades,
+  // some with brown cattail tips.
   function drawReed(o){
     var s = o.s || 1;
     var base = project3(o.x, o.y, 0);
     if (!base) return;
+    var scale = focal() / Math.max(60, base.d);
     ctx.strokeStyle = '#4e7d32'; ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(1.6, 2.4 * focal() / Math.max(60, base.d));
-    for (var rdi2 = -2; rdi2 <= 2; rdi2++){
-      var rb2 = project3(o.x + rdi2 * 3.2 * s, o.y, 0);
-      var rt2 = project3(o.x + rdi2 * 4.8 * s, o.y - 2 * s, (34 - Math.abs(rdi2) * 3) * s);
+    ctx.lineWidth = Math.max(1.4, 2.2 * s * scale);
+    for (var rdi2 = -3; rdi2 <= 3; rdi2++){
+      var rb2 = project3(o.x + rdi2 * 2.8 * s, o.y + (rdi2 % 2) * 2 * s, 0);
+      var rt2 = project3(o.x + rdi2 * 4.6 * s, o.y - 2 * s, (36 - Math.abs(rdi2) * 3) * s);
       if (!rb2 || !rt2) continue;
-      ctx.beginPath(); ctx.moveTo(rb2.x, rb2.y); ctx.quadraticCurveTo(rb2.x, rt2.y + 7, rt2.x, rt2.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rb2.x, rb2.y); ctx.quadraticCurveTo(rb2.x, rt2.y + 8, rt2.x, rt2.y); ctx.stroke();
+      if (rdi2 === -1 || rdi2 === 2){
+        ctx.beginPath();
+        ctx.ellipse(rt2.x, rt2.y + Math.max(2, 4 * s * scale), Math.max(1.2, 2 * s * scale), Math.max(2.4, 5 * s * scale), 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#7a4a1e'; ctx.fill();
+      }
     }
   }
-  // A shore rock — one grey stone, lighter on top
+  // A shore rock — warm gold stone, never grey: a main block
+  // with a smaller shoulder stone.
   function drawRock(o){
     var s = o.s || 1;
-    drawBox(o.x - 8*s, o.y - 6*s, 16*s, 12*s, 0, 8*s, '#8d8271', '#b3a78c');
+    drawBox(o.x - 9*s, o.y - 7*s, 18*s, 14*s, 0, 9*s, '#b98a4a', '#d9b878');
+    drawBox(o.x - 3*s, o.y - 10*s, 11*s, 9*s, 7*s, 6*s, '#caa25e', '#e6c87e');
   }
 
   // A hidden Leo sun — a gold disc that glows, breathes, turns its
@@ -7994,78 +8749,88 @@
     }
   }
 
-  // One piece of a channel bridge deck (Great Year / Long Count).
-  // The deck is dealt into a small grid of pieces so the depth
-  // sort interleaves it correctly with people: someone UNDER the
-  // bridge is painted over by the deck, someone ON it stands on
-  // top. Concrete grey against the gold town, a gold centre line
-  // carrying the street over, low parapets along the edges, and
-  // a shadowed underside face so passing under reads as under.
+  // One piece of a bridge deck (Great Year / Long Count).
+  // WOODEN now (Jackie's ruling, this pass): the same arch
+  // shape and mechanics, skinned as wood planks with rope
+  // rails — plank seams across the deck, dark wood edge
+  // beams, wooden posts, and two sagging ropes. The deck is
+  // dealt into pieces so the depth sort interleaves it with
+  // people: under the bridge hidden, on it standing on top.
   function drawBridgeDeck(seg){
     var b = seg.bridge;
-    if (b.arch){
-      // LONG COUNT ARCH DECK (Jackie's ruling, this pass): the
-      // same concrete, centre line, parapets and railing, but
-      // every piece follows the rounded arch — up one ramp,
-      // over the level river, down the other side. The
-      // underside is a shallow face under the deck, so passing
-      // beneath reads like going under a freeway bridge.
-      var az0 = bridgeArchZ(b, seg.y0) + 0.6, az1 = bridgeArchZ(b, seg.y1) + 0.6;
-      if (seg.edgeW) quad3(seg.x0, seg.y0, az0 - 7, seg.x0, seg.y1, az1 - 7, seg.x0, seg.y1, az1, seg.x0, seg.y0, az0, '#7e7a72');
-      if (seg.edgeE) quad3(seg.x1, seg.y1, az1 - 7, seg.x1, seg.y0, az0 - 7, seg.x1, seg.y0, az0, seg.x1, seg.y1, az1, '#8f8b82');
-      quad3(seg.x0, seg.y0, az0, seg.x1, seg.y0, az0, seg.x1, seg.y1, az1, seg.x0, seg.y1, az1, '#bdb8ac'); // deck top, sloping with the arch
-      if (seg.y0 > b.y - b.archHalf + 1)
-        quad3(seg.x0, seg.y0 - 1.4, bridgeArchZ(b, seg.y0 - 1.4) + 0.8, seg.x1, seg.y0 - 1.4, bridgeArchZ(b, seg.y0 - 1.4) + 0.8,
-              seg.x1, seg.y0 + 1.4, bridgeArchZ(b, seg.y0 + 1.4) + 0.8, seg.x0, seg.y0 + 1.4, bridgeArchZ(b, seg.y0 + 1.4) + 0.8, 'rgba(90,86,78,.55)');
-      if (seg.x0 < b.x && seg.x1 > b.x)
-        quad3(b.x - 3, seg.y0, az0 + 0.3, b.x + 3, seg.y0, az0 + 0.3, b.x + 3, seg.y1, az1 + 0.3, b.x - 3, seg.y1, az1 + 0.3, 'rgba(255,224,130,.85)');
-      // Parapets following the slope, railing on top of each
-      var parapets = [];
-      if (seg.edgeW) parapets.push(seg.x0);
-      if (seg.edgeE) parapets.push(seg.x1 - 7);
-      for (var ppi = 0; ppi < parapets.length; ppi++){
-        var px0 = parapets[ppi], px1 = px0 + 7;
-        quad3(px0, seg.y0, az0 + 6, px1, seg.y0, az0 + 6, px1, seg.y1, az1 + 6, px0, seg.y1, az1 + 6, '#c9c3b6'); // parapet top
-        quad3(px0, seg.y0, az0, px0, seg.y1, az1, px0, seg.y1, az1 + 6, px0, seg.y0, az0 + 6, '#9d978c');
-        quad3(px1, seg.y1, az1, px1, seg.y0, az0, px1, seg.y0, az0 + 6, px1, seg.y1, az1 + 6, '#a8a296');
-        var railX2 = px0 + 2.4;
-        // Two rails as sloped ribbons at parapet height +10 / +16
-        var railLevels = [[16.5, 18.7], [10.5, 12.3]];
-        for (var rli = 0; rli < railLevels.length; rli++){
-          var rl0 = railLevels[rli][0], rl1 = railLevels[rli][1];
-          quad3(railX2, seg.y0, az0 + rl1, railX2 + 2.2, seg.y0, az0 + rl1, railX2 + 2.2, seg.y1, az1 + rl1, railX2, seg.y1, az1 + rl1, '#5a5344');
-          quad3(railX2, seg.y0, az0 + rl0, railX2, seg.y1, az1 + rl0, railX2, seg.y1, az1 + rl1, railX2, seg.y0, az0 + rl1, '#3a3428');
-          quad3(railX2 + 2.2, seg.y1, az1 + rl0, railX2 + 2.2, seg.y0, az0 + rl0, railX2 + 2.2, seg.y0, az0 + rl1, railX2 + 2.2, seg.y1, az1 + rl1, '#4d4738');
+    var plank = '#9a6a35', plankLight = '#b07f42', beam = '#6e4a22', beamTop = '#8a5f2e';
+    function ropeRail(railX, baseZ0, baseZ1){
+      // posts along the edge
+      for (var apy = seg.y0 + 3; apy < seg.y1 - 2; apy += 25){
+        var pz = b.arch ? bridgeArchZ(b, apy) + 0.6 : 0.6;
+        drawBox(railX - 1.6, apy - 1.6, 3.2, 3.2, pz, 19, beam, beamTop);
+      }
+      // two ropes with a gentle sag between posts
+      var levels = [18.5, 11.5];
+      for (var li = 0; li < levels.length; li++){
+        var lvl = levels[li];
+        ctx.beginPath();
+        var started = false;
+        var steps = Math.max(4, Math.round((seg.y1 - seg.y0) / 6));
+        for (var k = 0; k <= steps; k++){
+          var yy = seg.y0 + (seg.y1 - seg.y0) * k / steps;
+          var sag = Math.sin((yy - seg.y0) / 25 * Math.PI) * 1.7;
+          var zz = (b.arch ? bridgeArchZ(b, yy) + 0.6 : 0.6) + lvl - Math.abs(sag);
+          var pt = project3(railX, yy, zz);
+          if (!pt){ started = false; break; }
+          if (!started){ ctx.moveTo(pt.x, pt.y); started = true; }
+          else ctx.lineTo(pt.x, pt.y);
+          var ropeScale = focal() / Math.max(60, pt.d);
         }
-        for (var apy = seg.y0 + 3; apy < seg.y1 - 2; apy += 12.5)
-          drawBox(railX2 - 0.4, apy, 3, 3, bridgeArchZ(b, apy) + 0.6, 18.4, '#332d21', '#57503f'); // posts stand on the arch
+        if (started){
+          ctx.strokeStyle = li === 0 ? '#d8bd8a' : '#c9a86a';
+          ctx.lineCap = 'round';
+          ctx.lineWidth = Math.max(1.4, 2.4 * (ropeScale || 0.5));
+          ctx.stroke();
+        }
+      }
+    }
+    if (b.arch){
+      var az0 = bridgeArchZ(b, seg.y0) + 0.6, az1 = bridgeArchZ(b, seg.y1) + 0.6;
+      // dark wood edge beams under the deck sides
+      if (seg.edgeW) quad3(seg.x0, seg.y0, az0 - 8, seg.x0, seg.y1, az1 - 8, seg.x0, seg.y1, az1, seg.x0, seg.y0, az0, beam);
+      if (seg.edgeE) quad3(seg.x1, seg.y1, az1 - 8, seg.x1, seg.y0, az0 - 8, seg.x1, seg.y0, az0, seg.x1, seg.y1, az1, beam);
+      // plank deck following the arch
+      quad3(seg.x0, seg.y0, az0, seg.x1, seg.y0, az0, seg.x1, seg.y1, az1, seg.x0, seg.y1, az1, plank);
+      // plank seams across the deck
+      var seamEvery = 22;
+      for (var sy = Math.ceil(seg.y0 / seamEvery) * seamEvery; sy < seg.y1; sy += seamEvery){
+        if (sy <= seg.y0 + 1) continue;
+        quad3(seg.x0, sy - 0.9, bridgeArchZ(b, sy - 0.9) + 0.85, seg.x1, sy - 0.9, bridgeArchZ(b, sy - 0.9) + 0.85,
+              seg.x1, sy + 0.9, bridgeArchZ(b, sy + 0.9) + 0.85, seg.x0, sy + 0.9, bridgeArchZ(b, sy + 0.9) + 0.85, 'rgba(74,47,16,.55)');
+      }
+      // a lighter worn plank down the middle of each piece
+      var midX = (seg.x0 + seg.x1) / 2;
+      quad3(midX - 2.2, seg.y0, az0 + 0.25, midX + 2.2, seg.y0, az0 + 0.25, midX + 2.2, seg.y1, az1 + 0.25, midX - 2.2, seg.y1, az1 + 0.25, plankLight);
+      // low wooden curb + rope rails on the outer edges
+      if (seg.edgeW){
+        quad3(seg.x0, seg.y0, az0 + 5, seg.x0 + 6, seg.y0, az0 + 5, seg.x0 + 6, seg.y1, az1 + 5, seg.x0, seg.y1, az1 + 5, beamTop);
+        quad3(seg.x0 + 6, seg.y1, az1, seg.x0 + 6, seg.y0, az0, seg.x0 + 6, seg.y0, az0 + 5, seg.x0 + 6, seg.y1, az1 + 5, beam);
+        ropeRail(seg.x0 + 3, az0, az1);
+      }
+      if (seg.edgeE){
+        quad3(seg.x1 - 6, seg.y0, az0 + 5, seg.x1, seg.y0, az0 + 5, seg.x1, seg.y1, az1 + 5, seg.x1 - 6, seg.y1, az1 + 5, beamTop);
+        quad3(seg.x1 - 6, seg.y1, az1, seg.x1 - 6, seg.y0, az0, seg.x1 - 6, seg.y0, az0 + 5, seg.x1 - 6, seg.y1, az1 + 5, beam);
+        ropeRail(seg.x1 - 3, az0, az1);
       }
       return;
     }
-    // Underside faces on the deck's outer edges, down into the channel
-    if (seg.edgeW) quad3(seg.x0, seg.y0, -12, seg.x0, seg.y1, -12, seg.x0, seg.y1, 0.6, seg.x0, seg.y0, 0.6, '#7e7a72');
-    if (seg.edgeE) quad3(seg.x1, seg.y1, -12, seg.x1, seg.y0, -12, seg.x1, seg.y0, 0.6, seg.x1, seg.y1, 0.6, '#8f8b82');
-    // The deck top — plain concrete, a shade lighter than the bed
-    quad3(seg.x0, seg.y0, 0.6, seg.x1, seg.y0, 0.6, seg.x1, seg.y1, 0.6, seg.x0, seg.y1, 0.6, '#bdb8ac');
-    // Expansion joint across the deck at each piece's north edge
-    if (seg.y0 > b.y - b.chanHalf + 1) quad3(seg.x0, seg.y0 - 1.4, 0.8, seg.x1, seg.y0 - 1.4, 0.8, seg.x1, seg.y0 + 1.4, 0.8, seg.x0, seg.y0 + 1.4, 0.8, 'rgba(90,86,78,.55)');
-    // The street's gold centre line carries straight over
-    if (seg.x0 < b.x && seg.x1 > b.x) quad3(b.x - 3, seg.y0, 0.9, b.x + 3, seg.y0, 0.9, b.x + 3, seg.y1, 0.9, b.x - 3, seg.y1, 0.9, 'rgba(255,224,130,.85)');
-    // Low concrete parapets along both edges, with a RAILING /
-    // FENCE standing on each (Jackie's ruling, this pass): dark
-    // posts and two rails running the length of the deck.
-    if (seg.edgeW) drawBox(seg.x0, seg.y0, 7, seg.y1 - seg.y0, 0.6, 6, '#9d978c', '#c9c3b6');
-    if (seg.edgeE) drawBox(seg.x1 - 7, seg.y0, 7, seg.y1 - seg.y0, 0.6, 6, '#9d978c', '#c9c3b6');
-    var railXs = [];
-    if (seg.edgeW) railXs.push(seg.x0 + 2.4);
-    if (seg.edgeE) railXs.push(seg.x1 - 4.6);
-    for (var rxi = 0; rxi < railXs.length; rxi++){
-      var railX = railXs[rxi], railLen = seg.y1 - seg.y0;
-      drawBox(railX, seg.y0, 2.2, railLen, 16.5, 2.2, '#3a3428', '#5a5344'); // top rail
-      drawBox(railX, seg.y0, 2.2, railLen, 10.5, 1.8, '#3a3428', '#4d4738'); // mid rail
-      for (var rpy = seg.y0 + 3; rpy < seg.y1 - 2; rpy += 12.5)
-        drawBox(railX - 0.4, rpy, 3, 3, 0.6, 18.4, '#332d21', '#57503f'); // posts
+    // Flat deck (kept for safety — every bridge arches now):
+    // same wood skin, level.
+    if (seg.edgeW) quad3(seg.x0, seg.y0, -12, seg.x0, seg.y1, -12, seg.x0, seg.y1, 0.6, seg.x0, seg.y0, 0.6, beam);
+    if (seg.edgeE) quad3(seg.x1, seg.y1, -12, seg.x1, seg.y0, -12, seg.x1, seg.y0, 0.6, seg.x1, seg.y1, 0.6, beam);
+    quad3(seg.x0, seg.y0, 0.6, seg.x1, seg.y0, 0.6, seg.x1, seg.y1, 0.6, seg.x0, seg.y1, 0.6, plank);
+    for (var sy2 = Math.ceil(seg.y0 / 11) * 11; sy2 < seg.y1; sy2 += 11){
+      if (sy2 <= seg.y0 + 1) continue;
+      quad3(seg.x0, sy2 - 0.9, 0.85, seg.x1, sy2 - 0.9, 0.85, seg.x1, sy2 + 0.9, 0.85, seg.x0, sy2 + 0.9, 0.85, 'rgba(74,47,16,.55)');
     }
+    if (seg.edgeW){ drawBox(seg.x0, seg.y0, 6, seg.y1 - seg.y0, 0.6, 5, beam, beamTop); ropeRail(seg.x0 + 3, 0, 0); }
+    if (seg.edgeE){ drawBox(seg.x1 - 6, seg.y0, 6, seg.y1 - seg.y0, 0.6, 5, beam, beamTop); ropeRail(seg.x1 - 3, 0, 0); }
   }
 
   // A BLACK HOLE (Year, Great Year, Long Count): a dark swirling disc lying
@@ -8156,9 +8921,9 @@
       ctx.lineWidth = 2; ctx.strokeStyle = '#7a5200'; ctx.stroke();
       // water — blue below, purple drifting over it, glitter on top
       ctx.beginPath(); ctx.ellipse(top.x, top.y, R * 0.84, R * 0.36, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#4a5fd0'; ctx.fill();
+      ctx.fillStyle = '#0e7c86'; ctx.fill();
       ctx.beginPath(); ctx.ellipse(top.x + Math.sin(now / 900 + seed * 7) * R * 0.18, top.y, R * 0.55, R * 0.24, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(138,63,252,.55)'; ctx.fill();
+      ctx.fillStyle = 'rgba(43,179,192,.55)'; ctx.fill();
       fountainSparkles(top.x, top.y, R * 0.78, R * 0.30, seed);
       // centre tier + upper bowl
       drawBox(cx - 8, cy - 8, 16, 16, 20, 24, '#b08a34', '#c9a24f');
@@ -8168,14 +8933,14 @@
         ctx.beginPath(); ctx.ellipse(bowl.x, bowl.y, bR, bR * 0.40, 0, 0, Math.PI * 2);
         ctx.fillStyle = '#caa25e'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#7a5200'; ctx.stroke();
         ctx.beginPath(); ctx.ellipse(bowl.x, bowl.y - bR * 0.10, bR * 0.78, bR * 0.28, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#7b2ff7'; ctx.fill();
+        ctx.fillStyle = '#1595a3'; ctx.fill();
         fountainSparkles(bowl.x, bowl.y - bR * 0.10, bR * 0.7, bR * 0.22, seed + 2);
       }
     } else {
       // square basin
       drawBox(o.x, o.y, o.w, o.h, 0, 16, '#caa25e', '#e6c87e');
-      quad3(o.x + 13, o.y + 13, 17, o.x + o.w - 13, o.y + 13, 17, o.x + o.w - 13, o.y + o.h - 13, 17, o.x + 13, o.y + o.h - 13, 17, '#4a5fd0');
-      quad3(o.x + 30, o.y + 30, 17.5, o.x + o.w - 30, o.y + 30, 17.5, o.x + o.w - 30, o.y + o.h - 30, 17.5, o.x + 30, o.y + o.h - 30, 17.5, 'rgba(138,63,252,.5)');
+      quad3(o.x + 13, o.y + 13, 17, o.x + o.w - 13, o.y + 13, 17, o.x + o.w - 13, o.y + o.h - 13, 17, o.x + 13, o.y + o.h - 13, 17, '#0e7c86');
+      quad3(o.x + 30, o.y + 30, 17.5, o.x + o.w - 30, o.y + 30, 17.5, o.x + o.w - 30, o.y + o.h - 30, 17.5, o.x + 30, o.y + o.h - 30, 17.5, 'rgba(43,179,192,.5)');
       var top2 = project3(cx, cy, 17);
       if (top2){
         var R2 = 40 * focal() / Math.max(60, top2.d);
@@ -8264,7 +9029,7 @@
     for (var gx0 = gc0 - gr0; gx0 < gc0 + gr0 - 1; gx0 += gTile){
       for (var gy0 = gc0 - gr0; gy0 < gc0 + gr0 - 1; gy0 += gTile){
         var gw0 = Math.min(gTile, gc0 + gr0 - gx0), gh0 = Math.min(gTile, gc0 + gr0 - gy0);
-        quad3(gx0, gy0, 0, gx0 + gw0, gy0, 0, gx0 + gw0, gy0 + gh0, 0, gx0, gy0 + gh0, 0, '#f2dda6');
+        quad3(gx0, gy0, 0, gx0 + gw0, gy0, 0, gx0 + gw0, gy0 + gh0, 0, gx0, gy0 + gh0, 0, ((gx0 / gTile + gy0 / gTile) % 2 === 0) ? '#f2dda6' : '#eed49c');
       }
     }
     // House dividers — twelve spokes from the heart of the town to the
@@ -8279,20 +9044,59 @@
       quad3(gc0 + hpx, gc0 + hpy, 0, gc0 - hpx, gc0 - hpy, 0,
         gc0 + hdx * hr2 - hpx, gc0 + hdy * hr2 - hpy, 0, gc0 + hdx * hr2 + hpx, gc0 + hdy * hr2 + hpy, 0, 'rgba(122,82,0,.35)');
     }
+    // Grass following the water + gold-stone tiles in it
+    // (visual test): wobbly world-locked patches, culled by
+    // distance so only the near ground pays for them.
+    for (var gpi2 = 0; gpi2 < grassPatches.length; gpi2++){
+      var gpt = grassPatches[gpi2];
+      if (depthOf(gpt.x, gpt.y) > 1350) continue;
+      var gptPt = project3(gpt.x, gpt.y, 0);
+      if (gptPt){
+        var gRadPx = gpt.r * 1.35 * f / Math.max(60, gptPt.d);
+        if (gptPt.x < -gRadPx || gptPt.x > W + gRadPx || gptPt.y < -gRadPx || gptPt.y > H + gRadPx) continue;
+      } else if (depthOf(gpt.x, gpt.y) > 240) continue;
+      var gSegs = 12;
+      for (var gsi = 0; gsi < gSegs; gsi++){
+        var ga0 = (gsi / gSegs) * Math.PI * 2, ga1 = ((gsi + 1) / gSegs) * Math.PI * 2;
+        var grA = gpt.r * (0.86 + 0.14 * Math.sin(gpt.seed + gsi * 2.3));
+        var grB = gpt.r * (0.86 + 0.14 * Math.sin(gpt.seed + (gsi + 1) * 2.3));
+        tri3(gpt.x, gpt.y, 0,
+          gpt.x + Math.cos(ga0) * grA, gpt.y + Math.sin(ga0) * grA, 0,
+          gpt.x + Math.cos(ga1) * grB, gpt.y + Math.sin(ga1) * grB, 0,
+          gsi % 2 ? '#7fae56' : '#86b85e');
+      }
+    }
+    for (var sti2 = 0; sti2 < stonePatches.length; sti2++){
+      var stp = stonePatches[sti2];
+      if (depthOf(stp.x, stp.y) > 950) continue;
+      var stpPt = project3(stp.x, stp.y, 0);
+      if (!stpPt || stpPt.x < -90 || stpPt.x > W + 90 || stpPt.y < -90 || stpPt.y > H + 90) continue;
+      var stw = stp.w / 2;
+      quad3(stp.x - stw, stp.y - stw, 0.3, stp.x + stw, stp.y - stw, 0.3,
+            stp.x + stw, stp.y + stw, 0.3, stp.x - stw, stp.y + stw, 0.3,
+            stp.seed < 0.33 ? '#d9b878' : stp.seed < 0.66 ? '#caa25e' : '#e6c87e');
+    }
     // Parks — real grass, not bare nothing
     for (var pki2 = 0; pki2 < parks.length; pki2++){
       var pk2 = parks[pki2], pkTile = 150;
       for (var ptx = pk2.x; ptx < pk2.x + pk2.w; ptx += pkTile){
         for (var pty = pk2.y; pty < pk2.y + pk2.h; pty += pkTile){
-          quad3(ptx, pty, 0, Math.min(ptx + pkTile, pk2.x + pk2.w), pty, 0, Math.min(ptx + pkTile, pk2.x + pk2.w), Math.min(pty + pkTile, pk2.y + pk2.h), 0, ptx, Math.min(pty + pkTile, pk2.y + pk2.h), 0, '#7fae56');
+          quad3(ptx, pty, 0, Math.min(ptx + pkTile, pk2.x + pk2.w), pty, 0, Math.min(ptx + pkTile, pk2.x + pk2.w), Math.min(pty + pkTile, pk2.y + pk2.h), 0, ptx, Math.min(pty + pkTile, pk2.y + pk2.h), 0, ((ptx / pkTile + pty / pkTile) % 2 === 0) ? '#7fae56' : '#74a34e');
         }
       }
       // Park walkways — pale paths crossing the lawn in a plus, so a
       // park is a place with somewhere to WALK, not an empty green
       // rectangle. The benches (drawn in the item pass) line these
       // paths from beside them, never sitting in the walking space.
-      quad3(pk2.x, pk2.cy - 14, 0, pk2.x + pk2.w, pk2.cy - 14, 0, pk2.x + pk2.w, pk2.cy + 14, 0, pk2.x, pk2.cy + 14, 0, '#efe0b0');
-      quad3(pk2.cx - 14, pk2.y, 0, pk2.cx + 14, pk2.y, 0, pk2.cx + 14, pk2.y + pk2.h, 0, pk2.cx - 14, pk2.y + pk2.h, 0, '#efe0b0');
+      quad3(pk2.x, pk2.cy - 14, 0, pk2.x + pk2.w, pk2.cy - 14, 0, pk2.x + pk2.w, pk2.cy + 14, 0, pk2.x, pk2.cy + 14, 0, '#e6c87e');
+      quad3(pk2.cx - 14, pk2.y, 0, pk2.cx + 14, pk2.y, 0, pk2.cx + 14, pk2.y + pk2.h, 0, pk2.cx - 14, pk2.y + pk2.h, 0, '#e6c87e');
+      // gold-stone tile seams across the walkways
+      if (depthOf(pk2.cx, pk2.cy) < 1250){
+        for (var wseam = pk2.x + 26; wseam < pk2.x + pk2.w - 8; wseam += 28)
+          quad3(wseam - 1.2, pk2.cy - 14, 0.25, wseam + 1.2, pk2.cy - 14, 0.25, wseam + 1.2, pk2.cy + 14, 0.25, wseam - 1.2, pk2.cy + 14, 0.25, 'rgba(122,82,20,.4)');
+        for (var wseam2 = pk2.y + 26; wseam2 < pk2.y + pk2.h - 8; wseam2 += 28)
+          quad3(pk2.cx - 14, wseam2 - 1.2, 0.25, pk2.cx + 14, wseam2 - 1.2, 0.25, pk2.cx + 14, wseam2 + 1.2, 0.25, pk2.cx - 14, wseam2 + 1.2, 0.25, 'rgba(122,82,20,.4)');
+      }
       // The garden river — now a long stream running the full
       // width of the lawn through its middle band (see buildTown).
       // It lies flat on the grass and is decoration only: it never
@@ -8305,9 +9109,10 @@
           var rlen = Math.hypot(rdx, rdy) || 1;
           var rnx = -rdy / rlen, rny = rdx / rlen;
           // banks first (a soft muddy edge), then the water itself
-          quad3(ra.x + rnx * 11, ra.y + rny * 11, 0, rb.x + rnx * 11, rb.y + rny * 11, 0, rb.x - rnx * 11, rb.y - rny * 11, 0, ra.x - rnx * 11, ra.y - rny * 11, 0, '#a98a52');
-          quad3(ra.x + rnx * 8, ra.y + rny * 8, 0, rb.x + rnx * 8, rb.y + rny * 8, 0, rb.x - rnx * 8, rb.y - rny * 8, 0, ra.x - rnx * 8, ra.y - rny * 8, 0, '#3d6fb4');
-          quad3(ra.x + rnx * 3, ra.y + rny * 3, 0, rb.x + rnx * 3, rb.y + rny * 3, 0, rb.x - rnx * 3, rb.y - rny * 3, 0, ra.x - rnx * 3, ra.y - rny * 3, 0, '#6ea3dd');
+          quad3(ra.x + rnx * 11, ra.y + rny * 11, 0, rb.x + rnx * 11, rb.y + rny * 11, 0, rb.x - rnx * 11, rb.y - rny * 11, 0, ra.x - rnx * 11, ra.y - rny * 11, 0, '#b98d4f');
+          quad3(ra.x + rnx * 8, ra.y + rny * 8, 0, rb.x + rnx * 8, rb.y + rny * 8, 0, rb.x - rnx * 8, rb.y - rny * 8, 0, ra.x - rnx * 8, ra.y - rny * 8, 0, '#0e7c86');
+          quad3(ra.x + rnx * 3.5, ra.y + rny * 3.5, 0, rb.x + rnx * 3.5, rb.y + rny * 3.5, 0, rb.x - rnx * 3.5, rb.y - rny * 3.5, 0, ra.x - rnx * 3.5, ra.y - rny * 3.5, 0, '#2bb3c0');
+          drawRiverDetail(ra.x, ra.y, rb.x, rb.y, 8, ra.x * 0.13 + ra.y * 0.29);
         }
       }
     }
@@ -8322,7 +9127,7 @@
         var sr1 = spt.r * (0.82 + 0.18 * Math.sin(spt.seed + (ssi + 1) * 2.3));
         tri3(spt.x, spt.y, 0,
           spt.x + Math.cos(sa0) * sr0, spt.y + Math.sin(sa0) * sr0, 0,
-          spt.x + Math.cos(sa1) * sr1, spt.y + Math.sin(sa1) * sr1, 0, '#f2dda6');
+          spt.x + Math.cos(sa1) * sr1, spt.y + Math.sin(sa1) * sr1, 0, ssi % 2 ? '#e8c987' : '#ecd096');
       }
     }
     // Temple court — flat stone disc you can walk straight across,
@@ -8367,12 +9172,14 @@
       var wt = waterSpots[wsi2], wp2 = wt.pond, wTile = 150;
       for (var wtx = wt.x; wtx < wt.x + wt.w; wtx += wTile){
         for (var wty = wt.y; wty < wt.y + wt.h; wty += wTile){
-          quad3(wtx, wty, 0, Math.min(wtx + wTile, wt.x + wt.w), wty, 0, Math.min(wtx + wTile, wt.x + wt.w), Math.min(wty + wTile, wt.y + wt.h), 0, wtx, Math.min(wty + wTile, wt.y + wt.h), 0, '#7fae56');
+          quad3(wtx, wty, 0, Math.min(wtx + wTile, wt.x + wt.w), wty, 0, Math.min(wtx + wTile, wt.x + wt.w), Math.min(wty + wTile, wt.y + wt.h), 0, wtx, Math.min(wty + wTile, wt.y + wt.h), 0, ((wtx / wTile + wty / wTile) % 2 === 0) ? '#7fae56' : '#74a34e');
         }
       }
-      pondFan(wp2.cx, wp2.cy, wp2.r + 15, 0.05, wp2.seed, '#f2dda6'); // sandy shore
-      pondFan(wp2.cx, wp2.cy, wp2.r, 0.05, wp2.seed, '#3d6fb4');      // the water
-      pondFan(wp2.cx, wp2.cy, wp2.r * 0.68, 0.06, wp2.seed + 1.3, '#6ea3dd'); // its lighter heart
+      pondFan(wp2.cx, wp2.cy, wp2.r + 15, 0.05, wp2.seed, '#e9cf92'); // sandy shore
+      pondFan(wp2.cx, wp2.cy, wp2.r, 0.05, wp2.seed, '#0e7c86');      // turquoise water
+      pondFan(wp2.cx, wp2.cy, wp2.r * 0.70, 0.06, wp2.seed + 1.3, '#1595a3'); // lighter heart
+      pondFan(wp2.cx, wp2.cy, wp2.r * 0.42, 0.07, wp2.seed + 2.1, '#2bb3c0'); // bright centre
+      drawWaterDetail(wp2.cx, wp2.cy, wp2.r, wp2.seed);
       pondFan(wp2.cx, wp2.cy, 17, 0.14, wp2.seed + 2.6, '#e9cf92');   // the island in the middle
       for (var wpd = 0; wpd < wt.pads.length; wpd++){
         var pad2 = wt.pads[wpd], pdSegs = 10;
@@ -8473,9 +9280,10 @@
         var cdx = cb2.x - ca2.x, cdy = cb2.y - ca2.y;
         var clen = Math.hypot(cdx, cdy) || 1;
         var cnx = -cdy / clen, cny = cdx / clen;
-        quad3(ca2.x + cnx * 15 * riverW, ca2.y + cny * 15 * riverW, 0, cb2.x + cnx * 15 * riverW, cb2.y + cny * 15 * riverW, 0, cb2.x - cnx * 15 * riverW, cb2.y - cny * 15 * riverW, 0, ca2.x - cnx * 15 * riverW, ca2.y - cny * 15 * riverW, 0, '#a98a52');
-        quad3(ca2.x + cnx * 11 * riverW, ca2.y + cny * 11 * riverW, 0, cb2.x + cnx * 11 * riverW, cb2.y + cny * 11 * riverW, 0, cb2.x - cnx * 11 * riverW, cb2.y - cny * 11 * riverW, 0, ca2.x - cnx * 11 * riverW, ca2.y - cny * 11 * riverW, 0, '#3d6fb4');
-        quad3(ca2.x + cnx * 4 * riverW, ca2.y + cny * 4 * riverW, 0, cb2.x + cnx * 4 * riverW, cb2.y + cny * 4 * riverW, 0, cb2.x - cnx * 4 * riverW, cb2.y - cny * 4 * riverW, 0, ca2.x - cnx * 4 * riverW, ca2.y - cny * 4 * riverW, 0, '#6ea3dd');
+        quad3(ca2.x + cnx * 15 * riverW, ca2.y + cny * 15 * riverW, 0, cb2.x + cnx * 15 * riverW, cb2.y + cny * 15 * riverW, 0, cb2.x - cnx * 15 * riverW, cb2.y - cny * 15 * riverW, 0, ca2.x - cnx * 15 * riverW, ca2.y - cny * 15 * riverW, 0, '#b98d4f');
+        quad3(ca2.x + cnx * 11 * riverW, ca2.y + cny * 11 * riverW, 0, cb2.x + cnx * 11 * riverW, cb2.y + cny * 11 * riverW, 0, cb2.x - cnx * 11 * riverW, cb2.y - cny * 11 * riverW, 0, ca2.x - cnx * 11 * riverW, ca2.y - cny * 11 * riverW, 0, '#0e7c86');
+        quad3(ca2.x + cnx * 5 * riverW, ca2.y + cny * 5 * riverW, 0, cb2.x + cnx * 5 * riverW, cb2.y + cny * 5 * riverW, 0, cb2.x - cnx * 5 * riverW, cb2.y - cny * 5 * riverW, 0, ca2.x - cnx * 5 * riverW, ca2.y - cny * 5 * riverW, 0, '#2bb3c0');
+        drawRiverDetail(ca2.x, ca2.y, cb2.x, cb2.y, 11 * riverW, ca2.x * 0.17 + ca2.y * 0.31);
       }
     }
 
@@ -8484,9 +9292,11 @@
     // its lighter heart, and its lily pads floating on top. It is
     // there in every level, sized to the level (see buildTown).
     if (riverEnd){
-      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r + 15, 0.05, riverEnd.seed, '#f2dda6'); // sandy shore
-      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r, 0.05, riverEnd.seed, '#3d6fb4');      // the water
-      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r * 0.68, 0.06, riverEnd.seed + 1.3, '#6ea3dd'); // its lighter heart
+      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r + 15, 0.05, riverEnd.seed, '#e9cf92'); // sandy shore
+      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r, 0.05, riverEnd.seed, '#0e7c86');      // turquoise water
+      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r * 0.70, 0.06, riverEnd.seed + 1.3, '#1595a3');
+      pondFan(riverEnd.cx, riverEnd.cy, riverEnd.r * 0.42, 0.07, riverEnd.seed + 2.1, '#2bb3c0');
+      drawWaterDetail(riverEnd.cx, riverEnd.cy, riverEnd.r, riverEnd.seed);
       for (var rpd2 = 0; rpd2 < riverEnd.pads.length; rpd2++){
         var rpad = riverEnd.pads[rpd2], rpSegs = 10;
         for (var rpsi = 0; rpsi < rpSegs; rpsi++){
@@ -8518,8 +9328,9 @@
           // bridge arch above it does all the rising.
           quad3(chx, chb.y - chb.chanHalf, 0.1, chx1, chb.y - chb.chanHalf, 0.1, chx1, chb.y - chb.bedHalf, 0.1, chx, chb.y - chb.bedHalf, 0.1, '#8fae56');
           quad3(chx, chb.y + chb.bedHalf, 0.1, chx1, chb.y + chb.bedHalf, 0.1, chx1, chb.y + chb.chanHalf, 0.1, chx, chb.y + chb.chanHalf, 0.1, '#7d9c4c');
-          quad3(chx, chb.y - chb.bedHalf, 0.15, chx1, chb.y - chb.bedHalf, 0.15, chx1, chb.y + chb.bedHalf, 0.15, chx, chb.y + chb.bedHalf, 0.15, '#3d6fb4');
-          quad3(chx, chb.y - chb.bedHalf * 0.55, 0.25, chx1, chb.y - chb.bedHalf * 0.55, 0.25, chx1, chb.y + chb.bedHalf * 0.55, 0.25, chx, chb.y + chb.bedHalf * 0.55, 0.25, '#6ea3dd');
+          quad3(chx, chb.y - chb.bedHalf, 0.15, chx1, chb.y - chb.bedHalf, 0.15, chx1, chb.y + chb.bedHalf, 0.15, chx, chb.y + chb.bedHalf, 0.15, '#0e7c86');
+          quad3(chx, chb.y - chb.bedHalf * 0.55, 0.25, chx1, chb.y - chb.bedHalf * 0.55, 0.25, chx1, chb.y + chb.bedHalf * 0.55, 0.25, chx, chb.y + chb.bedHalf * 0.55, 0.25, '#2bb3c0');
+          drawRiverDetail(chx, chb.y, chx1, chb.y, chb.bedHalf * 0.8, chx * 0.19 + chb.y * 0.23);
           var spOffL = Math.sin(chx * 0.021 + chb.y) * chb.bedHalf * 0.4;
           quad3(chx + 18, chb.y + spOffL - 3, 0.4, chx1 - 30, chb.y + spOffL - 3, 0.4, chx1 - 30, chb.y + spOffL + 3, 0.4, chx + 18, chb.y + spOffL + 3, 0.4, 'rgba(255,255,255,.35)');
           quad3(chx, chb.y - chb.chanHalf - 5, 0.3, chx1, chb.y - chb.chanHalf - 5, 0.3, chx1, chb.y - chb.chanHalf, 0.3, chx, chb.y - chb.chanHalf, 0.3, '#f2dda6');
@@ -8532,8 +9343,8 @@
         quad3(chx, chb.y - chb.chanHalf, 0, chx1, chb.y - chb.chanHalf, 0, chx1, chb.y - chb.bedHalf, -chb.depth, chx, chb.y - chb.bedHalf, -chb.depth, '#8fae56');
         quad3(chx, chb.y + chb.bedHalf, -chb.depth, chx1, chb.y + chb.bedHalf, -chb.depth, chx1, chb.y + chb.chanHalf, 0, chx, chb.y + chb.chanHalf, 0, '#7d9c4c');
         // The water itself, with a lighter heart down its middle
-        quad3(chx, chb.y - chb.bedHalf, -chb.depth, chx1, chb.y - chb.bedHalf, -chb.depth, chx1, chb.y + chb.bedHalf, -chb.depth, chx, chb.y + chb.bedHalf, -chb.depth, '#3d6fb4');
-        quad3(chx, chb.y - chb.bedHalf * 0.55, -chb.depth + 0.4, chx1, chb.y - chb.bedHalf * 0.55, -chb.depth + 0.4, chx1, chb.y + chb.bedHalf * 0.55, -chb.depth + 0.4, chx, chb.y + chb.bedHalf * 0.55, -chb.depth + 0.4, '#6ea3dd');
+        quad3(chx, chb.y - chb.bedHalf, -chb.depth, chx1, chb.y - chb.bedHalf, -chb.depth, chx1, chb.y + chb.bedHalf, -chb.depth, chx, chb.y + chb.bedHalf, -chb.depth, '#0e7c86');
+        quad3(chx, chb.y - chb.bedHalf * 0.55, -chb.depth + 0.4, chx1, chb.y - chb.bedHalf * 0.55, -chb.depth + 0.4, chx1, chb.y + chb.bedHalf * 0.55, -chb.depth + 0.4, chx, chb.y + chb.bedHalf * 0.55, -chb.depth + 0.4, '#2bb3c0');
         // A soft sparkle strip drifting on the surface, segment by segment
         var spOff = Math.sin(chx * 0.021 + chb.y) * chb.bedHalf * 0.4;
         quad3(chx + 18, chb.y + spOff - 3, -chb.depth + 0.7, chx1 - 30, chb.y + spOff - 3, -chb.depth + 0.7, chx1 - 30, chb.y + spOff + 3, -chb.depth + 0.7, chx + 18, chb.y + spOff + 3, -chb.depth + 0.7, 'rgba(255,255,255,.35)');
@@ -8702,7 +9513,7 @@
       else if (it.kind === 'sun') drawSun(it.o);
       else if (it.kind === 'hazard') drawHazard(it.o, it.pt, it.d);
       else if (it.kind === 'stadium') drawStadium(it.o);
-      else if (it.kind === 'wall') drawBox(it.o.x, it.o.y, it.o.w, it.o.h, 0, it.o.ht, '#4e3d22', '#63502c'); // the dark brown wall is the edge itself, every level
+      else if (it.kind === 'wall') drawBox(it.o.x, it.o.y, it.o.w, it.o.h, 0, it.o.ht, '#7a5426', '#a67c2e'); // warm gold-stone wall — the edge itself, every level
       else if (it.kind === 'fence') drawIronFence(it.o);
       else if (it.kind === 'fountain') drawFountain(it.o);
       else if (it.kind === 'pyramid') drawPyramid(it.o);
@@ -9208,6 +10019,7 @@
         // Year / Great Year only: a little diamond beside the new
         // black-hole explanation, so it catches the eye as new.
         if (item.star){
+          li.className = 'info-diamond'; // diamond only, no dot
           var mark = document.createElement('span');
           mark.className = 'new-mark';
           mark.textContent = '◆';
